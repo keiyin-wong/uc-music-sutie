@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"    
+             xmlns:batch="http://www.springframework.org/schema/batch"         
+	xsi:schemaLocation="http://www.springframework.org/schema/beans 
+		http://www.springframework.org/schema/beans/spring-beans-3.1.xsd
+		http://www.springframework.org/schema/batch 
+		http://www.springframework.org/schema/batch/spring-batch-2.1.xsd">
+		
+
+	<beans:bean id="prayRbtUserSnapshotProcessor"
+		class="com.unified.report.pray.PrayRbtUserSnapshotProcessor" >
+	</beans:bean>
+	
+	<beans:bean id="prayRbtUserSnapshotReader" class="org.mybatis.spring.batch.MyBatisCursorItemReader">
+        <beans:property name="sqlSessionFactory" ref="profileSqlMapClient" />
+        <beans:property name="queryId" value="getPrayRbtUserSnapshot"/>
+	</beans:bean>
+	
+	<beans:bean id="prayRbtUserSnapshotWriter" class="org.mybatis.spring.batch.MyBatisBatchItemWriter">
+		<beans:property name="sqlSessionFactory" ref="reportSqlMapClient"/>
+		<beans:property name="statementId" value="insertPrayRbtUserSnapshotEntry"/>
+		<beans:property name="assertUpdates" value="false"/>
+	</beans:bean>
+	
+	
+	<!-- Job -->
+	<batch:job id="prayRbtUserSnapshotJobFlow" job-repository="jobRepository">
+		<batch:step id="prayRbtUserSnapshotStep">
+			<batch:tasklet>
+				<batch:chunk commit-interval="${commit.interval}"
+					reader="prayRbtUserSnapshotReader" 
+					processor="prayRbtUserSnapshotProcessor"
+					writer="prayRbtUserSnapshotWriter" />
+			</batch:tasklet>
+		</batch:step>
+	</batch:job>
+	
+	<!-- Schedule -->
+	<beans:bean id="prayRbtUserSnapshot-jobDetail" class="org.springframework.scheduling.quartz.JobDetailBean">
+		<beans:property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails"/>
+		<beans:property name="group" value="quartz-batch"/>
+		<beans:property name="jobDataAsMap">
+			<beans:map>
+				<beans:entry key="jobName" value="prayRbtUserSnapshotJobFlow"/>
+				<beans:entry key="jobLocator" value-ref="jobRegistry"/>
+				<beans:entry key="jobLauncher" value-ref="jobLauncher"/>
+			</beans:map>
+		</beans:property>
+	</beans:bean>
+	
+	<beans:bean id="prayRbtUserSnapshot-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerBean">
+		<beans:property name="jobDetail" ref="prayRbtUserSnapshot-jobDetail"/>
+		<beans:property name="cronExpression" value="${pray.rbt.user.snapshot.cron}"/>
+	</beans:bean>
+	
+	<beans:bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+		<beans:property name="triggers">
+			<beans:list>
+				<beans:ref bean="prayRbtUserSnapshot-cronTrigger"/>
+			</beans:list>
+		</beans:property>
+	</beans:bean>
+	
+</beans:beans>

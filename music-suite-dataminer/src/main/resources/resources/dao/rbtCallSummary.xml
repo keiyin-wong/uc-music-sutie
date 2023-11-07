@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.report.mybatis.contentMapper">
+
+	<resultMap id="RbtCallSummaryResultMap" type="com.unified.report.rbt.RbtCallSummaryEntry" >
+		<result column="summary_date" property="summaryDate" javaType="Date" />
+		<result column="sub_type" property="subType" javaType="int" />
+		<result column="result_code" property="resultCode" javaType="int" />
+		<result column="duration_in_seconds" property="durationInSeconds" javaType="int" />
+		<result column="rbt_duration_in_seconds" property="rbtDurationInSeconds" javaType="int" />
+		<result column="non_rbt_duration_in_seconds" property="nonRbtDurationInSeconds" javaType="int" />
+		<result column="transaction_count" property="transactionCount" javaType="Long" />
+		<result column="host_id" property="hostId" javaType="int" />
+		<result column="record_create_date" property="recordCreateDate" javaType="Date" />
+		<result column="record_last_update" property="recordLastUpdate" javaType="Date" />
+	</resultMap>
+
+	<select id="getRbtCallSummary" resultMap="RbtCallSummaryResultMap" parameterType="java.util.Map">
+		SELECT COALESCE(ch.rel_timestamp, iam_timestamp) AS summary_date, 
+		COALESCE(p.sub_type,-1) AS sub_type, 
+		ch.result_code,
+		COALESCE(ch.call_duration, COALESCE(TIMESTAMPDIFF(SECOND,ch.anm_timestamp,ch.rel_timestamp), 0)) AS duration_in_seconds, 
+		CASE WHEN ch.collection_id != 0 THEN TIMESTAMPDIFF(SECOND,ch.start_play_datetime,ch.end_play_datetime) ELSE 0 END AS rbt_duration_in_seconds,
+		CASE WHEN ch.collection_id = 0 THEN COALESCE(TIMESTAMPDIFF(SECOND,ch.anm_timestamp,ch.rel_timestamp), 0) ELSE 0 END AS non_rbt_duration_in_seconds,
+		COUNT(*) AS transaction_count, 
+		ch.host_id, NOW() AS record_create_date, 
+		NULL AS record_last_update
+		FROM call_history ch
+		LEFT JOIN `profile` p
+			ON ch.callee_msisdn = p.msisdn
+		WHERE ch.iam_timestamp &lt; CONCAT(CURDATE(), ' 00:00:00')
+		AND ch.iam_timestamp >= CONCAT(DATE(DATE_SUB(NOW(), INTERVAL #{day_interval} DAY)), ' 00:00:00')
+		GROUP BY summary_date, sub_type, result_code, duration_in_seconds, rbt_duration_in_seconds, non_rbt_duration_in_seconds
+	</select>
+	
+	<insert id="insertRbtCallSummaryEntry" parameterType="com.unified.report.rbt.RbtCallSummaryEntry">
+		INSERT INTO rbt_call_summary (summary_date,sub_type,result_code,duration_in_seconds,rbt_duration_in_seconds,non_rbt_duration_in_seconds,transaction_count,host_id,record_create_date,record_last_update)
+		VALUES (#{summaryDate},#{subType},#{resultCode},#{durationInSeconds},#{rbtDurationInSeconds},#{nonRbtDurationInSeconds},#{transactionCount},#{hostId},#{recordCreateDate},#{recordLastUpdate});
+	</insert>
+	
+</mapper>

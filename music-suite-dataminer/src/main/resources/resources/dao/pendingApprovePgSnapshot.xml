@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.report.mybatis.contentMapper">
+
+	<resultMap id="PendingApprovePgSnapshotResultMap" type="com.unified.report.greeting.PendingApprovePgSnapshotEntry" >
+			<result column="snapshot_date" property="snapshotDate" javaType="Date" />
+			<result column="sub_type" property="subType" javaType="int" />
+			<result column="pending_approve_pg_count" property="pendingApprovePgCount" javaType="Long" />
+	</resultMap>
+
+	<select id="getPendingApprovePgSnapshot" resultMap="PendingApprovePgSnapshotResultMap" parameterType="java.util.Map">
+		SELECT NOW() AS `snapshot_date`, a.sub_type, COUNT(*) AS `pending_approve_pg_count`
+		FROM
+		(SELECT 
+			record_create_date, `profile_id`, sub_type, `profile_msisdn`,  `action_code`,`action_item_id` 
+		FROM 
+			`user_transaction_audit` 
+		WHERE 
+			record_create_date &lt; CONCAT(CURDATE(), ' 00:00:00')
+			AND record_create_date >= CONCAT(DATE(DATE_SUB(NOW(), INTERVAL #{day_interval} DAY)), ' 00:00:00') 
+			AND `action_code` IN (130) 
+			AND `result_code` = 0
+		) a
+		LEFT JOIN 
+		(SELECT 
+			record_create_date, `profile_id`, sub_type, `profile_msisdn`,  `action_code`,`action_item_id` 
+		FROM 
+			`user_transaction_audit` 
+		WHERE 
+			record_create_date &lt; CONCAT(CURDATE(), ' 00:00:00')
+			AND record_create_date >= CONCAT(DATE(DATE_SUB(NOW(), INTERVAL #{day_interval} DAY)), ' 00:00:00')
+			AND `action_code` IN (131)
+			AND `result_code` = 0
+		) b ON (a.profile_msisdn = b.profile_msisdn AND a.action_item_id = b.action_item_id AND a.sub_type = b.sub_type)
+		WHERE b.profile_id IS NULL
+		GROUP BY a.sub_type
+		
+	</select>
+	
+	<insert id="insertPendingApprovePgSnapshotEntry" parameterType="com.unified.report.greeting.PendingApprovePgSnapshotEntry">
+		INSERT INTO pending_approve_pg_snapshot (snapshot_date,sub_type,pending_approve_pg_count)
+		VALUES (#{snapshotDate},#{subType},#{pendingApprovePgCount});
+	</insert>	
+	
+</mapper>

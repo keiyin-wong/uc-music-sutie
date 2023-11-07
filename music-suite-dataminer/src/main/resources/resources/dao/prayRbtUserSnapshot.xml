@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.report.mybatis.contentMapper">
+
+	<resultMap id="PrayRbtUserSnapshotResultMap" type="com.unified.report.pray.PrayRbtUserSnapshotEntry" >
+		<result column="snapshot_date" property="snapshotDate" javaType="Date" />
+		<result column="sub_type" property="subType" javaType="Integer" />
+		<result column="activation_status" property="activationStatus" javaType="Integer" />
+		<result column="total_user" property="totalUser" javaType="Long" />
+		<result column="is_monthly" property="isMonthly" javaType="Integer" />
+		<result column="record_create_date" property="recordCreateDate" javaType="Date" />
+	</resultMap>
+	
+	<select id="getPrayRbtUserSnapshot" resultMap="PrayRbtUserSnapshotResultMap" parameterType="java.util.Map">
+		SELECT NOW() AS snapshot_date, 
+		st.sub_type, COALESCE(activation_status, -1) as activation_status, COALESCE(total_user,0) AS total_user, 
+		CASE WHEN DATE(NOW()) = LAST_DAY(NOW()) THEN 1 ELSE 0 END AS is_monthly,
+		NOW() AS record_create_date FROM 
+		(SELECT 0 AS sub_type
+		UNION SELECT 1) st
+		LEFT JOIN
+		(SELECT COUNT(DISTINCT profile_msisdn) AS total_user, p.sub_type, activation_status FROM downloaded_content dc 
+		LEFT JOIN `profile` p 
+			ON dc.profile_msisdn = p.msisdn
+		WHERE activation_status IN (1,2) AND global_schedule_id IN (
+		SELECT id FROM global_schedule
+		)
+		GROUP BY sub_type, activation_status) main
+			ON st.sub_type = main.sub_type
+		ORDER BY sub_type, activation_status;
+
+	</select>
+	
+	<insert id="insertPrayRbtUserSnapshotEntry" parameterType="com.unified.report.pray.PrayRbtUserSnapshotEntry">
+		INSERT INTO pray_rbt_user_snapshot (snapshot_date,sub_type,activation_status,total_user,is_monthly,record_create_date)
+		VALUES (#{snapshotDate},#{subType},#{activationStatus},#{totalUser},#{isMonthly},#{recordCreateDate});
+	</insert>
+	
+	
+</mapper>

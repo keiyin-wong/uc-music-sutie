@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"    
+             xmlns:batch="http://www.springframework.org/schema/batch"
+             xmlns:util="http://www.springframework.org/schema/util"         
+	xsi:schemaLocation="http://www.springframework.org/schema/beans 
+		http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+		http://www.springframework.org/schema/batch 
+		http://www.springframework.org/schema/batch/spring-batch-2.1.xsd
+		http://www.springframework.org/schema/util 
+		http://www.springframework.org/schema/util/spring-util-3.0.xsd">
+	
+	<beans:bean id="callHistory-new-flatFileReader" class="com.unified.batch.file.reader.CustomFlatFileItemReader">
+		<beans:property name="lineMapper">
+			<beans:bean id="callHistory-new-lineMapper" class="org.springframework.batch.item.file.mapping.DefaultLineMapper">
+			    <beans:property name="fieldSetMapper" ref="callHistory-new-fieldSetMapper"/>
+				<beans:property name="lineTokenizer" ref="callHistory-new-lineTokenizer"/>
+			</beans:bean>
+		</beans:property>
+		<beans:property name="backupDirectory" value="file:${callHistory.input.file.backup.dir}"/>
+		<beans:property name="sourceDirectory" value="${callHistory.input.file.dir}"/>
+	</beans:bean>
+	
+	<beans:bean id="callHistory-new-multiResourceReader" class="com.unified.batch.file.reader.CustomMultiResourceItemReader">
+		<beans:property name="delegate" ref="callHistory-new-flatFileReader"/>
+		<beans:property name="sourceFile" ref="callHistory-new-sourceFile"/>
+		<beans:property name="pathString" value="file:${callHistory.input.file.dir}/${callHistory.input.file.format}"/>
+	</beans:bean>
+		
+	<beans:bean id="callHistory-new-lineTokenizer" class="com.unified.batch.tokenizer.CustomDelimitedLineTokenizer">
+		<beans:property name="delimiter" value="${callHistory.line.item.delimiter}"/>
+	</beans:bean>
+	
+	<beans:bean id="callHistory-new-fieldSetMapper" class="com.unified.batch.file.fieldsetmapper.FileFieldSet">
+		<beans:property name="beanFieldNameIndex">
+			<beans:map>
+			    <beans:entry key="logDatetime" value="0"/>
+			    <beans:entry key="flowType" value="1"/>
+				<beans:entry key="callerMsisdn" value="2"/>
+				<beans:entry key="calleeMsisdn" value="3"/>
+				<beans:entry key="referenceId" value="4"/>
+ 				<beans:entry key="reservedOne" value="5"/>
+				<beans:entry key="iamTimestamp" value="6"/>
+				<beans:entry key="acmTimestamp" value="7"/>
+				<beans:entry key="anmTimestamp" value="8"/>
+				<beans:entry key="relTimestamp" value="9"/>
+			    <beans:entry key="callDuration" value="10"/>
+				<beans:entry key="relCauseValue" value="11"/>
+				<beans:entry key="callStatus" value="12"/>
+				<beans:entry key="reservedTwo" value="13"/>
+				<beans:entry key="apiQueryStatus" value="14"/>
+				<beans:entry key="rbtPromptStartTime" value="15"/>
+				<beans:entry key="rbtPromptEndTime" value="16"/>
+				<beans:entry key="rbtPromptDuration" value="17"/>
+				<beans:entry key="rbtPromptContentId" value="18"/>
+				<beans:entry key="rbtApiCode" value="19"/>
+				<beans:entry key="rbtApiStatus" value="20"/>
+				<beans:entry key="rbtApiSongPath" value="21"/>
+     		</beans:map>
+		</beans:property>
+		<beans:property name="beanClass">
+			<beans:bean class="com.unified.report.callhistory.CallHistoryRequest"/>
+		</beans:property>
+		<beans:property name="sourceFile" ref="callHistory-new-sourceFile"/>
+		<beans:property name="sourceFullPathField" value="originateFilePath" />
+	</beans:bean>
+	
+	<beans:bean id="callHistory-new-sourceFile" class="com.unified.batch.file.SourceFile"/>
+
+	<beans:bean id="callHistory-new-processor" class="com.unified.report.callhistory.CallHistoryProcessor">
+	</beans:bean>
+	
+	<beans:bean id="callHistory-new-itemWriter" class="com.unified.report.callhistory.CallHistoryWriter"/>
+	
+	
+	<!-- Job -->
+	<batch:job id="callHistoryJob-job">		
+		<batch:step id="callHistoryJob-callHistory" >
+			<batch:tasklet>
+				<batch:chunk commit-interval="${commit.interval}"
+					reader="callHistory-new-multiResourceReader" 
+					processor="callHistory-new-processor"
+					writer="callHistory-new-itemWriter" />
+			</batch:tasklet>
+		</batch:step>	
+	</batch:job>	
+	
+	<beans:bean id="callHistoryJob-jobDetail" class="org.springframework.scheduling.quartz.JobDetailBean">
+		<beans:property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails"/>
+		<beans:property name="group" value="quartz-batch"/>
+		<beans:property name="jobDataAsMap">
+			<beans:map>
+				<beans:entry key="jobName" value="callHistoryJob-job"/>
+				<beans:entry key="jobLocator" value-ref="jobRegistry"/>
+				<beans:entry key="jobLauncher" value-ref="jobLauncher"/>
+			</beans:map>
+		</beans:property>
+	</beans:bean>
+	
+	
+	<beans:bean id="callHistoryJob-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerBean">
+		<beans:property name="jobDetail" ref="callHistoryJob-jobDetail"/>
+		<beans:property name="cronExpression" value="${callHistory.cron}"/>
+	</beans:bean>
+	
+	
+	<beans:bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+		<beans:property name="triggers">
+			<beans:list>
+				<beans:ref bean="callHistoryJob-cronTrigger"/>
+			</beans:list>
+		</beans:property>
+	</beans:bean>
+	
+
+</beans:beans>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:jdbc="http://www.springframework.org/schema/jdbc"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans	http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-2.5.xsd
+		http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc-3.0.xsd">
+     
+     <!-- datasource and sqlmapclient -->
+     <bean id="coreDataSource" class="org.apache.commons.dbcp.BasicDataSource" destroy-method="close">
+     	<property name="driverClassName" value="com.mysql.jdbc.Driver"/>
+     	<property name="url" value="${core.db.connectionURL}"/>
+     	<property name="username" value="${core.db.username}"/>
+     	<property name="password" value="${core.db.password}"/>
+     	<property name="maxActive" value="50"/>
+     	<property name="poolPreparedStatements" value="true"/>
+     	<property name="testOnBorrow" value="true"/> 
+     	<property name="validationQuery" value="SELECT NOW();"/>
+     </bean>
+     
+     <bean id="coreSqlMapClient" class="org.mybatis.spring.SqlSessionFactoryBean">
+	  <property name="dataSource" ref="coreDataSource" />
+	  <property name="transactionFactory">
+	    <bean class="org.apache.ibatis.transaction.managed.ManagedTransactionFactory" />
+	  </property>
+	  <property name="mapperLocations" value="./resources/dao/*.xml"/>
+	</bean>
+     
+	<bean id="profileDataSource" class="org.apache.commons.dbcp.BasicDataSource" destroy-method="close">
+     	<property name="driverClassName" value="com.mysql.jdbc.Driver"/>
+     	<property name="url" value="${profile.db.connectionURL}"/>
+     	<property name="username" value="${profile.db.username}"/>
+     	<property name="password" value="${profile.db.password}"/>
+     	<property name="maxActive" value="50"/>
+     	<property name="poolPreparedStatements" value="true"/>
+     	<property name="testOnBorrow" value="true"/> 
+     	<property name="validationQuery" value="SELECT NOW();"/>
+     </bean>
+     
+     <bean id="profileSqlMapClient" class="org.mybatis.spring.SqlSessionFactoryBean">
+	  <property name="dataSource" ref="profileDataSource" />
+	  <property name="transactionFactory">
+	    <bean class="org.apache.ibatis.transaction.managed.ManagedTransactionFactory" />
+	  </property>
+	  <property name="mapperLocations" value="./resources/dao/*.xml"/>
+	</bean>
+     
+	
+	<bean id="reportDataSource" class="org.apache.commons.dbcp.BasicDataSource" destroy-method="close">
+     	<property name="driverClassName" value="com.mysql.jdbc.Driver"/>
+     	<property name="url" value="${report.db.connectionURL}"/>
+     	<property name="username" value="${report.db.username}"/>
+     	<property name="password" value="${report.db.password}"/>
+     	<property name="maxActive" value="50"/>
+     	<property name="poolPreparedStatements" value="true"/>
+     	<property name="testOnBorrow" value="true"/> 
+     	<property name="validationQuery" value="SELECT NOW();"/>
+     </bean>
+     
+     <bean id="reportSqlMapClient" class="org.mybatis.spring.SqlSessionFactoryBean">
+	  <property name="dataSource" ref="reportDataSource" />
+	  <property name="transactionFactory">
+	    <bean class="org.apache.ibatis.transaction.managed.ManagedTransactionFactory" />
+	  </property>
+	  <property name="mapperLocations" value="./resources/dao/*.xml"/>
+	</bean>
+     
+	<bean id="provisionDataSource" class="org.apache.commons.dbcp.BasicDataSource" destroy-method="close">
+     	<property name="driverClassName" value="com.mysql.jdbc.Driver"/>
+     	<property name="url" value="${provision.db.connectionURL}"/>
+     	<property name="username" value="${provision.db.username}"/>
+     	<property name="password" value="${provision.db.password}"/>
+     	<property name="maxActive" value="50"/>
+     	<property name="poolPreparedStatements" value="true"/>
+     	<property name="testOnBorrow" value="true"/> 
+     	<property name="validationQuery" value="SELECT NOW();"/>
+     </bean>
+     
+     <bean id="provisionSqlMapClient" class="org.mybatis.spring.SqlSessionFactoryBean">
+	  <property name="dataSource" ref="provisionDataSource" />
+	  <property name="transactionFactory">
+	    <bean class="org.apache.ibatis.transaction.managed.ManagedTransactionFactory" />
+	  </property>
+	  <property name="mapperLocations" value="./resources/dao/*.xml"/>
+	</bean>
+	
+	
+	<bean id="musicCallMapperScannerConfigurer" class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+        <property name="basePackage" value="com.unified.music.profile.dao" />
+        <property name="sqlSessionFactoryBeanName" value="musicCallSqlSessionFactory" />
+    </bean>
+    
+   	<bean id="musicCallDataSource" class="org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy">
+		<property name="targetDataSource" ref="profileDataSource"/>
+	</bean>
+
+    <bean id="musicCallSqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="musicCallDataSource" />
+		<property name="mapperLocations" value="./resources/dao/*.xml" />
+		<property name="configLocation" value="./resources/mybatis/mapper/core/config/mybatis-config.xml" />
+    </bean>
+	
+	
+	
+	
+     
+
+	<bean id="transactionManager" class=" org.springframework.batch.support.transaction.ResourcelessTransactionManager" lazy-init="true"/>
+	
+	<jdbc:embedded-database id="jobDataSource" type="HSQL"/>
+	
+	<jdbc:initialize-database data-source="jobDataSource" enabled="true" ignore-failures="NONE"> 
+		<jdbc:script location="classpath:schema/hsql-db-schema.sql"/>
+	</jdbc:initialize-database>	
+</beans>

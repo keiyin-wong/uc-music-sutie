@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.report.mybatis.contentMapper">
+
+	<resultMap id="ContentTransactionSummaryResultMap" type="com.unified.report.content.ContentTransactionSummaryEntry" >
+			<result column="summary_date" property="summaryDate" javaType="Date" />
+			<result column="service_id" property="serviceId" javaType="int" />
+			<result column="service_package_id" property="servicePackageId" javaType="int" />
+			<result column="sub_type" property="subType" javaType="int" />
+			<result column="channel" property="channel" javaType="String" />
+			<result column="content_id" property="contentId" javaType="Long" />
+			<result column="content_name" property="contentName" javaType="String" />
+			<result column="content_type" property="contentType" javaType="int" />
+			<result column="artist_id" property="artistId" javaType="Long" />
+			<result column="artist_name" property="artistName" javaType="String" />
+			<result column="cp_id" property="cpId" javaType="int" />
+			<result column="cp_name" property="cpName" javaType="String" />
+			<result column="music_label_id" property="musicLabelId" javaType="int" />
+			<result column="music_label_name" property="musicLabelName" javaType="String" />
+			<result column="price_id" property="priceId" javaType="int" />
+			<result column="price_amount" property="priceAmount" javaType="Long" />
+			<result column="action_code" property="actionCode" javaType="int" />
+			<result column="result_code" property="resultCode" javaType="int" />
+			<result column="lang_id" property="langId" javaType="int" />
+			<result column="is_original_price" property="isOriginalPrice" javaType="int" />
+			<result column="duration" property="duration" javaType="int" />
+			<result column="transaction_count" property="transactionCount" javaType="Long" />
+			<result column="record_create_date" property="recordCreateDate" javaType="Date" />
+			<result column="record_last_update" property="recordLastUpdate" javaType="Date" />
+	</resultMap>
+
+	<select id="getContentTransactionSummary" resultMap="ContentTransactionSummaryResultMap" parameterType="java.util.Map">
+		SELECT 
+		CAST(uta.`record_create_date` AS DATE) AS summary_date, 
+		uta.service_id, 
+		uta.service_package_id, 
+		COALESCE(uta.sub_type,-1) AS sub_type, 
+		uta.channel, 
+		uta.action_item_id AS content_id, 
+		uta.action_item_name AS content_name,
+		CASE WHEN action_code = 51 OR action_code = 52 OR action_code = 71 THEN 1 ELSE 2 END AS content_type,
+		c.artist_id, 
+		c.artist_name, 
+		COALESCE(cp_id,0) AS cp_id, 
+		cp.name AS cp_name, 
+		music_label_id, 
+		rl.name AS music_label_name,
+		price_id, 
+		price_amount, 
+		action_code, 
+		result_code, 
+		content.language_id AS lang_id,
+		CASE WHEN (COALESCE(uta.remark_1,'') &amp; 4) = 4 THEN 1 ELSE 2 END AS is_original_price, 
+		uta.duration_in_day AS duration,
+		COUNT(uta.action_item_id) AS transaction_count,
+		NOW() AS record_create_date, NULL AS record_last_update
+	FROM music_suite_profile.user_transaction_audit uta
+	LEFT JOIN 
+	(
+		SELECT 
+			ca.content_id AS content_id, 
+			ca.artist_id AS artist_id, 
+			(SELECT a.name FROM music_suite_core.artist a WHERE a.id = ca.artist_id LIMIT 1) AS artist_name 
+		FROM `music_suite_core`.`content_artists` ca
+	) c ON uta.action_item_id = c.content_id AND uta.action_code IN (41,61,51,52,71)
+	LEFT JOIN `music_suite_core`.`record_label` rl ON (uta.music_label_id = rl.id)
+	LEFT JOIN `music_suite_core`.`content_provider` cp ON (uta.cp_id = cp.id)
+	LEFT JOIN
+	(
+	  SELECT c.id, c.language_id, ROW_NUMBER() OVER (PARTITION BY id ORDER BY IF(approval_status = 1, 99999, `version`) DESC) AS rn
+	  FROM `music_suite_core`.content c
+	) content
+		ON uta.action_item_id = content.id AND content.rn = 1
+	
+	WHERE action_code IN (41,42,61,62,51,52,53,54,71,72)
+	AND uta.`record_create_date` &lt; CONCAT(CURDATE(), ' 00:00:00')
+	AND uta.`record_create_date` >= CONCAT(DATE(DATE_SUB(NOW(), INTERVAL #{day_interval} DAY)), ' 00:00:00')
+	AND (COALESCE(uta.remark_1,'') &amp; 1) != 1
+	GROUP BY 
+		summary_date, service_id, service_package_id, sub_type, channel, content_id, content_name, content_type, artist_id, artist_name, cp_id,
+		music_label_id, music_label_name, price_id, price_amount, action_code, result_code
+		
+	</select>
+	
+	<insert id="insertContentTransactionSummaryEntry" parameterType="com.unified.report.content.ContentTransactionSummaryEntry">
+		INSERT INTO content_transaction_summary (summary_date,service_id,service_package_id,sub_type,channel,content_id,
+		content_name,content_type,artist_id,artist_name,cp_id,cp_name,music_label_id,music_label_name,price_id,price_amount,
+		action_code,result_code,lang_id,is_original_price,duration,transaction_count,record_create_date,record_last_update)
+		VALUES (#{summaryDate},#{serviceId},#{servicePackageId},#{subType},#{channel},#{contentId},#{contentName},#{contentType},
+		#{artistId},#{artistName},#{cpId},#{cpName},#{musicLabelId},#{musicLabelName},#{priceId},#{priceAmount},#{actionCode},#{resultCode},
+		#{langId},#{isOriginalPrice},#{duration},#{transactionCount},#{recordCreateDate},#{recordLastUpdate});
+	</insert>	
+	
+</mapper>

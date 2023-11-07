@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.report.mybatis.contentMapper">
+
+	<resultMap id="BlacklistFeatureSnapshotResultMap" type="com.unified.report.blacklist.BlacklistFeatureSnapshotEntry" >
+		<result column="snapshot_date" property="snapshotDate" javaType="Date" />
+		<result column="feature_id" property="featureId" javaType="int" />
+		<result column="user_count" property="userCount" javaType="int" />
+		<result column="record_create_date" property="recordCreateDate" javaType="Date" />
+		<result column="record_last_update" property="recordLastUpdate" javaType="Date" />
+	</resultMap>
+
+	<select id="getBlacklistFeatureSnapshot" resultMap="BlacklistFeatureSnapshotResultMap" parameterType="java.util.Map">
+		SELECT NOW() AS snapshot_date,
+		feature_id,
+		COUNT(DISTINCT msisdn) AS user_count,
+		NOW() AS record_create_date
+		FROM
+		service_feature_blacklist
+		GROUP BY feature_id
+		UNION ALL
+		SELECT 
+		NOW() AS snapshot_date,
+		-99 AS feature_id,
+		COUNT(DISTINCT msisdn) AS user_count,
+		NOW() AS record_create_date
+		FROM
+		service_feature_blacklist
+		WHERE feature_id != -1
+	</select>
+	
+	<insert id="insertBlacklistFeatureSnapshotEntry" parameterType="com.unified.report.blacklist.BlacklistFeatureSnapshotEntry">
+		INSERT INTO blacklist_feature_snapshot (snapshot_date,feature_id,user_count,record_create_date,record_last_update)
+		VALUES (#{snapshotDate},#{featureId},#{userCount},#{recordCreateDate},#{recordLastUpdate});
+	</insert>
+	
+</mapper>

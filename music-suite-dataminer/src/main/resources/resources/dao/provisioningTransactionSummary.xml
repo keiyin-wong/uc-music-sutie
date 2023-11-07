@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.report.mybatis.contentMapper">
+
+	<resultMap id="ProvisioningTransactionSummaryResultMap" type="com.unified.report.provisioning.ProvisioningTransactionSummaryEntry" >
+		<result column="summary_date" property="summaryDate" javaType="Date" />
+		<result column="service_id" property="serviceId" javaType="int" />
+		<result column="service_bundle_id" property="serviceBundleId" javaType="int" />
+		<result column="sub_type" property="subType" javaType="int" />
+		<result column="channel" property="channel" javaType="String" />
+		<result column="price_id" property="priceId" javaType="int" />
+		<result column="price_amount" property="priceAmount" javaType="Long" />
+		<result column="action_code" property="actionCode" javaType="int" />
+		<result column="result_code" property="resultCode" javaType="int" />
+		<result column="remark_1" property="remark1" javaType="String" />
+		<result column="remark_2" property="remark2" javaType="String" />
+		<result column="remark_3" property="remark3" javaType="String" />
+		<result column="remark_4" property="remark4" javaType="String" />
+		<result column="remark_5" property="remark5" javaType="String" />
+		<result column="transaction_count" property="transactionCount" javaType="Long" />
+		<result column="record_create_date" property="recordCreateDate" javaType="Date" />
+		<result column="record_last_update" property="recordLastUpdate" javaType="Date" />
+	</resultMap>
+
+	<select id="getProvisioningTransactionSummary" resultMap="ProvisioningTransactionSummaryResultMap" parameterType="java.util.Map">
+		SELECT CAST(ut_created_date AS DATE) AS summary_date,
+		ut_service_id AS service_id,
+		(SELECT p_bundle_id FROM package_tab WHERE p_id = ut.ut_package_id) AS service_bundle_id,
+		COALESCE(ut_sub_type,-1) AS sub_type,
+		ut_channel AS channel,
+		NULL AS price_id,
+		ut_action AS action_code,
+		ut_in_result_code AS result_code,
+		ut_reserved1 as remark_1,
+		ut_reserved2 as remark_2,
+		ut_reserved3 as remark_3,
+		ut_reserved4 as remark_4,
+		COUNT(*) AS transaction_count,
+		NOW() AS record_create_date, NULL AS record_last_update
+		FROM ups_transaction_tab ut
+		WHERE ut_service_id IN (${service_id})
+		AND ut_sub_action = 1
+		AND ut_created_date &lt; CONCAT(CURDATE(), ' 00:00:00')
+		AND ut_created_date >= CONCAT(DATE(DATE_SUB(NOW(), INTERVAL #{day_interval} DAY)), ' 00:00:00')
+		GROUP BY summary_date, service_id, service_bundle_id, sub_type, channel, action_code, result_code, remark_1, remark_2, remark_3, remark_4 
+		
+	</select>
+	
+	<insert id="insertProvisioningTransactionSummaryEntry" parameterType="com.unified.report.provisioning.ProvisioningTransactionSummaryEntry">
+		INSERT INTO provisioning_transaction_summary (summary_date,service_id,service_bundle_id,sub_type,channel,
+		price_id,price_amount,action_code,result_code,remark_1,remark_2,remark_3,remark_4,remark_5,transaction_count,record_create_date,record_last_update)
+		VALUES (#{summaryDate},#{serviceId},#{serviceBundleId},#{subType},#{channel},#{priceId},#{priceAmount},#{actionCode},#{resultCode},
+		#{remark1},#{remark2},#{remark3},#{remark4},#{remark5},#{transactionCount},#{recordCreateDate},#{recordLastUpdate});
+	</insert>	
+	
+</mapper>

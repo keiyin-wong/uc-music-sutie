@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.report.mybatis.contentMapper">
+
+	<resultMap id="GreetingTransactionSummaryResultMap" type="com.unified.report.greeting.GreetingTransactionSummaryEntry" >
+			<result column="summary_date" property="summaryDate" javaType="Date" />
+			<result column="service_id" property="serviceId" javaType="int" />
+			<result column="service_package_id" property="servicePackageId" javaType="int" />
+			<result column="global_schedule_id" property="globalScheduleId" javaType="Long" />
+			<result column="global_schedule_name" property="globalScheduleName" javaType="String" />
+			<result column="sub_type" property="subType" javaType="int" />
+			<result column="channel" property="channel" javaType="String" />
+			<result column="content_id" property="contentId" javaType="Long" />
+			<result column="content_name" property="contentName" javaType="String" />
+			<result column="artist_id" property="artistId" javaType="String" />
+			<result column="artist_name" property="artistName" javaType="String" />
+			<result column="cp_id" property="cpId" javaType="int" />
+			<result column="cp_name" property="cpName" javaType="String" />
+			<result column="music_label_id" property="musicLabelId" javaType="int" />
+			<result column="music_label_name" property="musicLabelName" javaType="String" />
+			<result column="price_id" property="priceId" javaType="int" />
+			<result column="price_amount" property="priceAmount" javaType="Long" />
+			<result column="action_code" property="actionCode" javaType="int" />
+			<result column="result_code" property="resultCode" javaType="int" />
+			<result column="lang_id" property="langId" javaType="int" />
+			<result column="is_original_price" property="isOriginalPrice" javaType="int" />
+			<result column="duration" property="duration" javaType="int" />
+			<result column="transaction_count" property="transactionCount" javaType="Long" />
+			<result column="record_create_date" property="recordCreateDate" javaType="Date" />
+			<result column="record_last_update" property="recordLastUpdate" javaType="Date" />
+	</resultMap>
+
+	<select id="getGreetingTransactionSummary" resultMap="GreetingTransactionSummaryResultMap" parameterType="java.util.Map">
+		SELECT 
+			CAST(uta.`record_create_date` AS DATE) AS summary_date, 
+			uta.service_id, 
+			uta.service_package_id, 
+			COALESCE(uta.sub_type,-1) AS sub_type, 
+			uta.channel, 
+			price_id, 
+			price_amount, 
+			action_code, 
+			result_code, 
+			CASE WHEN (COALESCE(uta.remark_1,'') &amp; 4) = 4 THEN 1 ELSE 2 END AS is_original_price, 
+			uta.duration_in_day AS duration,
+			COUNT(*) AS transaction_count,
+			NOW() AS record_create_date, NULL AS record_last_update
+		FROM music_suite_profile.user_transaction_audit uta
+		WHERE action_code IN (130,131,132,133,134,135,136,137,138,139,140,141,142,143,144)
+		AND uta.`record_create_date` &lt; CONCAT(CURDATE(), ' 00:00:00')
+		AND uta.`record_create_date` >= CONCAT(DATE(DATE_SUB(NOW(), INTERVAL #{day_interval} DAY)), ' 00:00:00')
+		GROUP BY 
+			summary_date, service_id, service_package_id, sub_type, channel, price_id, price_amount, action_code, result_code
+		
+	</select>
+	
+	<insert id="insertGreetingTransactionSummaryEntry" parameterType="com.unified.report.greeting.GreetingTransactionSummaryEntry">
+		INSERT INTO greeting_transaction_summary (summary_date,service_id,service_package_id,sub_type,channel,price_id,price_amount,
+		action_code,result_code,is_original_price,duration,transaction_count,record_create_date,record_last_update)
+		VALUES (#{summaryDate},#{serviceId},#{servicePackageId},#{subType},#{channel},#{priceId},#{priceAmount},#{actionCode},#{resultCode},
+		#{isOriginalPrice},#{duration},#{transactionCount},#{recordCreateDate},#{recordLastUpdate});
+	</insert>	
+	
+</mapper>

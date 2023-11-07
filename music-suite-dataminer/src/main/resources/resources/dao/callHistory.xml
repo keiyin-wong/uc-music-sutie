@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.CallHistoryMapper">
+
+	<resultMap id="callHistoryResultMap" type="com.unified.music.entities.callhistory.CallHistory">
+        <id property="id" column="id" />
+        <result property="referenceId" column="referenceId" />
+        <result property="callerMsisdn" column="callerMsisdn" />
+        <result property="calleeMsisdn" column="calleeMsisdn" />
+        <result property="serviceId" column="serviceId" />
+        <result property="advertisementId" column="advertisementId" />
+        <result property="startPlayDatetime" column="startPlayDatetime" />
+        <result property="endPlayDatetime" column="endPlayDatetime" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <result property="hostId" column="hostId"/>
+        <result property="iamTimestamp" column="iamTimestamp"/>
+        <result property="acmTimestamp" column="acmTimestamp"/>
+        <result property="anmTimestamp" column="anmTimestamp"/>
+        <result property="relTimestamp" column="relTimestamp"/>
+        <result property="callDuration" column="callDuration"/>
+        
+    </resultMap>
+
+	<insert id="insert" parameterType="com.unified.music.entities.callhistory.CallHistory"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO call_history
+        (
+        	`reference_id`,
+            `caller_msisdn`,
+            `callee_msisdn`,
+            `service_id`,
+            `result_code`,
+            `advertisement_id`,
+            `collection_id`,
+            `start_play_datetime`,
+            `end_play_datetime`,
+            `host_id`,
+            `iam_timestamp`,
+            `acm_timestamp`,
+            `anm_timestamp`,
+            `rel_timestamp`,
+            `call_duration`
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+        	<choose>
+                <when test="referenceId != null">
+                    #{referenceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="callerMsisdn != null">
+                    #{callerMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="calleeMsisdn != null">
+                    #{calleeMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="serviceId != null">
+                    #{serviceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="resultCode != null">
+                    #{resultCode},
+                </when>
+                <otherwise>
+                    -1,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="advertisementId != null">
+                    #{advertisementId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="collection != null">
+                    #{collection.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="startPlayDatetime != null">
+                    #{startPlayDatetime},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="endPlayDatetime != null">
+                    #{endPlayDatetime},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="hostId != null">
+                    #{hostId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="iamTimestamp != null">
+                    #{iamTimestamp},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="acmTimestamp != null">
+                    #{acmTimestamp},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="anmTimestamp != null">
+                    #{anmTimestamp},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="relTimestamp != null">
+                    #{relTimestamp},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="callDuration != null">
+                    #{callDuration},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+	
+</mapper>

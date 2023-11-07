@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.report.mybatis.contentMapper">
+
+	<resultMap id="SubscriberFeatureSnapshotResultMap" type="com.unified.report.subscriber.SubscriberFeatureSnapshotEntry" >
+		<result column="snapshot_date" property="snapshotDate" javaType="Date" />
+		<result column="caller_list_user_count" property="callerListUserCount" javaType="int" />
+		<result column="caller_list_total" property="callerListTotal" javaType="int" />
+		<result column="caller_group_user_count" property="callerGroupUserCount" javaType="int" />
+		<result column="caller_group_total" property="callerGroupTotal" javaType="int" />
+		<result column="greeting_user_count" property="greetingUserCount" javaType="int" />
+		<result column="greeting_active_total" property="greetingActiveTotal" javaType="int" />
+		<result column="greeting_as_default_user_count" property="greetingAsDefaultUserCount" javaType="int" />
+		<result column="greeting_approved_total" property="greetingApprovedTotal" javaType="int" />
+		<result column="global_schedule_user_count" property="globalScheduleUserCount" javaType="int" />
+		<result column="global_schedule_total" property="globalScheduleTotal" javaType="int" />
+		<result column="global_schedule_active_total" property="globalScheduleActiveTotal" javaType="int" />
+		<result column="record_create_date" property="recordCreateDate" javaType="Date" />
+		<result column="record_last_update" property="recordLastUpdate" javaType="Date" />
+	</resultMap>
+
+	<select id="getSubscriberFeatureSnapshot" resultMap="SubscriberFeatureSnapshotResultMap" parameterType="java.util.Map">
+		SELECT NOW() AS snapshot_date,
+		SUM(caller_list_user_count) AS caller_list_user_count, SUM(caller_list_total) AS caller_list_total, 
+		SUM(caller_group_user_count) AS caller_group_user_count, SUM(caller_group_total) AS caller_group_total,
+		SUM(greeting_user_count) AS greeting_user_count, 
+		(SELECT COUNT(DISTINCT g.profile_msisdn) FROM greeting g 
+			LEFT JOIN profile_extension pe 
+				ON g.profile_msisdn = pe.profile_msisdn AND g.service_id = pe.service_id 
+			WHERE pe.greeting_as_default = 1) AS greeting_as_default_user_count,
+		SUM(greeting_approved_total) AS greeting_approved_total, SUM(greeting_active_total) AS greeting_active_total, 
+		SUM(global_schedule_user_count) AS global_schedule_user_count, SUM(global_schedule_total) AS global_schedule_total, SUM(global_schedule_active_total) AS global_schedule_active_total,
+		NOW() AS record_create_date
+		FROM
+		(SELECT COUNT(DISTINCT profile_msisdn) AS caller_list_user_count, 
+		COUNT(id) AS caller_list_total,
+		0 AS caller_group_user_count,
+		0 AS caller_group_total,
+		0 AS greeting_user_count,
+		0 AS greeting_approved_total,
+		0 AS greeting_active_total,
+		0 AS global_schedule_user_count,
+		0 AS global_schedule_total,
+		0 AS global_schedule_active_total
+		FROM caller_list
+		UNION ALL
+		SELECT 0 AS caller_list_user_count,
+		0 AS caller_list_total,
+		COUNT(DISTINCT profile_msisdn) AS caller_group_user_count,
+		COUNT(id) AS caller_group_total,
+		0 AS greeting_user_count,
+		0 AS greeting_approved_total,
+		0 AS greeting_active_total,
+		0 AS global_schedule_user_count,
+		0 AS global_schedule_total,
+		0 AS global_schedule_active_total
+		FROM caller_group
+		UNION ALL
+		SELECT 0 AS caller_list_user_count, 
+		0 AS caller_list_total,
+		0 AS caller_group_user_count,
+		0 AS caller_group_total,
+		COUNT(DISTINCT profile_msisdn) AS greeting_user_count,
+		SUM(CASE WHEN approval_status = 1 THEN 1 ELSE 0 END) AS greeting_approved_total,
+		SUM(CASE WHEN approval_status = 1 AND activation_status = 1 THEN 1 ELSE 0 END) AS greeting_active_total,
+		0 AS global_schedule_user_count,
+		0 AS global_schedule_total,
+		0 AS global_schedule_active_total
+		FROM greeting
+		UNION ALL 
+		SELECT 0 AS caller_list_user_count,
+		0 AS caller_list_total,
+		0 AS caller_group_user_count,
+		0 AS caller_group_total,
+		0 AS greeting_user_count,
+		0 AS greeting_approved_total,
+		0 AS greeting_active_total,
+		COUNT(DISTINCT profile_msisdn) AS global_schedule_user_count,
+		COUNT(id) AS global_schedule_total,
+		SUM(CASE WHEN activation_status = 1 THEN 1 ELSE 0 END) AS global_schedule_active_total
+		FROM downloaded_content WHERE COALESCE(global_schedule_id, 0) != 0
+		) AS main
+
+		
+	</select>
+	
+	<insert id="insertSubscriberFeatureSnapshotEntry" parameterType="com.unified.report.subscriber.SubscriberFeatureSnapshotEntry">
+		INSERT INTO subscriber_feature_snapshot (snapshot_date,caller_list_user_count,caller_list_total,caller_group_user_count,caller_group_total,
+		greeting_user_count,greeting_as_default_user_count,greeting_approved_total,greeting_active_total,global_schedule_user_count,
+		global_schedule_total,global_schedule_active_total,record_create_date,record_last_update)
+		VALUES (#{snapshotDate},#{callerListUserCount},#{callerListTotal},#{callerGroupUserCount},#{callerGroupTotal},#{greetingUserCount},
+		#{greetingAsDefaultUserCount},#{greetingApprovedTotal},#{greetingActiveTotal},#{globalScheduleUserCount},#{globalScheduleTotal},
+		#{globalScheduleActiveTotal},#{recordCreateDate},#{recordLastUpdate});
+	</insert>
+	
+</mapper>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.report.mybatis.contentMapper">
+
+	<resultMap id="SubscriberSummaryResultMap" type="com.unified.report.subscriber.SubscriberSummaryEntry" >
+		<result column="summary_date" property="summaryDate" javaType="Date" />
+		<result column="service_id" property="serviceId" javaType="int" />
+		<result column="service_bundle_id" property="serviceBundleId" javaType="int" />
+		<result column="sub_type" property="subType" javaType="int" />
+		<result column="status" property="status" javaType="int" />
+		<result column="subscriber_count" property="subscriberCount" javaType="Long" />
+		<result column="record_create_date" property="recordCreateDate" javaType="Date" />
+		<result column="record_last_update" property="recordLastUpdate" javaType="Date" />
+	</resultMap>
+
+	<select id="getSubscriberSummary" resultMap="SubscriberSummaryResultMap" parameterType="java.util.Map">
+		SELECT CAST(CURDATE() AS DATE) AS summary_date,
+		COALESCE(sb.sb_s_id,0) AS service_id,
+		s_service_bundle_id AS service_bundle_id,
+		COALESCE(p.p_type,-1) AS sub_type,
+		s_status AS STATUS,
+		COUNT(*) AS subscriber_count,
+		NOW() AS record_create_date, NULL AS record_last_update
+		FROM subscription_tab s
+		LEFT JOIN service_bundle_tab sb
+			ON sb.sb_bundle_id = s.s_service_bundle_id
+		LEFT JOIN profile_tab p
+			ON p.p_id = s.s_profile_id
+		GROUP BY service_id ,service_bundle_id, sub_type, STATUS
+		
+	</select>
+	
+	<insert id="insertSubscriberSummaryEntry" parameterType="com.unified.report.subscriber.SubscriberSummaryEntry">
+		INSERT INTO subscriber_snapshot (summary_date,service_id,service_bundle_id,sub_type,status,subscriber_count,record_create_date,record_last_update)
+		VALUES (#{summaryDate},#{serviceId},#{serviceBundleId},#{subType},#{status},#{subscriberCount},#{recordCreateDate},#{recordLastUpdate});
+	</insert>
+	
+</mapper>
