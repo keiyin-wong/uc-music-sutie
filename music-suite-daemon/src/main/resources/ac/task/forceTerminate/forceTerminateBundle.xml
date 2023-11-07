@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xsi:schemaLocation="
+	http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd">
+    
+    <batch:job id="forceTerminateBundleJobFlow" job-repository="jobRepository">
+        <batch:step id="forceTerminateBundleStep">
+            <batch:tasklet>
+                <batch:chunk commit-interval="${force.terminate.bundle.commit.interval}" 
+                reader="forceTerminateBundleJob-myBatisItemReader" 
+                processor="commonJob-smsTimeChecker"
+                writer="forceTerminateBundleJob-restItemWriter" />
+                <batch:listeners>
+                    <batch:listener ref="forceTerminateBundleChunkListener"/>
+                </batch:listeners>
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+    <bean id="forceTerminateBundleChunkListener" class="com.unified.music.daemon.task.force_terminate.bundle.ForceTerminateBundleChunkListener" />
+    <bean id="forceTerminateBundleJob-myBatisItemReader" class="com.unified.music.daemon.paging.EnhancedMyBatisPagingItemReader">
+        <property name="sqlSessionFactory" ref="sqlSessionFactory" />
+        <property name="queryId" value="getIdAndMsisdnFromDownloadedBundleForForceTerminate"/>
+        <property name="parameterValues">
+        	<map>
+        		<entry key="forceTerminateBundleDuration" value-type="int" value="${force.terminate.bundle.duration.day}"/>
+        	</map>
+        </property>
+        <property name="pageSize" value="${force.terminate.bundle.commit.interval:100}"/>
+        <property name="savedFileLocation" value="${lastitemid.dir:/music-suite-daemon}"/>
+        <property name="savedFileName" value="${force.terminate.bundle.lastitemid.filename:force_terminate_bundle.tmp}"/>
+        <property name="idKeyName" value="downloadedBundleId"/>
+    </bean>
+    <bean id="forceTerminateBundleJob-restItemWriter" class="com.unified.music.daemon.task.force_terminate.bundle.ForceTerminateBundleJobWriter"/>
+    <bean id="forceTerminateBundleScheduler-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails" />
+        <property name="group" value="quartz-batch" />
+        <property name="jobDataAsMap">
+            <map>
+                <entry key="jobName" value="forceTerminateBundleJobFlow" />
+                <entry key="jobLocator" value-ref="jobRegistry" />
+                <entry key="jobLauncher" value-ref="jobLauncher" />
+            </map>
+        </property>
+    </bean>
+    <bean id="forceTerminateBundleScheduler-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="forceTerminateBundleScheduler-jobDetail" />
+        <property name="cronExpression" value="${forceTerminateBundleScheduler.cron}" />
+    </bean>
+    
+</beans>

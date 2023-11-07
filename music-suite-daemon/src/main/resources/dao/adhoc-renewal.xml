@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.daemon.task.adhoc_renewal.AdhocRenewalMapper">
+
+	<select id="getDownloadedContentIdForRenewalByMsisdn" parameterType="map" resultType="long" flushCache="true">
+			SELECT 
+				id as downloadedContentId
+			FROM downloaded_content
+			WHERE
+				profile_msisdn = #{profileMsisdn} 
+			AND
+				expiry_date &gt;= 
+				CONCAT(DATE(NOW() - INTERVAL #{renewalContentRetryDurationDay} DAY), ' ', '00:00:00') 
+			<choose>
+				<when test="isAdhocRenewalImmediateExpiry == true"> 
+					AND 
+						expiry_date &lt; NOW()
+				</when>
+				<otherwise>
+					AND 
+						expiry_date &lt;=
+						CONCAT(DATE(NOW() - INTERVAL 1 DAY), ' ', '23:59:59')
+				</otherwise>
+			</choose>
+			AND	renewable = 1 AND bundle_id IS NULL	AND activation_status IN (1,2)
+			ORDER BY expiry_date ASC
+	</select>
+	
+	<select id="getDownloadedBundleIdForRenewalByMsisdn" parameterType="map" resultType="long" flushCache="true">
+			SELECT 
+				id as downloadedBundleId
+			FROM downloaded_bundle
+			WHERE
+				profile_msisdn = #{profileMsisdn} 
+			AND
+				expiry_date &gt;= 
+				CONCAT(DATE(NOW() - INTERVAL #{renewalBundleRetryDurationDay} DAY), ' ', '00:00:00') 
+			<choose>
+				<when test="isAdhocRenewalImmediateExpiry == true"> 
+					AND 
+						expiry_date &lt; NOW()
+				</when>
+				<otherwise>
+					AND 
+						expiry_date &lt;=
+						CONCAT(DATE(NOW() - INTERVAL 1 DAY), ' ', '23:59:59')
+				</otherwise>
+			</choose>
+			AND	renewable = 1 AND bundle_id IS NOT NULL	AND activation_status IN (1,2)
+			ORDER BY expiry_date ASC
+	</select>
+	
+	<select id="getGreetingIdForRenewalByMsisdn" parameterType="map" resultType="long" flushCache="true">
+			SELECT 
+				id AS greetingId
+			FROM greeting
+			WHERE
+				profile_msisdn = ${profileMsisdn}
+			AND
+				expiry_date &gt;= 
+				CONCAT(DATE(NOW() - INTERVAL ${renewalGreetingRetryDurationDay} DAY), ' ', '00:00:00') 
+			<choose>
+				<when test="isAdhocRenewalImmediateExpiry == true"> 
+					AND 
+						expiry_date &lt; NOW()
+				</when>
+				<otherwise>
+					AND 
+						expiry_date &lt;=
+						CONCAT(DATE(NOW() - INTERVAL 1 DAY), ' ', '23:59:59')
+				</otherwise>
+			</choose>
+			AND	expiry_date &lt;=
+				CONCAT(DATE(NOW() - INTERVAL 1 DAY), ' ', '23:59:59')
+			AND	renewable = 1 AND activation_status IN (1,2)
+			ORDER BY expiry_date ASC
+	</select>
+</mapper>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xsi:schemaLocation="
+	http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd">
+    
+   <batch:job id="forceTerminateGreetingJobFlow" job-repository="jobRepository">
+        <batch:step id="forceTerminateGreetingStep">
+            <batch:tasklet>
+                <batch:chunk commit-interval="${force.terminate.greeting.commit.interval}" 
+                reader="forceTerminateGreetingJob-myBatisItemReader" 
+                processor="commonJob-smsTimeChecker"
+                writer="forceTerminateGreetingJob-restItemWriter" />
+                <batch:listeners>
+                    <batch:listener ref="forceTerminateGreetingChunkListener"/>
+                </batch:listeners>
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+    <bean id="forceTerminateGreetingChunkListener" class="com.unified.music.daemon.task.force_terminate.greeting.ForceTerminateGreetingChunkListener" />
+    <bean id="forceTerminateGreetingJob-myBatisItemReader" class="com.unified.music.daemon.paging.EnhancedMyBatisPagingItemReader">
+        <property name="sqlSessionFactory" ref="sqlSessionFactory" />
+        <property name="queryId" value="getIdAndMsisdnFromGreetingForForceTerminate"/>
+        <property name="parameterValues">
+        	<map>
+        		<entry key="forceTerminateGreetingDuration" value-type="int" value="${force.terminate.greeting.duration.day}"/>
+        	</map>
+        </property>
+        <property name="pageSize" value="${force.terminate.greeting.commit.interval:100}"/>
+        <property name="savedFileLocation" value="${lastitemid.dir:/music-suite-daemon}"/>
+        <property name="savedFileName" value="${force.terminate.greeting.lastitemid.filename:force_terminate_greeting.tmp}"/>
+        <property name="idKeyName" value="greetingId"/>
+    </bean>
+	
+    <bean id="forceTerminateGreetingJob-restItemWriter" class="com.unified.music.daemon.task.force_terminate.greeting.ForceTerminateGreetingJobWriter"/>
+    <bean id="forceTerminateGreetingScheduler-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails" />
+        <property name="group" value="quartz-batch" />
+        <property name="jobDataAsMap">
+            <map>
+                <entry key="jobName" value="forceTerminateGreetingJobFlow" />
+                <entry key="jobLocator" value-ref="jobRegistry" />
+                <entry key="jobLauncher" value-ref="jobLauncher" />
+            </map>
+        </property>
+    </bean>
+    <bean id="forceTerminateGreetingScheduler-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="forceTerminateGreetingScheduler-jobDetail" />
+        <property name="cronExpression" value="${forceTerminateGreetingScheduler.cron}" />
+    </bean>
+    
+</beans>

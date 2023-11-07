@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="60 seconds">
+	<if condition='property("MS_LOG_HOME").length() > 0'>
+		<then>
+			<property name="LOG_HOME" value="${MS_LOG_HOME}" />
+		</then>
+		<else>
+			<property name="LOG_HOME" value="/unified/music-suite/logs" />
+		</else>
+	</if>
+	<statusListener class="ch.qos.logback.core.status.NopStatusListener" />
+	<property name="LOG_DIR" value="music-suite-daemon" />
+	<property name="LOG_NAME" value="music-suite-daemon"/>
+	<property name="CONSOLE_LOG_PATTERN" value="%-5level %date{yyyyMMdd HHmmss.SSS} [%logger{15}] [%-20.20t] - [%line] [%X{refId}] %message%n"/>
+	<property name="FILE_LOG_PATTERN" value="%-5level %date{yyyyMMdd HHmmss.SSS} [%logger{15}] [%-20.20t] - [%line] [%X{refId}] %m%n"/>
+
+	<appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+		<layout class="ch.qos.logback.classic.PatternLayout">
+			<Pattern>${CONSOLE_LOG_PATTERN}</Pattern>
+		</layout>
+	</appender>
+
+	<appender name="FILE_APP" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${LOG_DIR}/${LOG_NAME}.log</file>
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				<Pattern>${FILE_LOG_PATTERN}</Pattern>
+			</Pattern>
+		</encoder>
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>${LOG_HOME}/${LOG_DIR}/${LOG_NAME}.%d{yyyyMMdd_HH}.log</fileNamePattern>
+		</rollingPolicy>
+	</appender>
+	
+	<appender name="FILE_APP_WITH_MONTH_FOLDER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_HOME}/%d{MMM}/${LOG_DIR}/${LOG_NAME}.%d{yyyyMMdd_HH}.log</fileNamePattern>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%-5level %date{yyyyMMdd HHmmss.SSS} [%logger{15}] [%thread] - [%line] [%X{refId}] %m%n</pattern>
+        </encoder>
+    </appender>
+	
+	<appender name="TASK_RENEWAL" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${LOG_DIR}/renewal/${LOG_NAME}-renewal.log</file>
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				<Pattern>${FILE_LOG_PATTERN}</Pattern>
+			</Pattern>
+		</encoder>
+
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<!-- rollover daily -->
+			<fileNamePattern>
+				${LOG_HOME}/${LOG_DIR}/renewal/${LOG_NAME}.%d{yyyy-MM-dd}-renewal.log
+			</fileNamePattern>
+		</rollingPolicy>
+	</appender>
+	
+	<appender name="TASK_RENEWAL_REMINGER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${LOG_DIR}/renewal-reminder/${LOG_NAME}-renewal-reminder.log</file>
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				<Pattern>${FILE_LOG_PATTERN}</Pattern>
+			</Pattern>
+		</encoder>
+
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<!-- rollover daily -->
+			<fileNamePattern>
+				${LOG_HOME}/${LOG_DIR}/renewal-reminder/${LOG_NAME}.%d{yyyy-MM-dd}-renewal-reminder.log
+			</fileNamePattern>
+		</rollingPolicy>
+	</appender>
+	
+	<appender name="TASK_FORCE_TERMINATE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${LOG_DIR}/force-terminate/${LOG_NAME}-force-terminate.log</file>
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				<Pattern>${FILE_LOG_PATTERN}</Pattern>
+			</Pattern>
+		</encoder>
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<!-- rollover daily -->
+			<fileNamePattern>
+				${LOG_HOME}/${LOG_DIR}/force-terminate/${LOG_NAME}.%d{yyyy-MM-dd}-force-terminate.log
+			</fileNamePattern>
+		</rollingPolicy>
+	</appender>
+
+	<logger name="com.unified.music.daemon.task.renewal" level="info" additivity="true">
+		<appender-ref ref="TASK_RENEWAL"/>
+	</logger>
+	
+	<logger name="com.unified.music.daemon.task.renewalreminder" level="info" additivity="true">
+		<appender-ref ref="TASK_RENEWAL_REMINGER"/>
+	</logger>
+	
+	<logger name="com.unified.music.daemon.task.force_terminate" level="info" additivity="true">
+		<appender-ref ref="TASK_FORCE_TERMINATE"/>
+	</logger>
+
+	<logger name="com.unified" level="info" additivity="true"/>
+	<logger name="org.springframework" level="info" additivity="true"/>
+	
+	<!-- Blocks unnecessary logging -->
+	<logger name="org.quartz" level="warn" additivity="true"/>
+	<logger name="org.springframework.scheduling.quartz.SchedulerFactoryBean" level="warn" additivity="true"/>
+	
+	<root level="info">
+		<appender-ref ref="STDOUT"/>
+		
+        <!-- engineer to decide which appender to use at production --> 
+        <appender-ref ref="FILE_APP"/>
+        <appender-ref ref="FILE_APP_WITH_MONTH_FOLDER"/>
+	</root>
+</configuration>

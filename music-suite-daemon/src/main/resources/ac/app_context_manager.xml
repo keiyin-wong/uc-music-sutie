@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+		http://www.springframework.org/schema/beans/spring-beans-4.2.xsd">
+
+    <import resource="classpath:ac/app_context_common.xml"/>
+    <import resource="classpath:ac/app_context_db.xml"/>
+    
+    <import resource="classpath:ac/task/**/*.xml"/>
+    
+    <bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+        <property name="triggers">
+            <list>
+                <ref bean="forceTerminateContentScheduler-cronTrigger" />
+                <ref bean="forceTerminateBundleScheduler-cronTrigger" />
+                <ref bean="forceTerminateGreetingScheduler-cronTrigger" />
+                <ref bean="forceTerminateProfileScheduler-cronTrigger" />
+                <ref bean="renewalBundleScheduler-cronTrigger" />
+                <ref bean="renewalBundleSameDayScheduler-cronTrigger" />
+                <ref bean="renewalContentScheduler-cronTrigger" />
+                <ref bean="renewalContentSameDayScheduler-cronTrigger" />
+                <ref bean="renewalGreetingScheduler-cronTrigger" />
+                <ref bean="renewalGreetingSameDayScheduler-cronTrigger" />
+                <ref bean="renewalReminderContentScheduler-cronTrigger" />
+                <ref bean="renewalReminderBundleScheduler-cronTrigger" />
+                <ref bean="renewalReminderGreetingScheduler-cronTrigger" />
+                <ref bean="adhocRenewalScheduler-cronTrigger" />
+            </list>
+        </property>
+    </bean>
+</beans>

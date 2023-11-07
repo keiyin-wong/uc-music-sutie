@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xsi:schemaLocation="
+	http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd">
+    
+    <batch:job id="renewalReminderContentJobFlow" job-repository="jobRepository">
+        <batch:step id="renewalReminderContentStep">
+            <batch:tasklet>
+                <batch:chunk commit-interval="${renewal.reminder.content.commit.interval}" 
+                reader="renewalReminderContentJob-myBatisItemReader" 
+                processor="commonJob-smsTimeChecker"
+                writer="renewalReminderContentJob-restItemWriter" />
+                <batch:listeners>
+                    <batch:listener ref="renewalReminderContentChunkListener"/>
+                </batch:listeners>
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+    
+    <bean id="renewalReminderContentChunkListener" class="com.unified.music.daemon.task.renewalreminder.content.RenewalReminderContentChunkListener" />
+    <bean id="renewalReminderContentJob-myBatisItemReader" class="com.unified.music.daemon.paging.EnhancedMyBatisPagingItemReader">
+        <property name="sqlSessionFactory" ref="sqlSessionFactory" />
+        <property name="queryId" value="getIdAndMsisdnFromDownloadedContentForRenewalReminder"/>
+        <property name="pageSize" value="${renewal.reminder.content.commit.interval:100}"/>
+        <property name="savedFileLocation" value="${lastitemid.dir:/music-suite-daemon}"/>
+        <property name="savedFileName" value="${renewal.reminder.content.lastitemid.filename:renewal_reminder_content.tmp}"/>
+        <property name="idKeyName" value="downloadedContentId"/>
+    </bean>
+    <bean id="renewalReminderContentJob-restItemWriter" class="com.unified.music.daemon.task.renewalreminder.content.RenewalReminderContentJobWriter"/>
+    <bean id="renewalReminderContentScheduler-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails" />
+        <property name="group" value="quartz-batch" />
+        <property name="jobDataAsMap">
+            <map>
+                <entry key="jobName" value="renewalReminderContentJobFlow" />
+                <entry key="jobLocator" value-ref="jobRegistry" />
+                <entry key="jobLauncher" value-ref="jobLauncher" />
+            </map>
+        </property>
+    </bean>
+    <bean id="renewalReminderContentScheduler-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="renewalReminderContentScheduler-jobDetail" />
+        <property name="cronExpression" value="${renewalReminderContentScheduler.cron}" />
+    </bean>
+</beans>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xsi:schemaLocation="
+	http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd">
+    
+    <batch:job id="forceTerminateContentJobFlow" job-repository="jobRepository">
+        <batch:step id="forceTerminateContentStep">
+            <batch:tasklet>
+                <batch:chunk commit-interval="${force.terminate.content.commit.interval}" 
+                reader="forceTerminateContentJob-myBatisItemReader" 
+                processor="commonJob-smsTimeChecker"
+                writer="forceTerminateContentJob-restItemWriter" />
+                <batch:listeners>
+                    <batch:listener ref="forceTerminateContentChunkListener"/>
+                </batch:listeners>
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+    <bean id="forceTerminateContentChunkListener" class="com.unified.music.daemon.task.force_terminate.content.ForceTerminateContentChunkListener" />
+    <bean id="forceTerminateContentJob-myBatisItemReader" class="com.unified.music.daemon.paging.EnhancedMyBatisPagingItemReader">
+        <property name="sqlSessionFactory" ref="sqlSessionFactory" />
+        <property name="queryId" value="getIdAndMsisdnFromDownloadedContentForForceTerminate"/>
+        <property name="parameterValues">
+        	<map>
+        		<entry key="forceTerminateContentDuration" value-type="int" value="${force.terminate.content.duration.day}"/>
+        	</map>
+        </property>
+        <property name="pageSize" value="${force.terminate.content.commit.interval:100}"/>
+        <property name="savedFileLocation" value="${lastitemid.dir:/music-suite-daemon}"/>
+        <property name="savedFileName" value="${force.terminate.content.lastitemid.filename:force_terminate_content.tmp}"/>
+        <property name="idKeyName" value="downloadedContentId"/>
+    </bean>
+	
+    <bean id="forceTerminateContentJob-restItemWriter" class="com.unified.music.daemon.task.force_terminate.content.ForceTerminateContentJobWriter"/>
+    <bean id="forceTerminateContentScheduler-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails" />
+        <property name="group" value="quartz-batch" />
+        <property name="jobDataAsMap">
+            <map>
+                <entry key="jobName" value="forceTerminateContentJobFlow" />
+                <entry key="jobLocator" value-ref="jobRegistry" />
+                <entry key="jobLauncher" value-ref="jobLauncher" />
+            </map>
+        </property>
+    </bean>
+    <bean id="forceTerminateContentScheduler-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="forceTerminateContentScheduler-jobDetail" />
+        <property name="cronExpression" value="${forceTerminateContentScheduler.cron}" />
+    </bean>
+</beans>

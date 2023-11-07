@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.daemon.mybatis.renewalMapper">
+
+	<select id="getIdAndMsisdnFromDownloadedContentForRenewal" parameterType="int" resultType="map" flushCache="true">
+	# Renewal if expiry date has exceeded 1 day, and renewal retry exceeded certain days by plugin.properties, retry frequency by cron job 
+	# Renewal only can be done if within SMS_START_TIME and SMS_END_TIME since it will send SMS  
+			
+			SELECT 
+				id as downloadedContentId,
+				profile_msisdn as msisdn
+			FROM downloaded_content
+			WHERE 
+				expiry_date &gt;= 
+				CONCAT(DATE(NOW() - INTERVAL #{renewalContentRetryDurationDay} DAY), ' ', '00:00:00') 
+			AND 
+				expiry_date &lt;=
+				CONCAT(DATE(NOW() - INTERVAL 1 DAY), ' ', '23:59:59')
+			AND
+				renewable = 1
+			AND 
+				bundle_id IS NULL
+			AND 
+				activation_status IN (1,2)
+			AND 
+				profile_msisdn IN (60137627190, 60192563086)
+			<if test="lastItemId != null">
+			AND
+				id &gt; #{lastItemId}
+			</if>
+			ORDER BY 
+				id ASC
+			LIMIT
+				0, #{_pagesize}
+	</select>
+	
+	<select id="getIdAndMsisdnFromDownloadedBundleForRenewal" parameterType="int" resultType="map" flushCache="true">
+	# Renewal if expiry date has exceeded 1 day, and renewal retry exceeded certain days by plugin.properties, retry frequency by cron job
+	# Renewal only can be done if within SMS_START_TIME and SMS_END_TIME since it will send SMS
+	
+		SELECT 
+			id as downloadedBundleId,
+			profile_msisdn as msisdn
+		FROM downloaded_bundle
+		WHERE 
+			expiry_date &gt;= CONCAT(DATE(NOW() - INTERVAL #{renewalBundleRetryDurationDay} DAY), ' ', 
+			'00:00:00') 
+		AND 
+			expiry_date &lt;=
+			CONCAT(DATE(NOW() - INTERVAL 1 DAY), ' ', '23:59:59')
+		AND
+			renewable = 1
+		AND
+			bundle_id IS NOT NULL
+		AND 
+			activation_status IN (1,2)
+		AND 
+			profile_msisdn IN (60137627190, 60192563086)
+		<if test="lastItemId != null">
+		AND
+			id &gt; #{lastItemId}
+		</if>
+		ORDER BY 
+			id ASC
+		LIMIT
+			0, #{_pagesize}
+	</select>
+	
+	<select id="getIdAndMsisdnFromGreetingForRenewal" parameterType="int" resultType="map" flushCache="true">
+	# Renewal if expiry date has exceeded 1 day, and renewal retry exceeded certain days by plugin.properties, retry frequency by cron job 
+	# Renewal only can be done if within SMS_START_TIME and SMS_END_TIME since it will send SMS  
+	
+			SELECT 
+				id AS greetingId,
+				profile_msisdn AS msisdn
+			FROM greeting
+			WHERE 
+				expiry_date &gt;=
+				CONCAT(DATE(NOW() - INTERVAL #{renewalGreetingRetryDurationDay} DAY), ' ', '00:00:00') 
+			AND 
+				expiry_date &lt;=
+				CONCAT(DATE(NOW() - INTERVAL 1 DAY), ' ', '23:59:59')
+			AND
+				renewable = 1
+			AND 
+				activation_status IN (1,2)
+			AND 
+				profile_msisdn IN (60137627190, 60192563086)
+			<if test="lastItemId != null">
+			AND
+				id &gt; #{lastItemId}
+			</if>
+			ORDER BY 
+				id ASC
+			LIMIT
+				0, #{_pagesize}
+	</select>
+	
+	<select id="getIdAndMsisdnFromDownloadedContentForRenewalSameDay" parameterType="int" resultType="map" flushCache="true">
+		
+			SELECT 
+				id as downloadedContentId,
+				profile_msisdn as msisdn
+			FROM downloaded_content
+			WHERE 
+				expiry_date &gt;= NOW() - INTERVAL #{renewalContentSameDayRetryDurationHour} HOUR
+			AND 
+				expiry_date &lt; NOW()
+			AND
+				renewable = 1
+			AND 
+				bundle_id IS NULL
+			AND 
+				activation_status IN (1,2)
+			AND 
+				profile_msisdn IN (60137627190, 60192563086)
+			<if test="lastItemId != null">
+			AND
+				id &gt; #{lastItemId}
+			</if>
+			ORDER BY 
+				id ASC
+			LIMIT
+				0, #{_pagesize}
+	</select>
+	
+	<select id="getIdAndMsisdnFromDownloadedBundleForRenewalSameDay" parameterType="int" resultType="map" flushCache="true">
+		SELECT 
+			id as downloadedBundleId,
+			profile_msisdn as msisdn
+		FROM downloaded_bundle
+		WHERE 
+			expiry_date &gt;= NOW() - INTERVAL #{renewalBundleSameDayRetryDurationHour} HOUR
+		AND 
+			expiry_date &lt; NOW()
+		AND
+			renewable = 1
+		AND
+			bundle_id IS NOT NULL
+		AND 
+			activation_status IN (1,2)
+		AND 
+			profile_msisdn IN (60137627190, 60192563086)
+		<if test="lastItemId != null">
+		AND
+			id &gt; #{lastItemId}
+		</if>
+		ORDER BY 
+			id ASC
+		LIMIT
+			0, #{_pagesize}
+	</select>
+	
+	<select id="getIdAndMsisdnFromGreetingForRenewalSameDay" parameterType="int" resultType="map" flushCache="true">
+			SELECT 
+				id AS greetingId,
+				profile_msisdn AS msisdn
+			FROM greeting
+			WHERE 
+				expiry_date &gt;= NOW() - INTERVAL #{renewalGreetingSameDayRetryDurationHour} HOUR
+			AND 
+				expiry_date &lt; NOW()
+			AND
+				renewable = 1
+			AND 
+				activation_status IN (1,2)
+			AND 
+				profile_msisdn IN (60137627190, 60192563086)
+			<if test="lastItemId != null">
+			AND
+				id &gt; #{lastItemId}
+			</if>
+			ORDER BY 
+				id ASC
+			LIMIT
+				0, #{_pagesize}
+	</select>
+	
+</mapper>

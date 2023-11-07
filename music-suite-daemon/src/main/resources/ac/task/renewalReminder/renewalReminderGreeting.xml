@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xsi:schemaLocation="
+	http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd">
+    
+     <batch:job id="renewalReminderGreetingJobFlow" job-repository="jobRepository">
+        <batch:step id="renewalReminderGreetingStep">
+            <batch:tasklet>
+                <batch:chunk commit-interval="${renewal.reminder.greeting.commit.interval}" 
+                reader="renewalReminderGreetingJob-myBatisItemReader"  
+                processor="commonJob-smsTimeChecker"
+                writer="renewalReminderGreetingJob-restItemWriter" />
+                <batch:listeners>
+                    <batch:listener ref="renewalReminderGreetingChunkListener"/>
+                </batch:listeners>
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+    <bean id="renewalReminderGreetingChunkListener" class="com.unified.music.daemon.task.renewalreminder.greeting.RenewalReminderGreetingChunkListener" />
+    <bean id="renewalReminderGreetingJob-myBatisItemReader" class="com.unified.music.daemon.paging.EnhancedMyBatisPagingItemReader">
+        <property name="sqlSessionFactory" ref="sqlSessionFactory" />
+        <property name="queryId" value="getIdAndMsisdnFromGreetingForRenewalReminder"/>
+        <property name="pageSize" value="${renewal.reminder.greeting.commit.interval:100}"/>
+        <property name="savedFileLocation" value="${lastitemid.dir:/music-suite-daemon}"/>
+        <property name="savedFileName" value="${renewal.reminder.greeting.lastitemid.filename:renewal_reminder_greeting.tmp}"/>
+        <property name="idKeyName" value="greetingId"/>
+    </bean>
+    <bean id="renewalReminderGreetingJob-restItemWriter" class="com.unified.music.daemon.task.renewalreminder.greeting.RenewalReminderGreetingJobWriter"/>
+    <bean id="renewalReminderGreetingScheduler-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails" />
+        <property name="group" value="quartz-batch" />
+        <property name="jobDataAsMap">
+            <map>
+                <entry key="jobName" value="renewalReminderGreetingJobFlow" />
+                <entry key="jobLocator" value-ref="jobRegistry" />
+                <entry key="jobLauncher" value-ref="jobLauncher" />
+            </map>
+        </property>
+    </bean>
+    <bean id="renewalReminderGreetingScheduler-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="renewalReminderGreetingScheduler-jobDetail" />
+        <property name="cronExpression" value="${renewalReminderGreetingScheduler.cron}" />
+    </bean>
+</beans>

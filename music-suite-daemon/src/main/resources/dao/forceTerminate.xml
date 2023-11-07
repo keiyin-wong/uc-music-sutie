@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.daemon.mybatis.forceTerminateMapper">
+
+	<!-- Downloaded content -->
+	
+	<select id="getIdAndMsisdnFromDownloadedContentForForceTerminate" 
+	parameterType="int" resultType="map" flushCache="true">
+	# Force terminate if expiry date has exceeded certain days defined by plugin.properties and retry cron job  
+	# Force terminate only can be done if within SMS_START_TIME and SMS_END_TIME since it will send SMS 
+			SELECT
+				id as downloadedContentId,
+				profile_msisdn as msisdn
+			FROM downloaded_content
+			WHERE 
+				expiry_date &lt;=
+				CONCAT(DATE(NOW() - INTERVAL #{forceTerminateContentDuration} DAY), ' ', '23:59:59')
+			AND 
+				NOW() &gt;
+				CONCAT(DATE(NOW()), ' ', (
+				SELECT VALUE FROM music_suite_core.system_parameter
+				WHERE NAME = 'SMS_START_TIME'
+				))
+			AND
+				NOW() &lt;
+				CONCAT(DATE(NOW()), ' ', (
+				SELECT VALUE FROM music_suite_core.system_parameter
+				WHERE NAME = 'SMS_END_TIME'
+				))
+			AND
+				renewable = 1
+			AND 
+				bundle_id IS NULL
+			AND 
+				activation_status IN (1,2)
+			<if test="lastItemId != null">
+			AND
+				id &gt; #{lastItemId}
+			</if>
+			ORDER BY 
+				id ASC
+			LIMIT
+				0, #{_pagesize}
+	</select>
+	
+	<select id="getMsisdnFromProfileExtensionForForceTerminateProfile" resultType="map" flushCache="true">
+	# Force terminate and do clean up if subscribe success but download collection failed 
+	
+		SELECT 
+			profile_msisdn as msisdn
+		FROM 
+			profile_extension
+		WHERE 
+			service_package_id = 1 
+		AND 
+			profile_msisdn NOT IN (SELECT DISTINCT(profile_msisdn) FROM collection)
+		<if test="isForceTerminateProfileUsingSystemPara == true">
+		AND
+			# Record date adding system parameter values (delayed duration) is more than now
+			NOW() &gt; DATE_ADD(
+				DATE_ADD(COALESCE(record_last_update, record_create_date), 
+				INTERVAL (SELECT `value` FROM `music_suite_core`.`system_parameter` WHERE `name` = 'TERMINATE_PROFILE_DELAY_DURATION_MONTHS')
+					MONTH),
+				INTERVAL (SELECT `value` FROM `music_suite_core`.`system_parameter` WHERE `name` = 'TERMINATE_PROFILE_DELAY_DURATION_DAYS')
+					DAY)
+		</if>
+		<if test="lastItemId != null">
+		AND
+			profile_msisdn &gt; #{lastItemId}
+		</if>
+		ORDER BY
+			profile_msisdn ASC
+		LIMIT
+			0, #{_pagesize}
+	</select>
+	
+	<!-- Downloaded bundle -->
+	
+	<select id="getIdAndMsisdnFromDownloadedBundleForForceTerminate" 
+		parameterType="int" resultType="map" flushCache="true">
+		# Force terminate if expiry date has exceeded certain days defined by plugin.properties and retry cron job  
+		# Force terminate only can be done if within SMS_START_TIME and SMS_END_TIME since it will send SMS
+			SELECT
+			id as downloadedBundleId,
+			profile_msisdn as msisdn
+			FROM downloaded_bundle
+			WHERE 
+				expiry_date &lt;=
+				CONCAT(DATE(NOW() - INTERVAL #{forceTerminateBundleDuration} DAY), ' ', '23:59:59')
+			AND 
+				NOW() &gt;
+				CONCAT(DATE(NOW()), ' ', (
+				SELECT VALUE FROM music_suite_core.system_parameter
+				WHERE NAME = 'SMS_START_TIME'
+				))
+			AND
+				NOW() &lt;
+				CONCAT(DATE(NOW()), ' ', (
+				SELECT VALUE FROM music_suite_core.system_parameter
+				WHERE NAME = 'SMS_END_TIME'
+				))
+			AND
+				renewable = 1
+			AND 
+				bundle_id IS NOT NULL
+			AND 
+				activation_status IN (1,2)
+			<if test="lastItemId != null">
+			AND
+				id &gt; #{lastItemId}
+			</if>
+			ORDER BY 
+				id ASC
+			LIMIT
+				0, #{_pagesize}
+	</select>
+	
+	
+	<!-- Greeting -->
+	<select id="getIdAndMsisdnFromGreetingForForceTerminate" 
+	parameterType="int" resultType="map" flushCache="true">
+	# Force terminate if expiry date has exceeded certain days defined by plugin.properties and retry cron job  
+	# Force terminate only can be done if within SMS_START_TIME and SMS_END_TIME since it will send SMS 
+		SELECT
+			id AS greetingId,
+			profile_msisdn AS msisdn
+		FROM greeting 
+		WHERE 
+			expiry_date &lt;=
+			CONCAT(DATE(NOW() - INTERVAL #{forceTerminateGreetingDuration} DAY), ' ', '23:59:59')
+		AND 
+			NOW() &gt;
+			CONCAT(DATE(NOW()), ' ', (
+			SELECT VALUE FROM music_suite_core.system_parameter
+			WHERE NAME = 'SMS_START_TIME'
+			))
+		AND
+			NOW() &lt;
+			CONCAT(DATE(NOW()), ' ', (
+			SELECT VALUE FROM music_suite_core.system_parameter
+			WHERE NAME = 'SMS_END_TIME'
+			))
+		AND
+			renewable = 1
+		AND 
+			activation_status IN (1,2)
+		<if test="lastItemId != null">
+		AND
+			id &gt; #{lastItemId}
+		</if>
+		ORDER BY 
+			id ASC
+		LIMIT
+			0, #{_pagesize}
+	</select>
+</mapper>

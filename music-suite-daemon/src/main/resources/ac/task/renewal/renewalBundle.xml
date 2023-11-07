@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xsi:schemaLocation="
+	http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd">
+    
+    <batch:job id="renewalBundleJobFlow" job-repository="jobRepository">
+        <batch:step id="renewalBundleStep">
+            <batch:tasklet>
+                <batch:chunk commit-interval="${renewal.bundle.commit.interval}" 
+                reader="renewalBundleJob-myBatisItemReader" 
+                processor="commonJob-smsTimeChecker"
+                writer="renewalBundleJob-restItemWriter" />
+                <batch:listeners>
+                    <batch:listener ref="renewalBundleChunkListener"/>
+                </batch:listeners>
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+    <bean id="renewalBundleChunkListener" class="com.unified.music.daemon.task.renewal.bundle.RenewalBundleChunkListener" />
+    <bean id="renewalBundleJob-myBatisItemReader" class="com.unified.music.daemon.paging.EnhancedMyBatisPagingItemReader">
+        <property name="sqlSessionFactory" ref="sqlSessionFactory" />
+        <property name="queryId" value="getIdAndMsisdnFromDownloadedBundleForRenewal"/>
+        <property name="parameterValues">
+        	<map>
+        		<entry key="renewalBundleRetryDurationDay" value-type="int" value="${renewal.bundle.retry.duration.day}"/>
+        	</map>
+        </property>
+        <property name="pageSize" value="${renewal.bundle.commit.interval:100}"/>
+        <property name="savedFileLocation" value="${lastitemid.dir:/music-suite-daemon}"/>
+        <property name="savedFileName" value="${renewal.bundle.lastitemid.filename:renewal_bundle.tmp}"/>
+        <property name="idKeyName" value="downloadedBundleId"/>
+    </bean>
+    <bean id="renewalBundleJob-restItemWriter" class="com.unified.music.daemon.task.renewal.bundle.RenewalBundleJobWriter"/>
+    <bean id="renewalBundleScheduler-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails" />
+        <property name="group" value="quartz-batch" />
+        <property name="jobDataAsMap">
+            <map>
+                <entry key="jobName" value="renewalBundleJobFlow" />
+                <entry key="jobLocator" value-ref="jobRegistry" />
+                <entry key="jobLauncher" value-ref="jobLauncher" />
+            </map>
+        </property>
+    </bean>
+    <bean id="renewalBundleScheduler-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="renewalBundleScheduler-jobDetail" />
+        <property name="cronExpression" value="${renewalBundleScheduler.cron}" />
+    </bean>
+    
+    <!-- Renewal bundle (Same day) -->
+    <batch:job id="renewalBundleSameDayJobFlow" job-repository="jobRepository">
+        <batch:step id="renewalBundleSameDayStep">
+            <batch:tasklet>
+                <batch:chunk commit-interval="${renewal.bundle.commit.interval}" 
+                reader="renewalBundleSameDayJob-myBatisItemReader" 
+                processor="commonJob-smsTimeChecker"
+                writer="renewalBundleJob-restItemWriter" />
+                <batch:listeners>
+                    <batch:listener ref="renewalBundleChunkListener"/>
+                </batch:listeners>
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+    <bean id="renewalBundleSameDayJob-myBatisItemReader" class="com.unified.music.daemon.paging.EnhancedMyBatisPagingItemReader">
+        <property name="sqlSessionFactory" ref="sqlSessionFactory" />
+        <property name="queryId" value="getIdAndMsisdnFromDownloadedBundleForRenewalSameDay"/>
+        <property name="parameterValues">
+        	<map>
+        		<entry key="renewalBundleSameDayRetryDurationHour" value-type="int" value="${renewal.bundle.same.day.retry.duration.hour}"/>
+        	</map>
+        </property>
+        <property name="pageSize" value="${renewal.bundle.commit.interval:100}"/>
+        <property name="savedFileLocation" value="${lastitemid.dir:/music-suite-daemon}"/>
+        <property name="savedFileName" value="${renewal.bundle.same.day.lastitemid.filename:renewal_bundle_same_day.tmp}"/>
+        <property name="idKeyName" value="downloadedBundleId"/>
+    </bean>
+    <bean id="renewalBundleSameDayScheduler-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails" />
+        <property name="group" value="quartz-batch" />
+        <property name="jobDataAsMap">
+            <map>
+                <entry key="jobName" value="renewalBundleSameDayJobFlow" />
+                <entry key="jobLocator" value-ref="jobRegistry" />
+                <entry key="jobLauncher" value-ref="jobLauncher" />
+            </map>
+        </property>
+    </bean>
+    <bean id="renewalBundleSameDayScheduler-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="renewalBundleSameDayScheduler-jobDetail" />
+        <property name="cronExpression" value="${renewalBundleSameDayScheduler.cron}" />
+    </bean>
+</beans>
