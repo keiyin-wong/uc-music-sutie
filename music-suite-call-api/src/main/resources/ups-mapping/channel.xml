@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://www.springframework.org/schema/beans 
+http://www.springframework.org/schema/beans/spring-beans-2.5.xsd">
+
+	<!-- Maps music suite channel code to UPS channel ID -->
+	<bean id="ChannelMappingModelBean" class="com.unified.music.api.model.ChannelMappingModel">
+		<property name="musicSuiteCodeToUpsChannelIdHashMap">
+			<bean class="org.springframework.beans.factory.config.MapFactoryBean">
+				<property name="targetMapClass" value="java.util.HashMap"/>
+				<property name="sourceMap">
+					<map>
+						<entry key="MUSIC-API" value="10"/>
+						<entry key="MUSIC-WEB" value="3"/>
+						<entry key="MUSIC-ADMIN-UI" value="11"/>
+						<entry key="MUSIC-UMB" value="4"/>
+						<entry key="MUSIC-SMS" value="1"/>
+						<entry key="MUSIC-DAEMON" value="6"/>
+						<entry key="MUSIC-BATCH" value="9"/>
+						<entry key="MUSIC-API II" value="9"/>
+						<entry key="MUSIC-API III" value="9"/>
+					</map>
+				</property> 
+			</bean>
+		</property>
+	</bean>
+	<!-- Music Suite Channel ID 
+		1-MUSIC-API, 2-MUSIC-WEB 3-MUSIC-ADMIN-UI 4-MUSIC-UMB 5-MUSIC-SMS 6-MUSIC-DAEMON 
+	-->
+	<!-- UPS Channel ID 
+		SMS = 1;	WAP = 2;	WEB = 3;	UMB = 4;	USSD = 5;	
+		RENEWAL = 6;	FILE = 7;	MISSCALL = 8;	BULK = 9;	APP_BACKEND = 10; 
+	-->
+</beans>

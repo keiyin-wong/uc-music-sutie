@@ -1,0 +1,1 @@
+com.unified.music:music-suite:pom:1.4.0-SNAPSHOT
