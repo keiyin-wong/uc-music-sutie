@@ -19,6 +19,7 @@
 
     <modules>
         <module>music-suite-api</module>
+        <module>music-suite-call-api</module>
     </modules>
 
     <dependencyManagement>

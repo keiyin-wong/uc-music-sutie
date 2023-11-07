@@ -1,0 +1,58 @@
+GET Methods that aren't filtered by CPID yet:
+---------------------------------------------
+
+AlbumResource.java:
+- getByRecordLabelId
+- getByArtistId
+- getByGenreId
+- getByTagId
+- getById
+- getPromptFileById
+- getTempPrompt
+- getTranslationPromptFile
+- getPictureById
+
+ArtistResource.java:
+- getByGenreId
+- getByTagId
+- getById
+- getPromptFileById
+- getTempPrompt
+- getTranslationPromptFile
+- getPictureById
+
+BundleResource.java:
+- getById
+- getAllBundlePackage
+- getPromptFileById
+- getTempPrompt
+- getTranslationPromptFile
+- getByCuratedListId *
+- getPictureById
+
+ContentResource.java:
+- countContent
+- getByRecordLabelId
+- getAllContentServicePackage
+- getByServiceId
+- getByAlbumId
+- getByArtistId
+- getByGenreId
+- getByTagId
+- getById
+- getVersionForEditedContent
+- getPromptFileById
+- getTempPrompt
+- getTempPromptByChannelId
+- getTempPromptByPlaybackId
+- getFileByHexPath
+- getTempFileByHexPath
+- getPlaybackById
+- getPreviewById
+- getTranslationPromptFile
+
+RecordLabelResource.java:
+- getById
+- getPromptFileById
+- getTempPrompt
+- getTranslationPromptFile
