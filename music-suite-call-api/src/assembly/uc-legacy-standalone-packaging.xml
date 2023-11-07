@@ -58,7 +58,7 @@
         <!--Include startup files (*.bat, *.sh)-->
         <fileSet>
             <directory>${project.build.scriptSourceDirectory}</directory>
-            <outputDirectory>/</outputDirectory>
+            <outputDirectory>${file.separator}</outputDirectory>
             <includes>
                 <include>**/**</include>
             </includes>
@@ -68,7 +68,7 @@
         <!--Include README.txt file (if any)-->
         <fileSet>
             <directory>${basedir}</directory>
-            <outputDirectory>/</outputDirectory>
+            <outputDirectory>${file.separator}</outputDirectory>
             <includes>
                 <include>README.txt</include>
             </includes>
