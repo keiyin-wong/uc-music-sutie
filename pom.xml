@@ -127,6 +127,23 @@
                         </descriptors>
                     </configuration>
                 </plugin>
+
+                <plugin>
+                    <artifactId>maven-dependency-plugin</artifactId>
+                    <version>3.6.1</version>
+                    <executions>
+                        <execution>
+                            <id>generate-dependency-tree</id>
+                            <goals>
+                                <goal>tree</goal>
+                            </goals>
+                            <phase>package</phase>
+                            <configuration>
+                                <outputFile>${project.basedir}/src/site/lib_tree.txt</outputFile>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
             </plugins>
         </pluginManagement>
 
@@ -150,6 +167,11 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-assembly-plugin</artifactId>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
             </plugin>
 
         </plugins>
