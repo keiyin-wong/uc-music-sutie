@@ -15,3 +15,4 @@ The original SVN repository is available at https://uckltrac.unifiedcomms.com.my
 - music-suite-ups-mediator: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-ups-mediator, rev 7122
 - music-suite-ups-adapter: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-ups-adapter, rev 7171
 - music-suite-daemon: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-daemon, rev 7108
+- music-suite-album-miner: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-album-miner, rev 5183

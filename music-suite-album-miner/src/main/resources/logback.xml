@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <statusListener class="ch.qos.logback.core.status.NopStatusListener" />
+
+    <property name="CONSOLE_LOG_PATTERN" value="[%-20.20t] %d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %36.36(%c{10} [%line]) - [%X{refId}][%X{transId}][%X{msid}] %msg%n"/>
+    <property name="FILE_LOG_PATTERN" value="[%-20.20t] %d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %36.36(%c{10} [%line]) - [%X{refId}][%X{transId}][%X{msid}] %msg%n"/>
+
+    <!-- log path and name -->
+    <property name="LOG_PATH" value="F:/logs/music-suite/album-miner"/>
+    <property name="LOG_NAME" value="music-suite-album-miner"/>
+    <property name="ACCESS" value="access" />
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <layout class="ch.qos.logback.classic.PatternLayout">
+            <Pattern>${CONSOLE_LOG_PATTERN}</Pattern>
+        </layout>
+    </appender>
+
+    <appender name="R" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/${LOG_NAME}.log</file>
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <Pattern>
+                <Pattern>${FILE_LOG_PATTERN}</Pattern>
+            </Pattern>
+        </encoder>
+
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- rollover daily -->
+            <fileNamePattern>
+                ${LOG_PATH}/${LOG_NAME}.%d{yyyy-MM-dd}.log
+            </fileNamePattern>
+        </rollingPolicy>
+
+    </appender>
+    
+    <appender name="ACCESS" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/${ACCESS}.log</file>
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <Pattern>
+                <Pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%X{refId}] %m%n</Pattern>
+            </Pattern>
+        </encoder>
+
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- rollover daily -->
+            <fileNamePattern>
+                ${LOG_PATH}/${ACCESS}.%d{yyyy-MM-dd}.log
+            </fileNamePattern>
+        </rollingPolicy>
+    </appender>
+
+    <logger name="com.catcha" level="debug" additivity="false">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="R"/>
+    </logger>
+
+    <logger name="org.springframework" level="info" additivity="false">
+        <appender-ref ref="R"/>
+        <appender-ref ref="STDOUT"/>
+    </logger>
+    
+    <logger name="access" level="debug" additivity="false">
+        <appender-ref ref="ACCESS"/>
+        <appender-ref ref="STDOUT"/>
+    </logger>
+
+    <root level="info">
+        <appender-ref ref="R" />
+        <appender-ref ref="STDOUT"/>
+    </root>
+
+</configuration>

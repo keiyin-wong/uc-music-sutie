@@ -49,6 +49,7 @@
         <module>music-suite-ups-adapter</module>
         <module>music-suite-ups-mediator</module>
         <module>music-suite-daemon</module>
+        <module>music-suite-album-miner</module>
     </modules>
 
     <dependencyManagement>
