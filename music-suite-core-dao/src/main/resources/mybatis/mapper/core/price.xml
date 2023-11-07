@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.PriceMapper">
+
+    <resultMap id="priceResultMap" type="com.unified.music.entities.price.Price">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="enabled" column="enabled" />
+        <result property="description" column="description" />
+        <result property="value" column="value" />
+		<result property="isStepdown" column="isStepdown" />
+        <result property="actionCode" column="actionCode" />
+        <result property="externalId" column="externalId" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+    </resultMap>
+
+    <sql id="priceTableName">
+        `price`
+    </sql>
+
+    <sql id="priceColumns">
+        <include refid="priceTableName" />.`id` AS `id`,
+        <include refid="priceTableName" />.`name` AS `name`,
+        <include refid="priceTableName" />.`enabled` AS `enabled`,
+        <include refid="priceTableName" />.`description` AS `description`,
+        <include refid="priceTableName" />.`value` AS `value`,
+        <include refid="priceTableName" />.`is_stepdown` AS `isStepdown`,
+        <include refid="priceTableName" />.`action_code` AS `actionCode`,
+        <include refid="priceTableName" />.`external_id` AS `externalId`,
+        <include refid="priceTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="priceTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="priceId">
+        <include refid="priceTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="nextId">
+        SELECT COALESCE(MAX(`id`) + 1, 1)
+        FROM
+        <include refid="priceTableName" />
+    </sql>
+
+    <sql id="priceLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getNextId" resultType="long">
+        <include refid="nextId" />
+    </select>
+
+    <select id="getAll" parameterType="map" resultMap="priceResultMap">
+        SELECT
+        <include refid="priceColumns" />
+        FROM
+        <include refid="priceTableName" />
+        <include refid="priceLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="priceTableName" />
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="priceResultMap">
+        SELECT
+        <include refid="priceColumns" />
+        FROM
+        <include refid="priceTableName" />
+        WHERE
+        <include refid="priceId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+    
+    <select id="getByStepdownAndActionCode" parameterType="map" resultMap="priceResultMap">
+        SELECT
+        <include refid="priceColumns" />
+        FROM
+        <include refid="priceTableName" />
+        <where>
+        	<trim suffixOverrides="AND">
+       	        <if test="isStepdown != null">
+		        	`is_stepdown` = #{isStepdown} AND
+		        </if>
+		        <if test="actionCode != null">
+		        	`action_code` = #{actionCode} AND
+		        </if>
+		        `enabled` = 1
+	        </trim>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.price.Price"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="priceTableName" />
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            `name`,
+            `description`,
+            `value`,
+            `is_stepdown`,
+            `action_code`,
+            `external_id`
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="description != null">
+                    #{description},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="value != null">
+                    #{value},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="isStepdown != null">
+                    #{isStepdown},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="actionCode != null">
+                    #{actionCode},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="externalId != null">
+                    #{externalId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.price.Price">
+        UPDATE
+        <include refid="priceTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            `description` = #{description},
+            <if test="value != null">
+                `value` = #{value},
+            </if>
+            <if test="isStepdown != null">
+                `is_stepdown` = #{isStepdown},
+            </if>
+            <if test="actionCode != null">
+                `action_code` = #{actionCode},
+            </if>
+            `external_id` = #{externalId},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="priceId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="enableOrDisable" parameterType="com.unified.music.entities.price.Price">
+        UPDATE
+        <include refid="priceTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="enabled != null">
+                `enabled` = #{enabled},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="priceId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="priceTableName" />
+        WHERE
+        <include refid="priceId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.security.dao.mapper.ContentManagerAccessMapper">
+
+    <resultMap id="contentManagerAccessResultMap" type="com.unified.music.entities.contentmanageraccess.ContentManagerAccess">
+        <id property="id" column="id" />
+        <result property="username" column="username" />
+        <collection property="accessAuditList" column="id" select="com.unified.music.security.dao.mapper.ContentManagerAccessAuditMapper.getByContentManagerAccessId" />
+    </resultMap>
+
+    <sql id="contentManagerAccessTableName">
+        `content_manager_access`
+    </sql>
+
+    <sql id="contentManagerAccessColumns">
+        <include refid="contentManagerAccessTableName" />.`id` AS `id`,
+        <include refid="contentManagerAccessTableName" />.`username` AS `username`
+    </sql>
+
+    <sql id="username">
+        <include refid="contentManagerAccessTableName" />.`username` = #{username}
+    </sql>
+
+    <sql id="contentManagerAccessId">
+        <include refid="contentManagerAccessTableName" />.`id` = #{id}
+    </sql>
+
+    <select id="getByUsername" parameterType="map" resultMap="contentManagerAccessResultMap">
+        SELECT
+        <include refid="contentManagerAccessColumns" />
+        FROM
+        <include refid="contentManagerAccessTableName" />
+        WHERE
+        <include refid="username">
+            <property name="username" value="#{username}" />
+        </include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.contentmanageraccess.ContentManagerAccess"
+        useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="contentManagerAccessTableName" />
+        (
+        <trim suffixOverrides=",">
+            `username`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="username != null">
+                    #{username},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <delete id="deleteByUsername" parameterType="map">
+        DELETE FROM
+        <include refid="contentManagerAccessTableName" />
+        WHERE
+        <include refid="username">
+            <property name="username" value="#{username}" />
+        </include>
+    </delete>
+
+</mapper>

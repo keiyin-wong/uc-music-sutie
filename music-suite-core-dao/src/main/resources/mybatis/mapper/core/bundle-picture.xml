@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.BundlePictureMapper">
+
+  	<resultMap id="bundlePicturesResultMap" type="com.unified.music.entities.bundle.BundlePictures">
+		<id property="id" column="id" />
+		<result property="pictureType" column="pictureType" />
+		<result property="pictureFile" column="pictureFile" />
+		<result property="pictureFileWidth" column="pictureFileWidth" />
+		<result property="pictureFileHeight" column="pictureFileHeight" />
+		<result property="recordCreateDate" column="recordCreateDate" />
+		<result property="recordLastUpdate" column="recordLastUpdate" />
+	</resultMap>
+
+	<sql id="bundlePictureColumns">
+		bundle_pictures.`id` AS `id`,
+		bundle_pictures.`picture_type` AS `pictureType`,
+		bundle_pictures.`picture_file` AS `pictureFile`,
+		bundle_pictures.`picture_file_width` AS `pictureFileWidth`,
+		bundle_pictures.`picture_file_height` AS `pictureFileHeight`,
+		bundle_pictures.`record_create_date` AS `recordCreateDate`,
+		bundle_pictures.`record_last_update` AS `recordLastUpdate`
+	</sql>
+	
+	<select id="getByBundleId" parameterType="map" resultMap="com.unified.music.core.dao.mapper.PictureMapper.pictureResultMap">
+		SELECT
+		<include refid="bundlePictureColumns" />
+		FROM
+		bundle_pictures
+		WHERE
+		`bundle_id` = #{id}
+		ORDER BY `picture_type` ASC
+	</select>
+	
+	<select id="getByBundleIdAndPictureType" parameterType="map" resultMap="bundlePicturesResultMap">
+		SELECT
+		<include refid="bundlePictureColumns" />
+		FROM
+		bundle_pictures
+		WHERE
+		`bundle_id` = #{id} AND `picture_type` = #{pictureType}
+	</select>
+	
+	<insert id="insertByBundle" parameterType="com.unified.music.entities.bundle.Bundle">
+		INSERT INTO
+		bundle_pictures
+		(
+			<trim suffixOverrides=",">
+				`bundle_id`,
+				`picture_type`,
+	            `picture_file`,
+	            `picture_file_width`,
+	            `picture_file_height`
+			</trim>
+		)
+		<foreach collection="pictureList" item="item" index="index" open="VALUES (" separator="), (" close=")">
+			<trim suffixOverrides=",">
+				<choose>
+					<when test="id != null">
+						#{id},
+					</when>
+					<otherwise>
+						null,
+					</otherwise>
+				</choose>
+				<choose>
+                    <when test="item.pictureType != null">
+                        #{item.pictureType.value},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pictureFile != null">
+                        #{item.pictureFile},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pictureFileWidth != null">
+                        #{item.pictureFileWidth},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pictureFileHeight != null">
+                        #{item.pictureFileHeight},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+			</trim>
+		</foreach>
+	</insert>
+	
+	<delete id="deleteByBundleId" parameterType="map">
+		DELETE FROM
+		bundle_pictures
+		WHERE
+		`bundle_id` = #{bundleId}
+	</delete>
+	
+	<delete id="deleteByBundleIdAndPictureType" parameterType="map">
+		DELETE FROM
+		bundle_pictures
+		WHERE
+		`bundle_id` = #{bundleId}
+		AND
+		`picture_type` = #{pictureType}
+	</delete>
+</mapper>

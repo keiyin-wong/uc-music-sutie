@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ArtistPictureMapper">
+
+    <sql id="artistPictureTableName">
+        `artist_pictures`
+    </sql>
+
+    <sql id="artistPictureColumns">
+        <include refid="artistPictureTableName" />.`id` AS `id`,
+        <include refid="artistPictureTableName" />.`picture_type` AS `pictureType`,
+        <include refid="artistPictureTableName" />.`picture_file` AS `pictureFile`,
+        <include refid="artistPictureTableName" />.`picture_file_width` AS `pictureFileWidth`,
+        <include refid="artistPictureTableName" />.`picture_file_height` AS `pictureFileHeight`,
+        <include refid="artistPictureTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="artistPictureTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="artistPictureId">
+        <include refid="artistPictureTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="artistPicturePictureType">
+        <include refid="artistPictureTableName" />.`picture_type` = #{pictureType.value}
+    </sql>
+
+    <sql id="artistId">
+        <include refid="artistPictureTableName" />.`artist_id` = #{artistId}
+    </sql>
+
+    <select id="getByArtistId" parameterType="map" resultMap="com.unified.music.core.dao.mapper.PictureMapper.pictureResultMap">
+        SELECT
+        <include refid="artistPictureColumns" />
+        FROM
+        <include refid="artistPictureTableName" />
+        WHERE
+        <include refid="artistId">
+            <property name="artistId" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insertByArtist" parameterType="com.unified.music.entities.artist.Artist">
+        INSERT INTO
+        <include refid="artistPictureTableName" />
+        (
+        <trim suffixOverrides=",">
+            `artist_id`,
+            `picture_type`,
+            `picture_file`,
+            `picture_file_width`,
+            `picture_file_height`,
+        </trim>
+        )
+        <foreach collection="pictureList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pictureType != null">
+                        #{item.pictureType.value},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pictureFile != null">
+                        #{item.pictureFile},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pictureFileWidth != null">
+                        #{item.pictureFileWidth},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pictureFileHeight != null">
+                        #{item.pictureFileHeight},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <delete id="deleteByArtistId" parameterType="map">
+        DELETE FROM
+        <include refid="artistPictureTableName" />
+        WHERE
+        <include refid="artistId">
+            <property name="artistId" value="#{artistId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByArtistIdAndPictureType" parameterType="map">
+        DELETE FROM
+        <include refid="artistPictureTableName" />
+        WHERE
+        <include refid="artistId">
+            <property name="artistId" value="#{artistId}" />
+        </include>
+        AND
+        <include refid="artistPicturePictureType">
+            <property name="pictureType" value="#{pictureType}" />
+        </include>
+    </delete>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="artistPictureTableName" />
+        WHERE
+        <include refid="artistPictureId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

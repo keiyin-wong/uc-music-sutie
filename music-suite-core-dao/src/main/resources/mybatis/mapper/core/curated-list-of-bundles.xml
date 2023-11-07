@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.CuratedListOfBundlesMapper">
+
+	<resultMap id="curatedListOfBundlesResultMap" type="com.unified.music.entities.curatedlist.CuratedListOfBundles">
+		<id property="id" column="id" />
+		<result property="name" column="name" />
+		<result property="description" column="description" />
+		<result property="show" column="show" />
+		<result property="approvalStatusValue" column="approvalStatusValue" />
+		<result property="version" column="version" />
+		<result property="createdBy" column="createdBy" />
+		<result property="lastModifiedBy" column="lastModifiedBy" />
+		<result property="approvedBy" column="approvedBy" />
+		<result property="listType" column="listType" />
+		<result property="remark1" column="remark1" />
+		<result property="remark2" column="remark2" />
+		<result property="remark3" column="remark3" />
+		<result property="remark4" column="remark4" />
+		<result property="remark5" column="remark5" />
+		<result property="approvedDate" column="approvedDate" />
+		<result property="recordCreateDate" column="recordCreateDate" />
+		<result property="recordLastUpdate" column="recordLastUpdate" />
+		<collection property="bundleListList" column="id" select="com.unified.music.core.dao.mapper.BundleListMapper.getByCuratedListId" />
+	</resultMap>
+	
+	<sql id="curatedListOfBundlesColumns">
+		curated_list.`id`,
+		curated_list.`name`,
+		curated_list.`description`,
+		curated_list.`show`,
+		curated_list.`approval_status` AS `approvalStatusValue`,
+		curated_list.`version`,
+		curated_list.created_by AS `createdBy`,
+		curated_list.last_modified_by AS `lastModifiedBy`,
+		curated_list.approved_by AS `approvedBy`,
+		curated_list.list_type AS `listType`,
+		curated_list.`remark1`,
+		curated_list.`remark2`,
+		curated_list.`remark3`,
+		curated_list.`remark4`,
+		curated_list.`remark5`,
+		curated_list.`approved_date` AS `approvedDate`,
+		curated_list.record_create_date AS `recordCreateDate`,
+		curated_list.record_last_update AS `recordLastUpdate`
+	</sql>
+	
+    <sql id="curatedListOfBundlesLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+    
+    <sql id="nextId">
+        SELECT COALESCE(MAX(`id`) + 1, 1)
+        FROM
+        curated_list
+    </sql>
+    
+    <select id="getNextId" resultType="long">
+        <include refid="nextId" />
+    </select>
+	
+	<select id="getFiltered" parameterType="map" resultMap="curatedListOfBundlesResultMap">
+		SELECT
+		cl.`id`,
+		cl.`name`,
+		cl.`description`,
+		cl.`show`,
+		cl.`approval_status` AS `approvalStatusValue`,
+		cl.`version`,
+		cl.created_by AS `createdBy`,
+		cl.last_modified_by AS `lastModifiedBy`,
+		cl.approved_by AS `approvedBy`,
+		cl.list_type AS `listType`,
+		cl.`remark1`,
+		cl.`remark2`,
+		cl.`remark3`,
+		cl.`remark4`,
+		cl.`remark5`,
+		cl.`approved_date` AS `approvedDate`,
+		cl.record_create_date AS `recordCreateDate`,
+		cl.record_last_update AS `recordLastUpdate`
+		FROM
+		curated_list cl
+		LEFT JOIN
+		bundle_list bl
+		ON 
+		bl.`curated_list_id` = cl.`id`
+		LEFT JOIN
+		bundle b
+		ON
+		b.`id` = bl.`bundle_id`
+		WHERE
+		cl.`list_type` = 0
+		<if test="show != null">
+			 AND cl.`show` = #{show}
+		</if>
+		<if test="keyword != null">
+			AND
+			(
+				cl.`id` = #{keyword, jdbcType=INTEGER} OR
+				cl.`name` LIKE CONCAT('%', #{keyword}, '%') OR
+				cl.`description` LIKE CONCAT('%', #{keyword}, '%') OR
+				b.`name` LIKE CONCAT('%', #{keyword}, '%') OR
+				cl.`created_by` LIKE CONCAT('%', #{keyword}, '%') OR
+				cl.`approved_by` LIKE CONCAT('%', #{keyword}, '%') OR
+				cl.`last_modified_by` LIKE CONCAT('%', #{keyword}, '%')
+				<if test="keyword == 'show'">
+					OR cl.`show` = 1
+				</if>
+				<if test="keyword == 'hidden'">
+					OR cl.`show` = 0
+				</if>
+			)
+		</if>
+		GROUP BY cl.`id`
+		ORDER BY
+		cl.`id` ASC
+        <include refid="curatedListOfBundlesLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+	</select>
+	
+	<select id="countFiltered" resultType="int">
+		SELECT
+		COUNT(DISTINCT(cl.`id`))
+		FROM
+		curated_list cl
+		LEFT JOIN
+		bundle_list bl
+		ON 
+		bl.`curated_list_id` = cl.`id`
+		LEFT JOIN
+		bundle b
+		ON
+		b.`id` = bl.`bundle_id`
+		WHERE
+		cl.`list_type` = 0
+		<if test="show != null">
+	 		AND cl.`show` = #{show}
+		</if>
+		<if test="keyword != null">
+			AND
+			(
+				cl.`id` = #{keyword, jdbcType=INTEGER} OR
+				cl.`name` LIKE CONCAT('%', #{keyword}, '%') OR
+				cl.`description` LIKE CONCAT('%', #{keyword}, '%') OR
+				b.`name` LIKE CONCAT('%', #{keyword}, '%') OR
+				cl.`created_by` LIKE CONCAT('%', #{keyword}, '%') OR
+				cl.`approved_by` LIKE CONCAT('%', #{keyword}, '%') OR
+				cl.`last_modified_by` LIKE CONCAT('%', #{keyword}, '%')
+				<if test="keyword == 'show'">
+					OR cl.`show` = 1
+				</if>
+				<if test="keyword == 'hidden'">
+					OR cl.`show` = 0
+				</if>
+			)
+		</if>
+	</select>
+	
+	<select id="getById" parameterType="map" resultMap="curatedListOfBundlesResultMap">
+		SELECT
+		<include refid="curatedListOfBundlesColumns" />
+		FROM
+		curated_list
+		WHERE
+		`id` = #{id}
+	</select>
+	
+	<select id="getByBundleId" parameterType="map" resultMap="curatedListOfBundlesResultMap">
+		SELECT
+		<include refid="curatedListOfBundlesColumns" />
+		FROM
+			curated_list
+		LEFT JOIN bundle_list ON bundle_list.curated_list_id = curated_list.id 
+		WHERE
+			bundle_list.bundle_id = #{bundleId}
+	</select>
+	
+	<insert id="insert" parameterType="com.unified.music.entities.curatedlist.CuratedListOfBundles" useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO
+		curated_list
+		(
+			<trim suffixOverrides=",">
+	            <if test="id != null">
+	                `id`,
+	            </if>
+	            `name`,
+	            `description`,
+	            `show`,
+	            `approval_status`,
+	            `version`,
+	            `list_type`,
+	            `approved_by`,
+	            `approved_date`,
+	            `created_by`
+            </trim>
+		)
+		VALUES
+		(
+			<trim suffixOverrides=",">
+				<if test="id != null">
+	                #{id},
+	            </if>
+	            <choose>
+	                <when test="name != null">
+	                    #{name},
+	                </when>
+	                <otherwise>
+	                    null,
+	                </otherwise>
+	            </choose>
+	            <choose>
+	                <when test="description != null">
+	                    #{description},
+	                </when>
+	                <otherwise>
+	                    null,
+	                </otherwise>
+	            </choose>
+	            #{show},
+     	        <choose>
+	                <when test="approvalStatusValue != null">
+	                    #{approvalStatusValue},
+	                </when>
+	                <otherwise>
+	                    null,
+	                </otherwise>
+	            </choose>
+	            <choose>
+	                <when test="version != null">
+	                    #{version},
+	                </when>
+	                <otherwise>
+	                    null,
+	                </otherwise>
+	            </choose>
+	            0,
+	            <choose>
+	                <when test="approvedBy != null">
+	                    #{approvedBy},
+	                </when>
+	                <otherwise>
+	                    null,
+	                </otherwise>
+	            </choose>
+	            <choose>
+	                <when test="approvedDate != null">
+	                    #{approvedDate},
+	                </when>
+	                <otherwise>
+	                    NOW(),
+	                </otherwise>
+	            </choose>
+	            #{createdBy}
+            </trim>
+		)
+	</insert>
+	
+	<update id="updateLastModified" parameterType="map">
+		UPDATE
+			curated_list
+		SET
+			`last_modified_by` = #{lastModifiedBy},
+			`record_last_update` = NOW()
+	</update>
+	
+	<update id="toggleOnOffShelf" parameterType="com.unified.music.entities.curatedlist.CuratedListOfBundles">
+		UPDATE
+			curated_list
+		SET
+			`show` = #{show},
+			`record_last_update` = NOW(),
+			`last_modified_by` = #{lastModifiedBy}
+		WHERE
+			`id` = #{id}
+	</update>
+</mapper>

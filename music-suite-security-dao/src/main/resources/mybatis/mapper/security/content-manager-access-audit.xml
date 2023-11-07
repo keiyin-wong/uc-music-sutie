@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.security.dao.mapper.ContentManagerAccessAuditMapper">
+
+    <resultMap id="contentManagerAccessAuditResultMap" type="com.unified.music.entities.AccessAudit">
+        <id property="id" column="id" />
+        <result property="ipAddress" column="ipAddress" />
+        <result property="pathVisited" column="pathVisited" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="contentManagerAccessAuditTableName">
+        `content_manager_access_audit`
+    </sql>
+
+    <sql id="contentManagerAccessAuditColumns">
+        <include refid="contentManagerAccessAuditTableName" />.`id` AS `id`,
+        <include refid="contentManagerAccessAuditTableName" />.`ip_address` AS `ipAddress`,
+        <include refid="contentManagerAccessAuditTableName" />.`path_visited` AS `pathVisited`,
+        <include refid="contentManagerAccessAuditTableName" />.`remark` AS `remark`
+    </sql>
+
+    <sql id="contentManagerAccessId">
+        <include refid="contentManagerAccessAuditTableName" />.`access_id` = #{accessId}
+    </sql>
+
+    <sql id="contentManagerAccessAuditId">
+        <include refid="contentManagerAccessAuditTableName" />.`id` = #{id}
+    </sql>
+
+    <select id="getByContentManagerAccessId" parameterType="map" resultMap="contentManagerAccessAuditResultMap">
+        SELECT
+        <include refid="contentManagerAccessAuditColumns" />
+        FROM
+        <include refid="contentManagerAccessAuditTableName" />
+        WHERE
+        <include refid="contentManagerAccessId">
+            <property name="accessId" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insertByContentManagerAccess" parameterType="com.unified.music.entities.contentmanageraccess.ContentManagerAccess">
+        INSERT INTO
+        <include refid="contentManagerAccessAuditTableName" />
+        (
+        <trim suffixOverrides=",">
+            `access_id`,
+            `ip_address`,
+            `path_visited`,
+            `remark`,
+        </trim>
+        )
+        <foreach collection="accessAuditList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.ipAddress != null">
+                        #{item.ipAddress},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pathVisited != null">
+                        #{item.pathVisited},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.remark != null">
+                        #{item.remark},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <delete id="deleteByContentManagerAccessId" parameterType="map">
+        DELETE FROM
+        <include refid="contentManagerAccessAuditTableName" />
+        WHERE
+        <include refid="contentManagerAccessId">
+            <property name="accessId" value="#{contentManagerAccessId}" />
+        </include>
+    </delete>
+
+</mapper>

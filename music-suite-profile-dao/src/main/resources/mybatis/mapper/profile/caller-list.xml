@@ -1,0 +1,648 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.CallerListMapper">
+
+    <resultMap id="callerListResultMap" type="com.unified.music.entities.callerlist.CallerList">
+        <id property="id" column="id" />
+        <result property="profileMsisdn" column="profileMsisdn" />
+        <result property="callerName" column="callerName" />
+        <result property="callerMsisdn" column="callerMsisdn" />
+        <result property="enabled" column="enabled" />
+        <result property="serviceId" column="serviceId" />
+        <result property="greetingEnabled" column="greetingEnabled" javaType="_boolean" jdbcType="INTEGER"/>
+        <result property="greetingId" column="greetingId" />
+        <result property="collectionId" column="collectionId" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <association property="collection" column="collectionId" select="com.unified.music.profile.dao.mapper.CollectionMapper.getById" fetchType="lazy" />
+        <association property="playlist" column="playlistId" select="com.unified.music.profile.dao.mapper.PlaylistMapper.getById" fetchType="lazy" />
+        <association property="keymap" column="keymapId" select="com.unified.music.profile.dao.mapper.KeymapMapper.getById" fetchType="lazy" />
+        <association property="schedule" column="scheduleId" select="com.unified.music.profile.dao.mapper.ScheduleMapper.getById" fetchType="lazy" />
+        <association property="greeting" column="greetingId" select="com.unified.music.profile.dao.mapper.GreetingMapper.getById" fetchType="lazy" />
+    </resultMap>
+
+    <sql id="callerListTableName">
+        `caller_list`
+    </sql>
+
+    <sql id="callerListColumns">
+        <include refid="callerListTableName" />.`id` AS `id`,
+        <include refid="callerListTableName" />.`profile_msisdn` AS `profileMsisdn`,
+        <include refid="callerListTableName" />.`caller_name` AS `callerName`,
+        <include refid="callerListTableName" />.`caller_msisdn` AS `callerMsisdn`,
+        <include refid="callerListTableName" />.`enabled` AS `enabled`,
+        <include refid="callerListTableName" />.`service_id` AS `serviceId`,
+        <include refid="callerListTableName" />.`greeting_enabled` AS `greetingEnabled`,
+        <include refid="callerListTableName" />.`greeting_id` AS `greetingId`,
+        <include refid="callerListTableName" />.`collection_id` AS `collectionId`,
+        <include refid="callerListTableName" />.`playlist_id` AS `playlistId`,
+        <include refid="callerListTableName" />.`keymap_id` AS `keymapId`,
+        <include refid="callerListTableName" />.`schedule_id` AS `scheduleId`
+    </sql>
+
+    <sql id="profileMsisdn">
+        <include refid="callerListTableName" />.`profile_msisdn` = #{profileMsisdn}
+    </sql>
+
+    <sql id="serviceId">
+        <include refid="callerListTableName" />.`service_id` = #{serviceId}
+    </sql>
+
+    <sql id="callerGroupId">
+        <include refid="callerListTableName" />.`caller_group_id` = #{callerGroupId}
+    </sql>
+
+    <sql id="collectionId">
+        <include refid="callerListTableName" />.`collection_id` = #{collectionId}
+    </sql>
+
+    <sql id="playlistId">
+        <include refid="callerListTableName" />.`playlist_id` = #{playlistId}
+    </sql>
+
+    <sql id="keymapId">
+        <include refid="callerListTableName" />.`keymap_id` = #{keymapId}
+    </sql>
+
+    <sql id="scheduleId">
+        <include refid="callerListTableName" />.`schedule_id` = #{scheduleId}
+    </sql>
+
+    <sql id="callerListId">
+        <include refid="callerListTableName" />.`id` = #{id}
+    </sql>
+    
+    <sql id="callerListLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getByProfileMsisdn" parameterType="map" resultMap="callerListResultMap">
+        SELECT
+        <include refid="callerListColumns" />
+        FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+    </select>
+
+    <select id="getByProfileMsisdnAndServiceId" parameterType="map" resultMap="callerListResultMap">
+        SELECT
+        	<include refid="callerListColumns" />
+        FROM caller_list
+        WHERE
+        	`profile_msisdn` = #{profileMsisdn}
+        	AND `service_id` = #{serviceId}
+    </select>
+    
+    <select id="getActiveOnlyByProfileMsisdnCallerMsisdnAndServiceId" parameterType="map" resultMap="callerListResultMap">
+        SELECT
+        	c.`id` AS `id`,
+        	c.`profile_msisdn` AS `profileMsisdn`,
+	        c.`caller_name` AS `callerName`,
+	        c.`caller_msisdn` AS `callerMsisdn`,
+	        c.`enabled` AS `enabled`,
+	        c.`service_id` AS `serviceId`,
+	        CAST(c.`greeting_enabled` AS UNSIGNED) AS `greetingEnabled`,
+	        c.`greeting_id` AS `greetingId`,
+	        c.`collection_id` AS `collectionId`,
+	        c.`playlist_id` AS `playlistId`,
+	        c.`keymap_id` AS `keymapId`,
+	        c.`schedule_id` AS `scheduleId`
+        FROM caller_list c
+        LEFT JOIN `schedule` s ON (c.schedule_id = s.id AND s.enabled = 1)
+        WHERE
+        	c.`profile_msisdn` = #{profileMsisdn}
+        	AND c.`caller_msisdn` = #{callerMsisdn}
+        	AND c.`service_id` = #{serviceId}
+        	AND c.enabled = 1
+        	AND c.caller_group_id IS NULL
+        	AND (s.id IS NULL OR (s.start_schedule &lt;= NOW() AND s.end_schedule &gt;= NOW() AND s.schedule_start_time &lt;= TIME(NOW()) AND s.schedule_end_time &gt;= TIME(NOW())))
+		ORDER BY c.schedule_id DESC
+    </select>
+    
+    <select id="getCallerGroupActiveOnlyByProfileMsisdnCallerMsisdnAndServiceId" parameterType="map" resultMap="callerListResultMap">
+       SELECT
+			cg.`id` AS `id`,
+			cg.`profile_msisdn` AS `profileMsisdn`,
+			c.`caller_name` AS `callerName`,
+			c.`caller_msisdn` AS `callerMsisdn`,
+			cg.`enabled` AS `enabled`,
+			cg.`service_id` AS `serviceId`,
+			CAST( cg.`greeting_enabled` AS UNSIGNED) AS `greetingEnabled`,
+			cg.`greeting_id` AS `greetingId`,
+			cg.`collection_id` AS `collectionId`,
+			cg.`playlist_id` AS `playlistId`,
+			cg.`keymap_id` AS `keymapId`,
+			cg.`schedule_id` AS `scheduleId`
+		FROM caller_list c
+		LEFT JOIN caller_group cg ON (c.caller_group_id = cg.id AND cg.enabled = 1)
+		LEFT JOIN `schedule` s ON (cg.schedule_id = s.id AND s.enabled = 1)
+		WHERE
+			cg.`profile_msisdn` = #{profileMsisdn}
+			AND c.`caller_msisdn` = #{callerMsisdn}
+			AND cg.`service_id` = #{serviceId}
+			AND c.enabled = 1
+			AND c.caller_group_id IS NOT NULL
+			AND (s.id IS NULL OR (s.start_schedule &lt; NOW() AND s.end_schedule &gt; NOW() AND s.schedule_start_time &lt;= TIME(NOW()) AND s.schedule_end_time &gt;= TIME(NOW())) )
+			ORDER BY c.schedule_id DESC;
+    </select>
+    
+    <select id="countFilteredByProfileMsisdnAndServiceId" parameterType="map" resultType="int">
+    	SELECT
+    	COUNT(caller_list.id)
+    	FROM
+    	caller_list
+    	LEFT JOIN collection 
+		ON caller_list.collection_id = collection.id
+		LEFT JOIN downloaded_content
+		ON collection.downloaded_content_id = downloaded_content.id
+		LEFT JOIN music_suite_core.content content 
+		ON downloaded_content.content_id = content.id AND content.approval_status = 1
+		LEFT JOIN greeting
+		ON greeting.id = caller_list.greeting_id
+		<where>
+			caller_list.profile_msisdn = #{profileMsisdn}
+			AND
+			caller_list.service_id = #{serviceId}
+			<if test="startDate != null">
+        		AND caller_list.`record_create_date` &gt;= #{startDate, jdbcType=DATE}
+        	</if>
+        	<if test="endDate != null">
+        		AND #{endDate, jdbcType=DATE} &gt;= caller_list.`record_create_date`
+        	</if>
+			<if test="keyword != null">
+			AND
+				(
+				<trim suffixOverrides="OR">
+					caller_list.record_create_date LIKE CONCAT('%', #{keyword}, '%') OR
+					caller_list.caller_name LIKE CONCAT('%', #{keyword} ,'%') OR
+					caller_list.caller_msisdn LIKE CONCAT('%', #{keyword} ,'%') OR
+					content.id = #{keyword, jdbcType=INTEGER} OR
+					content.name LIKE CONCAT('%', #{keyword}, '%') OR
+					greeting.id = #{keyword, jdbcType=INTEGER} OR
+					greeting.file LIKE CONCAT('%', #{keyword}, '%') OR
+				</trim>
+				)
+			</if>
+		</where>
+    </select>
+    
+    <select id="getFilteredByProfileMsisdnAndServiceId" parameterType="map" resultMap="callerListResultMap">
+		SELECT
+        caller_list.`id` AS `id`,
+        caller_list.`profile_msisdn` AS `profileMsisdn`,
+        caller_list.`caller_name` AS `callerName`,
+        caller_list.`caller_msisdn` AS `callerMsisdn`,
+        caller_list.`enabled` AS `enabled`,
+        caller_list.`service_id` AS `serviceId`,
+        caller_list.`greeting_enabled` AS `greetingEnabled`,
+        caller_list.`greeting_id` AS `greetingId`,
+        caller_list.`collection_id` AS `collectionId`,
+        caller_list.`playlist_id` AS `playlistId`,
+        caller_list.`keymap_id` AS `keymapId`,
+        caller_list.`schedule_id` AS `scheduleId`,
+        caller_list.`record_create_date` AS `recordCreateDate`
+		FROM
+		caller_list
+		LEFT JOIN collection 
+		ON caller_list.collection_id = collection.id
+		LEFT JOIN downloaded_content
+		ON collection.downloaded_content_id = downloaded_content.id
+		LEFT JOIN music_suite_core.content content 
+		ON downloaded_content.content_id = content.id AND content.approval_status = 1
+		LEFT JOIN greeting
+		ON greeting.id = caller_list.greeting_id
+		WHERE
+		<trim suffixOverrides="AND">
+			caller_list.profile_msisdn = #{profileMsisdn}
+			AND
+			caller_list.service_id = #{serviceId}
+			<if test="startDate != null">
+        		AND caller_list.`record_create_date` &gt;= #{startDate, jdbcType=DATE}
+        	</if>
+        	<if test="endDate != null">
+        		AND #{endDate, jdbcType=DATE} &gt;= caller_list.`record_create_date`
+        	</if>
+			<if test="keyword != null">
+			AND
+				(
+				<trim suffixOverrides="OR">
+					caller_list.record_create_date LIKE CONCAT('%', #{keyword}, '%') OR
+					caller_list.caller_name LIKE CONCAT('%', #{keyword} ,'%') OR
+					caller_list.caller_msisdn LIKE CONCAT('%', #{keyword} ,'%') OR
+					content.id = #{keyword, jdbcType=INTEGER} OR
+					content.name LIKE CONCAT('%', #{keyword}, '%') OR
+					greeting.id = #{keyword, jdbcType=INTEGER} OR
+					greeting.file LIKE CONCAT('%', #{keyword}, '%') OR
+				</trim>
+				)
+			</if>
+		</trim>
+		ORDER BY caller_list.record_create_date DESC
+        <include refid="callerListLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+
+    <select id="getByCallerGroupId" parameterType="map" resultMap="callerListResultMap">
+        SELECT
+        <include refid="callerListColumns" />
+        FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="callerGroupId">
+            <property name="callerGroupId" value="#{callerGroupId}" />
+        </include>
+    </select>
+
+    <select id="getByCollectionId" parameterType="map" resultMap="callerListResultMap">
+        SELECT
+        <include refid="callerListColumns" />
+        FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="collectionId">
+            <property name="collectionId" value="#{collectionId}" />
+        </include>
+    </select>
+
+    <select id="getByPlaylistId" parameterType="map" resultMap="callerListResultMap">
+        SELECT
+        <include refid="callerListColumns" />
+        FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="playlistId">
+            <property name="playlistId" value="#{playlistId}" />
+        </include>
+    </select>
+
+    <select id="getByKeymapId" parameterType="map" resultMap="callerListResultMap">
+        SELECT
+        <include refid="callerListColumns" />
+        FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="keymapId">
+            <property name="keymapId" value="#{keymapId}" />
+        </include>
+    </select>
+
+    <select id="getByScheduleId" parameterType="map" resultMap="callerListResultMap">
+        SELECT
+        <include refid="callerListColumns" />
+        FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="scheduleId">
+            <property name="scheduleId" value="#{scheduleId}" />
+        </include>
+    </select>
+
+    <select id="getByProfileMsisdnAndId" parameterType="map" resultMap="callerListResultMap">
+        SELECT
+        <include refid="callerListColumns" />
+        FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="callerListId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+    
+    <select id="getByProfileMsisdnAndCallerMsisdn" parameterType="map" resultMap="callerListResultMap">
+        SELECT
+        <include refid="callerListColumns" />
+        FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        	caller_msisdn = #{callerMsisdn}
+    </select>
+    
+    <select id="getByProfileMsisdnAndCallerMsisdnAndCallerGroupId" parameterType="map" resultMap="callerListResultMap">
+        SELECT
+        <include refid="callerListColumns" />
+        FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND caller_msisdn = #{callerMsisdn}
+        AND caller_group_id = #{callerGroupId}
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.callerlist.CallerList"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO
+        <include refid="callerListTableName" />
+        (
+        <trim suffixOverrides=",">
+            `profile_msisdn`,
+            `caller_name`,
+            `caller_msisdn`,
+            `service_id`,
+            `greeting_enabled`,
+            `greeting_id`,
+            `collection_id`,
+            `playlist_id`,
+            `keymap_id`,
+            `schedule_id`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="profileMsisdn != null">
+                    #{profileMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="callerName != null">
+                    #{callerName},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="callerMsisdn != null">
+                    #{callerMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="serviceId != null">
+                    #{serviceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="greetingEnabled != null">
+                    #{greetingEnabled},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="greeting != null">
+                    #{greeting.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>           
+            <choose>
+                <when test="collection != null">
+                    #{collection.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="playlist != null">
+                    #{playlist.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="keymap != null">
+                    #{keymap.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="schedule != null">
+                    #{schedule.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.callerlist.CallerList">
+        UPDATE
+        <include refid="callerListTableName" />
+        SET
+        <trim suffixOverrides=",">
+			<if test="profileMsisdn != null">
+                `profile_msisdn` = #{profileMsisdn},
+            </if>
+            <if test="callerName != null">
+                `caller_name` = #{callerName},
+            </if>
+            <if test="callerMsisdn != null">
+                `caller_msisdn` = #{callerMsisdn},
+            </if>
+            <if test="greetingEnabled != null">
+                `greeting_enabled` = #{greetingEnabled},
+            </if>
+            <choose>
+                <when test="collection != null">
+                    `collection_id` = #{collection.id},
+                </when>
+                <otherwise>
+                    `collection_id` = null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="greeting != null">
+                    `greeting_id` = #{greeting.id},
+                </when>
+                <otherwise>
+                    `greeting_id` = null,
+                </otherwise>
+            </choose>            
+            <choose>
+                <when test="playlist != null">
+                    `playlist_id` = #{playlist.id},
+                </when>
+                <otherwise>
+                    `playlist_id` = null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="keymap != null">
+                    `keymap_id` = #{keymap.id},
+                </when>
+                <otherwise>
+                    `keymap_id` = null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="schedule != null">
+                    `schedule_id` = #{schedule.id},
+                </when>
+                <otherwise>
+                    `schedule_id` = null,
+                </otherwise>
+            </choose>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="callerListId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="enableOrDisable" parameterType="com.unified.music.entities.callerlist.CallerList">
+        UPDATE
+        <include refid="callerListTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="enabled != null">
+                `enabled` = #{enabled},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="callerListId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="assignCallerGroup" parameterType="com.unified.music.entities.callergroup.CallerGroup">
+        UPDATE
+        <include refid="callerListTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="id != null">
+                    `caller_group_id` = #{id},
+                </when>
+                <otherwise>
+                    `caller_group_id` = null,
+                </otherwise>
+            </choose>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE `id` IN
+        <foreach collection="callerListList" item="item" index="index" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+
+    <update id="unassignCallerGroup" parameterType="com.unified.music.entities.callergroup.CallerGroup">
+        UPDATE
+        <include refid="callerListTableName" />
+        SET
+            `caller_group_id` = null,
+            `record_last_update` = NOW()
+        WHERE `caller_group_id` = #{id}
+    </update>
+
+    <update id="unassignCollection" parameterType="com.unified.music.entities.collection.Collection">
+        UPDATE
+        <include refid="callerListTableName" />
+        SET
+        `collection_id` = null,
+        `record_last_update` = NOW()
+        WHERE `collection_id` = #{id}
+    </update>
+
+    <update id="unassignPlaylist" parameterType="com.unified.music.entities.playlist.Playlist">
+        UPDATE
+        <include refid="callerListTableName" />
+        SET
+        `playlist_id` = null,
+        `record_last_update` = NOW()
+        WHERE `playlist_id` = #{id}
+    </update>
+
+    <update id="unassignKeymap" parameterType="com.unified.music.entities.keymap.Keymap">
+        UPDATE
+        <include refid="callerListTableName" />
+        SET
+        `keymap_id` = null,
+        `record_last_update` = NOW()
+        WHERE `keymap_id` = #{id}
+    </update>
+
+    <update id="unassignSchedule" parameterType="com.unified.music.entities.schedule.Schedule">
+        UPDATE
+        <include refid="callerListTableName" />
+        SET
+        `schedule_id` = null,
+        `record_last_update` = NOW()
+        WHERE `schedule_id` = #{id}
+    </update>
+
+    <delete id="deleteByProfileMsisdn" parameterType="map">
+        DELETE FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByProfileMsisdnAndServiceId" parameterType="map">
+        DELETE FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByProfileMsisdnAndId" parameterType="map">
+        DELETE FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="callerListId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+    
+	<delete id="deleteByProfileMsisdnAndCallerMsisdn" parameterType="map">
+        DELETE FROM
+        <include refid="callerListTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        	caller_msisdn = #{callerMsisdn}
+    </delete>
+</mapper>

@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ContentTranslationMapper">
+
+	<resultMap id="flatContentTranslationResultMap" type="com.unified.music.entities.content.FlatContentTranslation">
+        <id property="id" column="id" />
+        <result property="language" column="language" />
+        <result property="name" column="name" />
+    </resultMap>
+
+    <sql id="contentTranslationTableName">
+        `content_translations`
+    </sql>
+
+    <sql id="contentTranslationColumns">
+        <include refid="contentTranslationTableName" />.`id` AS `id`,
+        <include refid="contentTranslationTableName" />.`language_id` AS `languageId`,
+        UNHEX(<include refid="contentTranslationTableName" />.`name_hex`) AS `name`,
+        <include refid="contentTranslationTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="contentTranslationTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="contentTranslationTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="contentTranslationId">
+        <include refid="contentTranslationTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="contentId">
+        <include refid="contentTranslationTableName" />.`content_id` = #{contentId}
+    </sql>
+
+    <select id="getByContentId" parameterType="map" resultMap="com.unified.music.core.dao.mapper.TranslationMapper.translationResultMap">
+        SELECT
+        <include refid="contentTranslationColumns" />
+        FROM
+        <include refid="contentTranslationTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insertByContent" parameterType="com.unified.music.entities.content.Content">
+        INSERT INTO
+        <include refid="contentTranslationTableName" />
+        (
+        <trim suffixOverrides=",">
+            `content_id`,
+            `language_id`,
+            `name_hex`,
+            `prompt_file`,
+        </trim>
+        )
+        <foreach collection="translationList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.language != null">
+                        #{item.language.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.name != null">
+                        HEX(#{item.name}),
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.prompt.promptFile != null">
+                        #{item.prompt.promptFile},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+    
+    <insert id="insertByContentIndividually" parameterType="map">
+    	INSERT INTO
+        content_translations
+        (
+        <trim suffixOverrides=",">
+            `content_id`,
+            `language_id`,
+            `name_hex`,
+            `prompt_file`
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+			<choose>
+	            <when test="contentId != null">
+	                #{contentId},
+	            </when>
+	            <otherwise>
+	                null,
+	            </otherwise>
+	        </choose>
+	        <choose>
+	            <when test="language != null">
+	                #{language.id},
+	            </when>
+	            <otherwise>
+	                null,
+	            </otherwise>
+	        </choose>
+	        <choose>
+	            <when test="name != null">
+	                HEX(#{name}),
+	            </when>
+	            <otherwise>
+	                null,
+	            </otherwise>
+	        </choose>
+	        <choose>
+	            <when test="prompt.promptFile != null">
+	                #{prompt.promptFile},
+	            </when>
+	            <otherwise>
+	                null,
+	            </otherwise>
+	        </choose>
+	        </trim>
+        )
+    </insert> 
+
+    <update id="update" parameterType="com.unified.music.entities.Translation">
+        UPDATE
+        <include refid="contentTranslationTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name_hex` = HEX(#{name}),
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="contentTranslationId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteByContentId" parameterType="map">
+        DELETE FROM
+        <include refid="contentTranslationTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{contentId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="contentTranslationTableName" />
+        WHERE
+        <include refid="contentTranslationId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+    
+    <select id="getAvailableContentNameByContentId" parameterType="map" resultMap="flatContentTranslationResultMap" useCache="false">
+        SELECT 
+        language.language_code as language,
+        CAST(UNHEX(name_hex) AS CHAR(100)) as name
+		FROM content_translations
+		LEFT JOIN language ON content_translations.language_id = language.id
+		WHERE content_id = #{id}
+    </select>
+
+</mapper>

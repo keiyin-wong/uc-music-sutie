@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ServiceMapper">
+
+    <resultMap id="serviceResultMap" type="com.unified.music.entities.service.Service">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="code" column="code" />
+        <result property="description" column="description" />
+        <result property="enabled" column="enabled" />
+        <result property="show" column="show" />
+        <result property="repeatLimit" column="repeatLimit" />
+        <result property="copyAllowed" column="copyAllowed" />
+        <result property="reverseEnabled" column="reverseEnabled" />
+        <result property="advertisementAllowed" column="advertisementAllowed" />
+        <result property="networkDefaultEnabled" column="networkDefaultEnabled" />
+        <result property="networkDefaultFile" column="networkDefaultFile" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <association property="parentService" column="parentServiceId" select="getById" />
+    </resultMap>
+
+    <sql id="serviceTableName">
+        `service`
+    </sql>
+
+    <sql id="serviceColumns">
+        <include refid="serviceTableName" />.`id` AS `id`,
+        <include refid="serviceTableName" />.`name` AS `name`,
+        <include refid="serviceTableName" />.`code` AS `code`,
+        <include refid="serviceTableName" />.`description` AS `description`,
+        <include refid="serviceTableName" />.`parent_service_id` AS `parentServiceId`,
+        <include refid="serviceTableName" />.`enabled` AS `enabled`,
+        <include refid="serviceTableName" />.`show` AS `show`,
+        <include refid="serviceTableName" />.`repeat_limit` AS `repeatLimit`,
+        <include refid="serviceTableName" />.`copy_allowed` AS `copyAllowed`,
+        <include refid="serviceTableName" />.`reverse_enabled` AS `reverseEnabled`,
+        <include refid="serviceTableName" />.`advertisement_allowed` AS `advertisementAllowed`,
+        <include refid="serviceTableName" />.`network_default_enabled` AS `networkDefaultEnabled`,
+        <include refid="serviceTableName" />.`network_default_file` AS `networkDefaultFile`,
+        <include refid="serviceTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="serviceTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="serviceId">
+        <include refid="serviceTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="parentServiceId">
+        <include refid="serviceTableName" />.`parent_service_id` = #{parentServiceId}
+    </sql>
+
+    <sql id="serviceCode">
+        <include refid="serviceTableName" />.`code` = #{code}
+    </sql>
+
+    <sql id="serviceLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getAll" parameterType="map" resultMap="serviceResultMap">
+        SELECT
+        <include refid="serviceColumns" />
+        FROM
+        <include refid="serviceTableName" />
+        <include refid="serviceLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByParentServiceId" parameterType="map" resultMap="serviceResultMap">
+        SELECT
+        <include refid="serviceColumns" />
+        FROM
+        <include refid="serviceTableName" />
+        WHERE
+        <include refid="parentServiceId">
+            <property name="parentServiceId" value="#{parentServiceId}" />
+        </include>
+        <include refid="serviceLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="serviceTableName" />
+    </select>
+
+    <select id="countByParentServiceId" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="serviceTableName" />
+        WHERE
+        <include refid="parentServiceId">
+            <property name="parentServiceId" value="#{parentServiceId}" />
+        </include>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="serviceResultMap">
+        SELECT
+        <include refid="serviceColumns" />
+        FROM
+        <include refid="serviceTableName" />
+        WHERE
+        <include refid="serviceId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getByCode" parameterType="map" resultMap="serviceResultMap">
+        SELECT
+        <include refid="serviceColumns" />
+        FROM
+        <include refid="serviceTableName" />
+        WHERE
+        <include refid="serviceCode">
+            <property name="code" value="#{code}" />
+        </include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.service.Service"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="serviceTableName" />
+        (
+        <trim suffixOverrides=",">
+            `name`,
+            `code`,
+            `description`,
+            `parent_service_id`,
+            `enabled`,
+            `show`,
+            `repeat_limit`,
+            `copy_allowed`,
+            `reverse_enabled`,
+            `advertisement_allowed`,
+            `network_default_enabled`,
+            `network_default_file`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="code != null">
+                    #{code},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="description != null">
+                    #{description},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="parentService != null">
+                    #{parentService.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="enabled != null">
+                    #{enabled},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="show != null">
+                    #{show},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="repeatLimit != null">
+                    #{repeatLimit},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="copyAllowed != null">
+                    #{copyAllowed},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="reverseEnabled != null">
+                    #{reverseEnabled},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="advertisementAllowed != null">
+                    #{advertisementAllowed},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="networkDefaultEnabled != null">
+                    #{networkDefaultEnabled},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="networkDefaultFile != null">
+                    #{networkDefaultFile},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+</mapper>

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.WishedContentMapper">
+
+    <resultMap id="wishedContentResultMap" type="com.unified.music.entities.wishedcontent.WishedContent">
+        <id property="callerMsisdn" column="callerMsisdn" />
+        <id property="contentId" column="contentId" />
+        <id property="serviceId" column="serviceId" />
+        <result property="ownerProfileMsisdn" column="ownerProfileMsisdn" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+    </resultMap>
+
+    <sql id="wishedContentTableName">
+        `wished_content`
+    </sql>
+
+    <sql id="wishedContentOrderByRecordCreateDate">
+        ORDER BY <include refid="wishedContentTableName" />.`record_create_date` DESC
+    </sql>
+
+    <sql id="wishedContentColumns">
+        <include refid="wishedContentTableName" />.`caller_msisdn` AS `callerMsisdn`,
+        <include refid="wishedContentTableName" />.`content_id` AS `contentId`,
+        <include refid="wishedContentTableName" />.`service_id` AS `serviceId`,
+        <include refid="wishedContentTableName" />.`owner_profile_msisdn` AS `ownerProfileMsisdn`,
+        <include refid="wishedContentTableName" />.`record_create_date` AS `record_create_date`
+    </sql>
+
+    <sql id="wishedContentCallerMsisdn">
+        <include refid="wishedContentTableName" />.`caller_msisdn` = #{callerMsisdn}
+    </sql>
+
+    <sql id="wishedContentOwnerProfileMsisdn">
+        <include refid="wishedContentTableName" />.`owner_profile_msisdn` = #{ownerProfileMsisdn}
+    </sql>
+
+    <sql id="serviceId">
+        <include refid="wishedContentTableName" />.`service_id` = #{serviceId}
+    </sql>
+
+    <sql id="contentId">
+        <include refid="wishedContentTableName" />.`content_id` = #{contentId}
+    </sql>
+
+    <select id="getByCallerMsisdn" parameterType="map" resultMap="wishedContentResultMap">
+        SELECT
+        <include refid="wishedContentColumns" />
+        FROM
+        <include refid="wishedContentTableName" />
+        WHERE
+        <include refid="wishedContentCallerMsisdn">
+            <property name="callerMsisdn" value="#{callerMsisdn}" />
+        </include>
+        <include refid="wishedContentOrderByRecordCreateDate" />
+    </select>
+
+    <select id="getByCallerMsisdnAndServiceId" parameterType="map" resultMap="wishedContentResultMap">
+        SELECT
+        <include refid="wishedContentColumns" />
+        FROM
+        <include refid="wishedContentTableName" />
+        WHERE
+        <include refid="wishedContentCallerMsisdn">
+            <property name="callerMsisdn" value="#{callerMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+        <include refid="wishedContentOrderByRecordCreateDate" />
+    </select>
+
+    <select id="getByOwnerProfileMsisdn" parameterType="map" resultMap="wishedContentResultMap">
+        SELECT
+        <include refid="wishedContentColumns" />
+        FROM
+        <include refid="wishedContentTableName" />
+        WHERE
+        <include refid="wishedContentOwnerProfileMsisdn">
+            <property name="ownerProfileMsisdn" value="#{ownerProfileMsisdn}" />
+        </include>
+        <include refid="wishedContentOrderByRecordCreateDate" />
+    </select>
+
+    <select id="getByOwnerProfileMsisdnAndServiceId" parameterType="map" resultMap="wishedContentResultMap">
+        SELECT
+        <include refid="wishedContentColumns" />
+        FROM
+        <include refid="wishedContentTableName" />
+        WHERE
+        <include refid="wishedContentOwnerProfileMsisdn">
+            <property name="ownerProfileMsisdn" value="#{ownerProfileMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+        <include refid="wishedContentOrderByRecordCreateDate" />
+    </select>
+
+    <select id="getByContentId" parameterType="map" resultMap="wishedContentResultMap">
+        SELECT
+        <include refid="wishedContentColumns" />
+        FROM
+        <include refid="wishedContentTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{contentId}" />
+        </include>
+        <include refid="wishedContentOrderByRecordCreateDate" />
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.wishedcontent.WishedContent">
+        INSERT INTO
+        <include refid="wishedContentTableName" />
+        (
+        <trim suffixOverrides=",">
+            `caller_msisdn`,
+            `content_id`,
+            `service_id`,
+            `owner_profile_msisdn`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="callerMsisdn != null">
+                    #{callerMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="contentId != null">
+                    #{contentId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="serviceId != null">
+                    #{serviceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="ownerProfileMsisdn != null">
+                    #{ownerProfileMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <delete id="deleteByContentId" parameterType="map">
+        DELETE FROM
+        <include refid="wishedContentTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{contentId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteBeforeIntervalInHour" parameterType="map">
+        DELETE FROM
+        <include refid="wishedContentTableName" />
+        WHERE
+        <include refid="wishedContentTableName" />.`record_create_date` &lt; DATE_SUB(NOW(), INTERVAL #{intervalInHour} HOUR)
+    </delete>
+
+
+</mapper>

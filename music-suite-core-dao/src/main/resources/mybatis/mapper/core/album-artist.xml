@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.AlbumArtistMapper">
+
+    <resultMap id="albumArtistResultMap" type="com.unified.music.entities.album.AlbumArtist">
+    	<association property="album" column="albumId" select="com.unified.music.core.dao.mapper.AlbumMapper.getById" />
+        <association property="artist" column="artistId" select="com.unified.music.core.dao.mapper.ArtistMapper.getById" />
+    </resultMap>
+
+    <sql id="albumArtistTableName">
+        `album_artists`
+    </sql>
+
+    <sql id="albumArtistColumns">
+    	`album_artists`.`album_id` AS `album_id`,
+        <include refid="albumArtistTableName" />.`artist_id` AS `artistId`
+    </sql>
+
+    <sql id="albumId">
+        <include refid="albumArtistTableName" />.`album_id` = #{albumId}
+    </sql>
+
+    <sql id="artistId">
+        <include refid="albumArtistTableName" />.`artist_id` = #{artistId}
+    </sql>
+
+    <select id="getByAlbumId" parameterType="map" resultMap="albumArtistResultMap">
+        SELECT
+        <include refid="albumArtistColumns" />
+        FROM
+        <include refid="albumArtistTableName" />
+        WHERE
+        <include refid="albumId">
+            <property name="albumId" value="#{id}" />
+        </include>
+    </select>
+    
+    <select id="getByArtistId" parameterType="map" resultMap="albumArtistResultMap">
+        SELECT
+        <include refid="albumArtistColumns" />
+        FROM
+        <include refid="albumArtistTableName" />
+        WHERE
+        	`artist_id` = #{artistId}
+    </select>
+    
+    <select id="getByAlbumIdAndArtistId" parameterType="map" resultMap="albumArtistResultMap">
+        SELECT
+        <include refid="albumArtistColumns" />
+        FROM
+        <include refid="albumArtistTableName" />
+        WHERE
+        <include refid="albumId">
+            <property name="albumId" value="#{id}" />
+        </include>
+        AND 
+        	`artist_id` = #{artistId}
+    </select>
+
+    <insert id="insertByAlbum" parameterType="com.unified.music.entities.album.Album">
+        INSERT INTO
+        <include refid="albumArtistTableName" />
+        (
+        <trim suffixOverrides=",">
+            `album_id`,
+            `artist_id`,
+        </trim>
+        )
+        <foreach collection="albumArtistList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.artist != null">
+                        #{item.artist.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <delete id="deleteByAlbumId" parameterType="map">
+        DELETE FROM
+        <include refid="albumArtistTableName" />
+        WHERE
+        <include refid="albumId">
+            <property name="albumId" value="#{albumId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByArtistId" parameterType="map">
+        DELETE FROM
+        <include refid="albumArtistTableName" />
+        WHERE
+        <include refid="artistId">
+            <property name="artistId" value="#{artistId}" />
+        </include>
+    </delete>
+
+</mapper>

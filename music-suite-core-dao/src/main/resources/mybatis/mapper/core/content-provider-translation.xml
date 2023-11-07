@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ContentProviderTranslationMapper">
+
+    <sql id="contentProviderTranslationTableName">
+        `content_provider_translations`
+    </sql>
+
+    <sql id="contentProviderTranslationColumns">
+        <include refid="contentProviderTranslationTableName" />.`id` AS `id`,
+        <include refid="contentProviderTranslationTableName" />.`language_id` AS `languageId`,
+        UNHEX(<include refid="contentProviderTranslationTableName" />.`name_hex`) AS `name`,
+        <include refid="contentProviderTranslationTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="contentProviderTranslationTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="contentProviderTranslationTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="contentProviderTranslationId">
+        <include refid="contentProviderTranslationTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="contentProviderId">
+        <include refid="contentProviderTranslationTableName" />.`content_provider_id` = #{contentProviderId}
+    </sql>
+
+    <select id="getByContentProviderId" parameterType="map" resultMap="com.unified.music.core.dao.mapper.TranslationMapper.translationResultMap">
+        SELECT
+        <include refid="contentProviderTranslationColumns" />
+        FROM
+        <include refid="contentProviderTranslationTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insertByContentProvider" parameterType="com.unified.music.entities.contentprovider.ContentProvider">
+        INSERT INTO
+        <include refid="contentProviderTranslationTableName" />
+        (
+        <trim suffixOverrides=",">
+            `content_provider_id`,
+            `language_id`,
+            `name_hex`,
+            `prompt_file`,
+        </trim>
+        )
+        <foreach collection="translationList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.language != null">
+                        #{item.language.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.name != null">
+                        HEX(#{item.name}),
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.prompt.promptFile != null">
+                        #{item.prompt.promptFile},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.Translation">
+        UPDATE
+        <include refid="contentProviderTranslationTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name_hex` = HEX(#{name}),
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="contentProviderTranslationId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+
+    <delete id="deleteByContentProviderId" parameterType="map">
+        DELETE FROM
+        <include refid="contentProviderTranslationTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="contentProviderTranslationTableName" />
+        WHERE
+        <include refid="contentProviderTranslationId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

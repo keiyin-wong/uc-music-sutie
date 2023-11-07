@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.security.dao.mapper.ContentProviderAccessMapper">
+
+    <resultMap id="contentProviderAccessResultMap" type="com.unified.music.entities.contentprovideraccess.ContentProviderAccess">
+        <id property="id" column="id" />
+        <result property="username" column="username" />
+        <result property="contentProviderId" column="contentProviderId" />
+    </resultMap>
+    
+    <resultMap id="contentProviderAccessObject" type="com.unified.music.entities.contentprovideraccess.ContentProviderAccess">
+    	<id property="id" column="id" />
+    	<result property="username" column="username" />
+    	<result property="contentProviderId" column="contentProviderId" />
+    </resultMap>
+
+    <sql id="contentProviderAccessTableName">
+        `content_provider_access`
+    </sql>
+
+    <sql id="contentProviderAccessColumns">
+        <include refid="contentProviderAccessTableName" />.`id` AS `id`,
+        <include refid="contentProviderAccessTableName" />.`username` AS `username`,
+        <include refid="contentProviderAccessTableName" />.`content_provider_id` AS `contentProviderId`
+    </sql>
+
+    <sql id="username">
+        <include refid="contentProviderAccessTableName" />.`username` = #{username}
+    </sql>
+
+    <sql id="contentProviderId">
+        <include refid="contentProviderAccessTableName" />.`content_provider_id` = #{contentProviderId}
+    </sql>
+
+    <sql id="contentProviderAccessId">
+        <include refid="contentProviderAccessTableName" />.`id` = #{id}
+    </sql>
+
+    <select id="getByUsername" parameterType="map" resultMap="contentProviderAccessResultMap">
+        SELECT
+        <include refid="contentProviderAccessColumns" />
+        FROM
+        <include refid="contentProviderAccessTableName" />
+        WHERE
+        <include refid="username">
+            <property name="username" value="#{username}" />
+        </include>
+    </select>
+    
+    <select id="getObjectByUsername" parameterType="map" resultMap="contentProviderAccessObject">
+    	SELECT
+    	<include refid="contentProviderAccessColumns" />
+    	FROM
+    	<include refid="contentProviderAccessTableName" />
+    	WHERE
+        <include refid="username">
+            <property name="username" value="#{username}" />
+        </include>
+    </select>
+
+    <select id="getByContentProviderId" parameterType="map" resultMap="contentProviderAccessResultMap">
+        SELECT
+        <include refid="contentProviderAccessColumns" />
+        FROM
+        <include refid="contentProviderAccessTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>
+    </select>
+    
+    <select id="getByContentProviderList" parameterType="map" resultMap="contentProviderAccessResultMap">
+        SELECT
+        <include refid="contentProviderAccessColumns" />
+        FROM
+        <include refid="contentProviderAccessTableName" />
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.contentprovideraccess.ContentProviderAccess"
+        useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="contentProviderAccessTableName" />
+        (
+        <trim suffixOverrides=",">
+            `username`,
+            `content_provider_id`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="username != null">
+                    #{username},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="contentProviderId != null">
+                    #{contentProviderId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <delete id="deleteByUsername" parameterType="map">
+        DELETE FROM
+        <include refid="contentProviderAccessTableName" />
+        WHERE
+        <include refid="username">
+            <property name="username" value="#{username}" />
+        </include>
+    </delete>
+
+</mapper>

@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.BundleItemMapper">
+
+    <resultMap id="bundleItemResultMap" type="com.unified.music.entities.bundle.BundleItem">
+        <id property="id" column="id" />
+        <result property="bundleId" column="bundleId" />
+        <result property="defaultItem" column="defaultItem" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <association property="content" column="contentId" select="com.unified.music.core.dao.mapper.ContentMapper.getById" />
+        <association property="service" column="serviceId" select="com.unified.music.core.dao.mapper.ServiceMapper.getById" />
+    </resultMap>
+
+    <sql id="bundleItemTableName">
+        `bundle_item`
+    </sql>
+
+    <sql id="bundleItemColumns">
+        <include refid="bundleItemTableName" />.`id` AS `id`,
+        <include refid="bundleItemTableName" />.`default_item` AS `defaultItem`,
+        <include refid="bundleItemTableName" />.`bundle_id` AS `bundleId`,
+        <include refid="bundleItemTableName" />.`content_id` AS `contentId`,
+        <include refid="bundleItemTableName" />.`service_id` AS `serviceId`,
+        <include refid="bundleItemTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="bundleItemTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="bundleItemId">
+        <include refid="bundleItemTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="bundleId">
+        <include refid="bundleItemTableName" />.`bundle_id` = #{bundleId}
+    </sql>
+
+    <sql id="contentId">
+        <include refid="bundleItemTableName" />.`content_id` = #{contentId}
+    </sql>
+
+    <sql id="serviceId">
+        <include refid="bundleItemTableName" />.`service_id` = #{serviceId}
+    </sql>
+    
+    <sql id="bundleItemTableOrderByDisplayPosition">
+        ORDER BY <include refid="bundleItemTableName" />.`display_position` ASC
+    </sql>
+
+    <select id="getByContentIdAndServiceId" parameterType="map" resultMap="bundleItemResultMap">
+        SELECT
+        <include refid="bundleItemColumns" />
+        FROM
+        <include refid="bundleItemTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{contentId}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+    </select>
+    
+   	<select id="getByContentIdBundleIdAndServiceId" parameterType="map" resultMap="bundleItemResultMap">
+		SELECT
+		<include refid="bundleItemColumns" />
+		FROM
+		<include refid="bundleItemTableName" />
+		<where>
+			<trim suffixOverrides="AND">
+				<if test="contentId != null">
+					<include refid="bundleItemTableName" />.`content_id` = #{contentId} AND
+				</if>
+				<if test="bundleId != null">
+					<include refid="bundleItemTableName" />.`bundle_id` = #{bundleId} AND
+				</if>
+				<if test="serviceIds != null">
+				<include refid="bundleItemTableName" />.`service_id` IN
+					<foreach collection="serviceIds" item="item" index="index" open="(" separator="," close=")">
+						#{item}
+					</foreach>
+				</if>
+			</trim>
+		</where>
+		<if test="orderByDisplayPosition == true">
+			<include refid="bundleItemTableOrderByDisplayPosition" />
+		</if>
+	</select>
+
+    <select id="getByContentId" parameterType="map" resultMap="bundleItemResultMap">
+        SELECT
+        <include refid="bundleItemColumns" />
+        FROM
+        <include refid="bundleItemTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{contentId}" />
+        </include>
+    </select>
+
+    <select id="getByServiceId" parameterType="map" resultMap="bundleItemResultMap">
+        SELECT
+        <include refid="bundleItemColumns" />
+        FROM
+        <include refid="bundleItemTableName" />
+        WHERE
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="bundleItemResultMap">
+        SELECT
+        <include refid="bundleItemColumns" />
+        FROM
+        <include refid="bundleItemTableName" />
+        WHERE
+        <include refid="bundleItemId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getByBundleId" parameterType="map" resultMap="bundleItemResultMap">
+        SELECT
+        <include refid="bundleItemColumns" />
+        FROM
+        <include refid="bundleItemTableName" />
+        <where>
+	       <include refid="bundleId">
+	           <property name="bundleId" value="#{id}" />
+	       </include>
+        </where>
+        ORDER BY CASE WHEN 
+        <include refid="bundleItemTableName"/>.`display_position` IS NULL 
+        THEN 1 ELSE 0 END, 
+        <include refid="bundleItemTableName"/>.`display_position`
+    </select>
+    
+    <insert id="insertByBundle" parameterType="com.unified.music.entities.bundle.Bundle">
+        INSERT INTO
+        <include refid="bundleItemTableName" />
+        (
+        <trim suffixOverrides=",">
+            `bundle_id`,
+            `content_id`,
+            `service_id`,
+            `default_item`,
+        </trim>
+        )
+        <foreach collection="bundleItemList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.content != null">
+                        #{item.content.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.service != null">
+                        #{item.service.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.defaultItem != null">
+                        #{item.defaultItem},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.bundle.BundleItem">
+        UPDATE
+        <include refid="bundleItemTableName" />
+        SET
+        <trim suffixOverrides=",">
+        	<if test="content != null">
+                `content_id` = #{content.id},
+            </if>
+            <if test="service != null">
+                `service_id` = #{service.id},
+            </if>
+            <if test="defaultItem != false">
+                `default_item` = #{defaultItem},
+            </if>
+            <if test="displayPosition != 0">
+                `display_position` = #{displayPosition},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="bundleItemId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+    
+	<update id="resetDisplayPositionAll" parameterType="map">
+		UPDATE
+		<include refid="bundleItemTableName" />
+		SET
+		`display_position` = null
+		WHERE
+		<if test="bundleId != null">
+			<include refid="bundleItemTableName" />.`bundle_id` = #{bundleId}
+		</if>
+	</update>
+
+	<update id="reorder" parameterType="com.unified.music.entities.bundle.BundleItem">
+		UPDATE
+		<include refid="bundleItemTableName" />
+		SET
+		<trim suffixOverrides=",">
+			`display_position` = #{displayPosition},
+		</trim>
+		<where>
+			<include refid="bundleId">
+				<property name="bundleId" value="bundleId" />
+			</include>
+			AND
+			content_id = #{content.id}
+		</where>
+	</update>
+	
+    <delete id="deleteByBundleId" parameterType="map">
+        DELETE FROM
+        <include refid="bundleItemTableName" />
+        WHERE
+        <include refid="bundleId">
+            <property name="bundleId" value="#{bundleId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="bundleItemTableName" />
+        WHERE
+        <include refid="bundleItemId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+    
+   	<delete id="deleteByBundleIdAndNullDisplayPosition" parameterType="map">
+		DELETE FROM
+		<include refid="bundleItemTableName" />
+		<where>
+			<include refid="bundleItemTableName" />.`bundle_id` = #{bundleId} AND
+			<include refid="bundleItemTableName" />.`display_position` IS NULL
+		</where>
+	</delete>
+
+</mapper>

@@ -1,0 +1,564 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.CollectionMapper">
+
+    <resultMap id="collectionResultMap" type="com.unified.music.entities.collection.Collection">
+        <id property="id" column="id" />
+        <result property="profileMsisdn" column="profileMsisdn" />
+        <result property="serviceId" column="serviceId" />
+        <result property="servicePackageId" column="servicePackageId" />
+        <result property="enabled" column="enabled" />
+        <result property="copyAllowed" column="copyAllowed" />
+        <result property="servicePackageName" column="servicePackageName" />
+        <result property="activationStatus" column="activationStatus" />
+        <result property="downloadPriceValue" column="downloadPriceValue" />
+        <result property="renewalPriceValue" column="renewalPriceValue" />
+        <result property="downloadChannel" column="downloadChannel" />
+        <association property="downloadedContent" column="downloadedContentId" select="com.unified.music.profile.dao.mapper.DownloadedContentMapper.getById" />
+        <association property="recordedContent" column="recordedContentId" select="com.unified.music.profile.dao.mapper.RecordedContentMapper.getById" />
+    </resultMap>
+
+	<sql id="collectionTableAliasToOnOffGlobalSchedule">
+		WITH collection AS(
+			SELECT c.* , dc.global_schedule_id
+			FROM collection c LEFT JOIN `downloaded_content` dc ON (c.downloaded_content_id = dc.id)
+			WHERE 
+				(dc.global_schedule_id IS NULL OR dc.global_schedule_id = 0)
+				OR ((SELECT COUNT(id) FROM `music_suite_core`.`system_parameter` WHERE `name`= 'GLOBAL_SCHEDULE_CONTENT_VISIBLE' AND `value` = "true") &gt; 0 )
+		)
+	</sql>
+
+
+    <sql id="collectionColumns">
+        `collection`.`id` AS `id`,
+        `collection`.`profile_msisdn` AS `profileMsisdn`,
+        `collection`.`downloaded_content_id` AS `downloadedContentId`,
+        `collection`.`recorded_content_id` AS `recordedContentId`,
+        `collection`.`service_id` AS `serviceId`,
+        `collection`.`service_package_id` AS `servicePackageId`,
+        `collection`.`enabled` AS `enabled`,
+        `collection`.`copy_allowed` AS `copyAllowed`
+    </sql>
+
+    <sql id="profileMsisdn">
+        `collection`.`profile_msisdn` = #{profileMsisdn}
+    </sql>
+
+    <sql id="collectionId">
+        `collection`.`id` = #{id}
+    </sql>
+
+    <sql id="serviceId">
+        `collection`.`service_id` = #{serviceId}
+    </sql>
+
+    <sql id="downloadedContentId">
+        `collection`.`downloaded_content_id` = #{downloadedContentId}
+    </sql>
+
+    <sql id="recordedContentId">
+        `collection`.`recorded_content_id` = #{recordedContentId}
+    </sql>
+    
+    <sql id="collectionLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getByProfileMsisdn" parameterType="map" resultMap="collectionResultMap">
+    	<include refid="collectionTableAliasToOnOffGlobalSchedule" />
+        SELECT
+        <include refid="collectionColumns" />
+        FROM
+        `collection`
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+    </select>
+
+    <select id="getByProfileMsisdnAndServiceId" parameterType="map" resultMap="collectionResultMap">
+        <include refid="collectionTableAliasToOnOffGlobalSchedule" />
+        SELECT
+        <include refid="collectionColumns" />
+        FROM collection
+        WHERE
+			`profile_msisdn` = #{profileMsisdn}
+        	AND `service_id` = #{serviceId};
+    </select>
+    
+    <select id="getByProfileMsisdnServiceIdAndServicePackageId" parameterType="map" resultMap="collectionResultMap">
+        <include refid="collectionTableAliasToOnOffGlobalSchedule" />
+        SELECT
+        <include refid="collectionColumns" />
+        FROM collection
+        WHERE
+			`profile_msisdn` = #{profileMsisdn} 
+        	AND `service_id` = #{serviceId}
+        	AND `service_package_id` = #{servicePackageId};
+    </select>
+    
+    <select id="getActiveCollectionOnlyByProfileMsisdnServiceIdAndServicePackageId" parameterType="map" resultType="com.unified.music.entities.collection.CollectionForPlayback">
+        SELECT
+        	c.id AS id,
+        	c.profile_msisdn AS profileMsisdn, 
+        	c.service_id AS serviceId,
+        	c.service_package_id AS service_package_id,
+        	c.enabled AS enabled,        	
+        	c.copy_allowed AS copyAllowed,
+        	d.content_id AS contentId,
+        	r.`file` AS recordedFile
+        FROM `collection` c 
+			LEFT JOIN `downloaded_content` d ON (c.`downloaded_content_id` = d.`id` AND d.`activation_status` = 1)
+			LEFT JOIN `recorded_content` r ON (c.`recorded_content_id` = r.id AND r.`approval_status` = 1)
+        WHERE
+        	c.enabled = 1 AND c.service_id = #{serviceId}
+        	AND c.profile_msisdn = #{profileMsisdn}
+        	AND (d.id IS NOT NULL OR r.id IS NOT NULL)
+        	<choose>
+                <when test="servicePackageId != null">
+                   AND (c.service_package_id = #{servicePackageId} OR c.service_package_id IS NULL)
+                </when>
+                <otherwise>
+                   AND c.service_package_id IS NULL
+                </otherwise>
+            </choose>
+            <if test="excludeGlobalSchedule == true">
+        		AND (d.global_schedule_id IS NULL OR d.global_schedule_id = 0 )  
+        	</if>         
+    </select>
+    
+
+    <select id="getActiveCollectionOnlyByProfileMsisdnAndServiceId" parameterType="map" resultType="com.unified.music.entities.collection.CollectionForPlayback">
+        SELECT
+        	c.id AS id,
+        	c.profile_msisdn AS profileMsisdn, 
+        	c.service_id AS serviceId,
+        	c.service_package_id AS servicePackageId,
+        	c.enabled AS enabled,        	
+        	c.copy_allowed AS copyAllowed,
+        	d.content_id AS contentId,
+        	r.`file` AS recordedFile
+        FROM `collection` c 
+			LEFT JOIN `downloaded_content` d ON (c.`downloaded_content_id` = d.`id` AND d.`activation_status` = 1)
+			LEFT JOIN `recorded_content` r ON (c.`recorded_content_id` = r.id AND r.`approval_status` = 1)
+        WHERE
+        	c.enabled = 1 AND c.service_id = #{serviceId}
+        	AND c.profile_msisdn = #{profileMsisdn}
+        	AND (d.id IS NOT NULL OR r.id IS NOT NULL)
+        	<if test="excludeGlobalSchedule == true">
+        		AND (d.global_schedule_id IS NULL OR d.global_schedule_id = 0 )  
+        	</if>        	   
+    </select>
+    
+    <select id="getBundleOrNonBundleByProfileMsisdnServiceIdAndServicePackageId" parameterType="map" resultMap="collectionResultMap">
+        <include refid="collectionTableAliasToOnOffGlobalSchedule" />
+        SELECT
+        <include refid="collectionColumns" />
+        FROM 
+        	collection
+        LEFT JOIN 
+        	downloaded_content ON collection.`downloaded_content_id` = downloaded_content.`id`
+        <where>
+      			collection.`profile_msisdn` = #{profileMsisdn} 
+	       	AND 
+	       		collection.`service_id` = #{serviceId}
+	       	AND
+       		<choose>
+      		    <when test="bundleOnly == true">
+		       		downloaded_content.`bundle_id` IS NOT NULL
+		       	</when>
+		       	<otherwise>
+		       		downloaded_content.`bundle_id` IS NULL AND
+		       		collection.`service_package_id` = #{servicePackageId}
+		       	</otherwise>
+	       	</choose>
+	       	<if test="bundleId != null">
+           		AND downloaded_content.`bundle_id` = #{bundleId}
+        	</if>
+        </where>
+    </select>
+
+    <select id="getByDownloadedContentId" parameterType="map" resultMap="collectionResultMap">
+        SELECT
+        <include refid="collectionColumns" />
+        FROM
+        `collection`
+        WHERE
+        <include refid="downloadedContentId">
+            <property name="downloadedContentId" value="#{downloadedContentId}" />
+        </include>
+    </select>
+
+    <select id="getByRecordedContentId" parameterType="map" resultMap="collectionResultMap">
+        SELECT
+        <include refid="collectionColumns" />
+        FROM
+        `collection`
+        WHERE
+        <include refid="recordedContentId">
+            <property name="recordedContentId" value="#{recordedContentId}" />
+        </include>
+    </select>
+
+    <select id="getByProfileMsisdnAndId" parameterType="map" resultMap="collectionResultMap">
+        <include refid="collectionTableAliasToOnOffGlobalSchedule" />
+        SELECT
+        <include refid="collectionColumns" />
+        FROM
+        `collection`
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="collectionId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="collectionResultMap">
+        SELECT
+        <include refid="collectionColumns" />
+        FROM
+        `collection`
+        WHERE
+        <include refid="collectionId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+    
+    
+    
+    
+    
+    <select id="getFilteredCollection" parameterType="map" resultMap="collectionResultMap" useCache="false">
+        <include refid="collectionTableAliasToOnOffGlobalSchedule" />
+        SELECT
+        c.`id` AS `id`,
+        c.`profile_msisdn` AS `profileMsisdn`,
+        c.`downloaded_content_id` AS `downloadedContentId`,
+        c.`recorded_content_id` AS `recordedContentId`,
+        c.`service_id` AS `serviceId`,
+        c.`service_package_id` AS `servicePackageId`,
+        c.`enabled` AS `enabled`,
+        c.`copy_allowed` AS `copyAllowed`,
+        dc.`activation_status` AS `activationStatus`,
+        dc.`download_price_value` AS `downloadPriceValue`,
+        sp.`name` AS `servicePackageName`,
+        IF(dc.renewable = 0, 0, p.`value`) AS `renewalPriceValue`,
+        dc.`download_channel` AS `downloadChannel`
+        FROM
+        `collection` c
+        LEFT JOIN `service_package` sp ON  c.`service_package_id` = sp.`id`
+        LEFT JOIN `downloaded_content` dc ON  dc.`id` = c.`downloaded_content_id`
+        LEFT JOIN `music_suite_core`.price p ON (p.id = dc.renewal_price_id)
+        WHERE
+        (
+        	c.`profile_msisdn` = #{profileMsisdn} AND
+        	c.`service_id` = #{serviceId} AND
+        	dc.`bundle_id` IS NULL
+        	<if test="startDate != null">
+        		AND dc.`record_create_date` &gt;= #{startDate, jdbcType=DATE}
+        	</if>
+        	<if test="endDate != null">
+        		AND #{endDate, jdbcType=DATE} &gt;= dc.`record_create_date`
+        	</if>
+        )
+        <if test="keyword != null">
+	        AND
+	        (
+	        	<trim suffixOverrides="OR">
+		        	dc.`record_create_date` LIKE CONCAT('%',#{keyword},'%') OR
+		        	sp.`name` LIKE CONCAT('%',#{keyword},'%') OR
+		        	c.`downloaded_content_id` LIKE CONCAT('%',#{keyword},'%') OR
+		        	dc.`download_channel` LIKE CONCAT('%',#{keyword},'%') OR
+		        	dc.`day_lifecycle` LIKE CONCAT('%',#{keyword},'%') OR
+					dc.expiry_date LIKE CONCAT('%',#{keyword},'%') OR
+	        	</trim>
+	        )
+        </if>
+		<if test="sortByAscOrder != null">
+			<if test="sortByAscOrder == true">
+				ORDER BY c.`record_create_date` ASC
+			</if>
+			<if test="sortByAscOrder == false">
+				ORDER BY c.`record_create_date` DESC
+			</if>
+		</if>
+        <include refid="collectionLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+   <select id="getFlattenCollectionByServiceIdAndProfileMsisdn" parameterType="map" resultType="com.unified.music.entities.collection.FlatCollection">
+		<include refid="collectionTableAliasToOnOffGlobalSchedule" />
+		SELECT 
+			c.id AS collectionId,
+			c.downloaded_content_id AS downloadedContentId, 
+			db.id AS downloadedBundleId,
+			c.service_package_id AS servicePackageId,
+			dc.content_id AS contentId,
+			db.bundle_id AS bundleId,
+			IF(db.activation_status IS NOT NULL, db.activation_status, dc.activation_status) AS `status`,
+			IF(db.download_price_id IS NOT NULL, db.download_price_id, dc.download_price_id) AS downloadPriceId 
+		FROM `collection` c 
+		LEFT JOIN `downloaded_content` dc ON (c.downloaded_content_id = dc.id AND dc.profile_msisdn = c.profile_msisdn) 
+		LEFT JOIN `downloaded_bundle` db ON (db.bundle_id = dc.bundle_id AND db.profile_msisdn = dc.profile_msisdn)
+		WHERE
+			c.profile_msisdn = #{profileMsisdn} 
+        	AND c.service_id = #{serviceId}
+		ORDER BY servicePackageId, bundleId;			
+    </select>
+    
+    <select id="getCollectionEntryByProfileDownloadedBundleId" parameterType="map" resultType="com.unified.music.entities.collection.CollectionEntry">
+		<include refid="collectionTableAliasToOnOffGlobalSchedule" />
+		SELECT 
+			c.id AS collectionId,
+			c.downloaded_content_id AS downloadedContentId, 
+			dc.content_id AS contentId,
+			c.enabled AS collectionEnabled
+		FROM `collection` c 
+		LEFT JOIN `downloaded_content` dc ON (c.downloaded_content_id = dc.id AND dc.profile_msisdn = c.profile_msisdn) 
+		LEFT JOIN `downloaded_bundle` db ON (db.bundle_id = dc.bundle_id AND db.profile_msisdn = dc.profile_msisdn)
+		WHERE
+        	db.id = #{downloadedBundleId}
+		ORDER BY downloadedContentId;			
+    </select>
+
+	<select id="countFilteredCollection" parameterType="map" resultType="int" useCache="false">
+		<include refid="collectionTableAliasToOnOffGlobalSchedule" />
+		SELECT
+        COUNT(c.`id`)
+        FROM
+        `collection` c
+        LEFT JOIN `service_package` sp ON c.`service_package_id` = sp.`id`
+        LEFT JOIN `downloaded_content` dc ON dc.`id` = c.`downloaded_content_id`
+        LEFT JOIN `music_suite_core`.price p ON (p.id = dc.renewal_price_id)
+        WHERE
+        (
+        	c.`profile_msisdn` = #{profileMsisdn} AND
+        	c.`service_id` = #{serviceId} AND
+        	dc.`bundle_id` IS NULL
+        	<if test="startDate != null">
+        		AND dc.`record_create_date` &gt;= #{startDate, jdbcType=DATE}
+        	</if>
+        	<if test="endDate != null">
+        		AND #{endDate, jdbcType=DATE} &gt;= dc.`record_create_date`
+        	</if>
+        )
+        <if test="keyword != null">
+	        AND
+	        (
+	        	<trim suffixOverrides="OR">
+		        	dc.`record_create_date` LIKE CONCAT('%',#{keyword},'%') OR
+		        	sp.`name` LIKE CONCAT('%',#{keyword},'%') OR
+		        	c.`downloaded_content_id` LIKE CONCAT('%',#{keyword},'%') OR
+		        	dc.`download_channel` LIKE CONCAT('%',#{keyword},'%') OR
+		        	dc.`day_lifecycle` LIKE CONCAT('%',#{keyword},'%') OR
+					dc.expiry_date LIKE CONCAT('%',#{keyword},'%') OR
+	        	</trim>
+	        )
+        </if>
+	</select>
+	
+	
+	
+	
+	
+	
+	
+    <insert id="insert" parameterType="com.unified.music.entities.collection.Collection"
+        useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        `collection`
+        (
+        <trim suffixOverrides=",">
+            `profile_msisdn`,
+            `downloaded_content_id`,
+            `recorded_content_id`,
+            `service_id`,
+            `service_package_id`,
+            `copy_allowed`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="profileMsisdn != null">
+                    #{profileMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadedContent != null">
+                    #{downloadedContent.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recordedContent != null">
+                    #{recordedContent.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="serviceId != null">
+                    #{serviceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>            
+            <choose>
+                <when test="servicePackageId != null">
+                    #{servicePackageId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="copyAllowed != null">
+                    #{copyAllowed},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.collection.Collection">
+        UPDATE
+        `collection`
+        SET
+        <trim suffixOverrides=",">
+            <if test="copyAllowed != null">
+                `copy_allowed` = #{copyAllowed},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="collectionId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+    
+    <update id="updateIfNotNull" parameterType="com.unified.music.entities.collection.Collection">
+        UPDATE
+        `collection`
+        SET
+        <trim suffixOverrides=",">
+            <if test="profileMsisdn != null">
+                `profile_msisdn` = #{profileMsisdn},
+            </if>
+			<if test="downloadedContent != null">
+				`downloaded_content_id` = #{downloadedContent.id},
+			</if>
+			<if test="recordedContent != null">
+				`recorded_content_id` = #{recordedContent.id},
+			</if>
+			<if test="serviceId != null">
+				`service_id` = #{serviceId},
+			</if>
+    		<if test="servicePackageId != null">
+				`service_package_id` = #{servicePackageId},
+			</if>
+    		<if test="enabled = true != null">
+				`enabled` = #{enabled},
+			</if>
+    		<if test="copyAllowed = true != null">
+				`copy_allowed` = #{copyAllowed},
+			</if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="collectionId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="enableOrDisable" parameterType="com.unified.music.entities.collection.Collection">
+        UPDATE
+        `collection`
+        SET
+        <trim suffixOverrides=",">
+            <if test="enabled != null">
+                `enabled` = #{enabled},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="collectionId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteByProfileMsisdn" parameterType="map">
+        DELETE FROM
+        `collection`
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByProfileMsisdnAndServiceId" parameterType="map">
+        DELETE FROM
+        `collection`
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByProfileMsisdnAndId" parameterType="map">
+        DELETE FROM
+        `collection`
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="collectionId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByDownloadedContentId" parameterType="map">
+        DELETE FROM
+        `collection`
+        WHERE
+        <include refid="downloadedContentId">
+            <property name="downloadedContentId" value="#{downloadedContentId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByRecordedContentId" parameterType="map">
+        DELETE FROM
+        `collection`
+        WHERE
+        <include refid="recordedContentId">
+            <property name="recordedContentId" value="#{recordedContentId}" />
+        </include>
+    </delete>
+
+</mapper>

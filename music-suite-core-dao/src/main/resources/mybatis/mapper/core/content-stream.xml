@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ContentStreamMapper">
+
+    <resultMap id="contentStreamResultMap" type="com.unified.music.entities.content.ContentStream">
+        <id property="id" column="id" />
+        <result property="url" column="url" />
+        <result property="priorityLevel" column="priorityLevel" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+    </resultMap>
+
+    <sql id="contentStreamTableName">
+        `content_streams`
+    </sql>
+
+    <sql id="contentStreamOrderByPriorityLevel">
+        ORDER BY -<include refid="contentStreamTableName" />.`priority_level` DESC
+    </sql>
+
+    <sql id="contentStreamColumns">
+        <include refid="contentStreamTableName" />.`id` AS `id`,
+        <include refid="contentStreamTableName" />.`url` AS `url`,
+        <include refid="contentStreamTableName" />.`priority_level` AS `priorityLevel`,
+        <include refid="contentStreamTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="contentStreamTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="contentStreamId">
+        <include refid="contentStreamTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="contentId">
+        <include refid="contentStreamTableName" />.`content_id` = #{contentId}
+    </sql>
+
+    <select id="getByContentId" parameterType="map" resultMap="contentStreamResultMap">
+        SELECT
+        <include refid="contentStreamColumns" />
+        FROM
+        <include refid="contentStreamTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{id}" />
+        </include>
+        <include refid="contentStreamOrderByPriorityLevel" />
+    </select>
+
+    <insert id="insertByContent" parameterType="com.unified.music.entities.content.Content">
+        INSERT INTO
+        <include refid="contentStreamTableName" />
+        (
+        <trim suffixOverrides=",">
+            `content_id`,
+            `url`,
+            `priority_level`,
+        </trim>
+        )
+        <foreach collection="contentStreamList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.url != null">
+                        #{item.url},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.priorityLevel != null">
+                        #{item.priorityLevel},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.content.ContentStream">
+        UPDATE
+        <include refid="contentStreamTableName" />
+        SET
+        <trim suffixOverrides=",">
+            `priority_level` = #{priorityLevel},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="contentStreamId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteByContentId" parameterType="map">
+        DELETE FROM
+        <include refid="contentStreamTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{contentId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="contentStreamTableName" />
+        WHERE
+        <include refid="contentStreamId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

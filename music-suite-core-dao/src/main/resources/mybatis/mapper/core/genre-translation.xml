@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.GenreTranslationMapper">
+
+    <sql id="genreTranslationTableName">
+        `genre_translations`
+    </sql>
+
+    <sql id="genreTranslationColumns">
+        <include refid="genreTranslationTableName" />.`id` AS `id`,
+        <include refid="genreTranslationTableName" />.`language_id` AS `languageId`,
+        UNHEX(<include refid="genreTranslationTableName" />.`name_hex`) AS `name`,
+        <include refid="genreTranslationTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="genreTranslationTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="genreTranslationTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="genreTranslationId">
+        <include refid="genreTranslationTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="genreId">
+        <include refid="genreTranslationTableName" />.`genre_id` = #{genreId}
+    </sql>
+
+    <select id="getByGenreId" parameterType="map" resultMap="com.unified.music.core.dao.mapper.TranslationMapper.translationResultMap">
+        SELECT
+        <include refid="genreTranslationColumns" />
+        FROM
+        <include refid="genreTranslationTableName" />
+        WHERE
+        <include refid="genreId">
+            <property name="genreId" value="#{id}" />
+        </include>
+    </select>
+    
+    <insert id="insert" parameterType="map">
+    	INSERT INTO
+    	genre_translations
+    	(
+     	`genre_id`,
+     	`language_id`,
+     	`name_hex`,
+     	`prompt_file`
+    	)
+    	VALUES
+    	(
+    	#{genreId},
+    	#{languageId},
+    	HEX(#{name}),
+    	#{promptFile}
+    	)
+    </insert>
+
+    <insert id="insertByGenre" parameterType="com.unified.music.entities.genre.Genre">
+        INSERT INTO
+        <include refid="genreTranslationTableName" />
+        (
+        <trim suffixOverrides=",">
+            `genre_id`,
+            `language_id`,
+            `name_hex`,
+            `prompt_file`,
+        </trim>
+        )
+        <foreach collection="translationList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.language != null">
+                        #{item.language.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.name != null">
+                        HEX(#{item.name}),
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.prompt.promptFile != null">
+                        #{item.prompt.promptFile},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.Translation">
+        UPDATE
+        <include refid="genreTranslationTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name_hex` = HEX(#{name}),
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="genreTranslationId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteByGenreId" parameterType="map">
+        DELETE FROM
+        <include refid="genreTranslationTableName" />
+        WHERE
+        <include refid="genreId">
+            <property name="genreId" value="#{genreId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="genreTranslationTableName" />
+        WHERE
+        <include refid="genreTranslationId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

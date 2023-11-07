@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.RecordLabelMapper">
+
+    <resultMap id="recordLabelResultMap" type="com.unified.music.entities.recordlabel.RecordLabel">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="prompt.promptFile" column="promptFile" />
+        <result property="contentProviderId" column="contentProviderId" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <result property="lastModifiedBy" column="lastModifiedBy" />
+        <result property="createdBy" column="createdBy" />
+        <collection property="translationList" column="id" select="com.unified.music.core.dao.mapper.RecordLabelTranslationMapper.getByRecordLabelId" />
+    </resultMap>
+
+    
+    <sql id="recordLabelTranslationsTableName">
+    	`record_label_translations`
+    </sql>
+
+    <sql id="recordLabelColumns">
+        `record_label`.`id` AS `id`,
+        `record_label`.`name` AS `name`,
+        `record_label`.`prompt_file` AS `promptFile`,
+        `record_label`.`content_provider_id` AS `contentProviderId`, 
+        `record_label`.`record_create_date` AS `recordCreateDate`,
+        `record_label`.`record_last_update` AS `recordLastUpdate`,
+        `record_label`.`last_modified_by` AS `lastModifiedBy`,
+        `record_label`.`created_by` AS `createdBy`
+    </sql>
+    
+    <sql id="recordLabelColumnsFiltered">
+        DISTINCT(`record_label`.`id`) AS `id`,
+        `record_label`.`name` AS `name`,
+        `record_label`.`prompt_file` AS `promptFile`,
+        `record_label`.`content_provider_id` AS `contentProviderId`, 
+        `record_label`.`record_create_date` AS `recordCreateDate`,
+        `record_label`.`record_last_update` AS `recordLastUpdate`,
+        `record_label`.`last_modified_by` AS `lastModifiedBy`,
+        `record_label`.`created_by` AS `createdBy`
+    </sql>
+
+    <sql id="recordLabelId">
+        `record_label`.`id` = #{id}
+    </sql>
+
+    <sql id="recordLabelName">
+        `record_label`.`name` = #{name}
+    </sql>
+
+    <sql id="nextId">
+        SELECT COALESCE(MAX(`id`) + 1, 1)
+        FROM
+        `record_label`
+    </sql>
+
+    <sql id="recordLabelLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+    
+    <select id="getFiltered" parameterType="map" resultMap="recordLabelResultMap">
+        SELECT
+        <include refid="recordLabelColumnsFiltered" />
+        FROM
+        `record_label`
+        LEFT JOIN 
+        <include refid="recordLabelTranslationsTableName" />
+        ON 
+        <include refid="recordLabelTranslationsTableName" />.`record_label_id` = `record_label`.`id`
+        <where>
+        <trim suffixOverrides="OR">
+           <if test="keyword != null">
+                (`record_label`.`id`=#{keyword, jdbcType=INTEGER} OR
+                `record_label`.`name` LIKE CONCAT('%',#{keyword},'%') OR
+                `record_label`.`created_by` LIKE CONCAT('%',#{keyword},'%') OR
+                `record_label`.`last_modified_by` LIKE CONCAT('%',#{keyword},'%') OR
+                UNHEX(<include refid="recordLabelTranslationsTableName" />.`name_hex`) LIKE CONCAT('%',#{keyword},'%'))
+           </if>
+           <if test="keyword != null and contentProviderId != null">
+           		AND	
+           </if>
+           <if test="contentProviderId != null">
+                `record_label`.`content_provider_id` = #{contentProviderId}
+           </if>         
+         </trim>
+         </where>
+        ORDER BY `record_label`.`id` ASC    
+        <include refid="recordLabelLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getNextId" resultType="long">
+        <include refid="nextId" />
+    </select>
+
+    
+    <select id="getAll" parameterType="map" resultMap="recordLabelResultMap">
+        SELECT
+        <include refid="recordLabelColumns" />
+        FROM
+        `record_label`
+        WHERE 
+        	0 = 0 
+        	<if test="contentProviderId != null">
+        		AND content_provider_id = #{contentProviderId}
+        	</if>
+        <include refid="recordLabelLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM
+        `record_label`
+        WHERE 
+        0 = 0 
+        <if test="contentProviderId != null">
+        	AND content_provider_id = #{contentProviderId}
+        </if>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="recordLabelResultMap">
+        SELECT
+        <include refid="recordLabelColumns" />
+        FROM
+        `record_label`
+        WHERE
+        <include refid="recordLabelId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+    
+    <select id="getByBundleId" parameterType="map" resultMap="recordLabelResultMap">
+        SELECT
+        <include refid="recordLabelColumns" />
+		FROM bundle_item
+		LEFT JOIN content
+			ON content.id = bundle_item.content_id
+		LEFT JOIN record_label
+			ON record_label.id = content.record_label_id
+		WHERE
+		bundle_id = #{id}
+		AND default_item = 1
+		ORDER BY CASE WHEN bundle_item.display_position IS NULL THEN 1 ELSE 0 END, bundle_item.display_position
+		LIMIT 1
+    </select>
+    
+    <select id="countFiltered" parameterType="map" resultType="int">
+        SELECT COUNT(DISTINCT(`record_label`.`id`))
+        FROM
+        `record_label`
+        LEFT JOIN 
+        <include refid="recordLabelTranslationsTableName" />
+        ON 
+        <include refid="recordLabelTranslationsTableName" />.`record_label_id` = `record_label`.`id`
+        <where>
+            <trim suffixOverrides="OR">
+                <if test="keyword != null">
+                	(`record_label`.`id`=#{keyword, jdbcType=INTEGER} OR
+                    `record_label`.`name` LIKE CONCAT('%',#{keyword},'%') OR
+                    `record_label`.`created_by` LIKE CONCAT('%',#{keyword},'%') OR
+                    `record_label`.`last_modified_by` LIKE CONCAT('%',#{keyword},'%') OR
+                    UNHEX(<include refid="recordLabelTranslationsTableName" />.`name_hex`) LIKE CONCAT('%',#{keyword},'%'))
+                </if>
+                <if test="keyword != null and contentProviderId != null">
+                	AND
+                </if>
+                <if test="contentProviderId != null">
+                	`record_label`.`content_provider_id` = #{contentProviderId}
+           	    </if> 
+            </trim>
+        </where>          
+    </select>
+
+    <select id="getByName" parameterType="map" resultMap="recordLabelResultMap">
+        SELECT
+        <include refid="recordLabelColumns" />
+        FROM
+        `record_label`
+        WHERE
+        <include refid="recordLabelName">
+            <property name="name" value="#{name}" />
+        </include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.recordlabel.RecordLabel"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        `record_label`
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            `name`,
+            `prompt_file`,
+            `content_provider_id`,
+            `created_by`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="prompt.promptFile != null">
+                    #{prompt.promptFile},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            #{contentProviderId},
+            <choose>
+                <when test="createdBy != null">
+                    #{createdBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.recordlabel.RecordLabel">
+        UPDATE
+        `record_label`
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+            `record_last_update` = NOW(),
+            <if test="lastModifiedBy != null">
+                `last_modified_by` = #{lastModifiedBy}
+            </if>
+        </trim>
+        WHERE
+        <include refid="recordLabelId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        `record_label`
+        WHERE
+        <include refid="recordLabelId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

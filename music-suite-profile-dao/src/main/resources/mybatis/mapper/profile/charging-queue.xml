@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.ChargingQueueMapper">
+
+    <resultMap id="chargingQueueResultMap" type="com.unified.music.entities.chargingqueue.ChargingQueue">
+        <id property="profileMsisdn" column="profileMsisdn" />
+        <id property="transactionId" column="transactionId" />
+        <result property="externalBillId" column="externalBillId" />
+        <result property="actionCode" column="actionCode"/>
+        <result property="downloadedBundleId" column="downloadedBundleId" />
+        <result property="downloadedContentId" column="downloadedContentId" />
+        <result property="greetingId" column="greetingId" />
+        <result property="renewalId" column="renewalId" />
+        <result property="priceId" column="priceId" />
+        <result property="priceDescription" column="priceDescription" />
+        <result property="priceValue" column="priceValue" />
+        <result property="channel" column="channel" />
+        <result property="deliveryStatus" column="deliveryStatus" typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler" />
+        <result property="deliveryAttemptCounter" column="deliveryAttemptCounter" />
+        <result property="campaignId" column="campaignId" />
+        <result property="reserved1" column="reserved1" />
+        <result property="reserved2" column="reserved2" />
+        <result property="reserved3" column="reserved3" />
+        <result property="reserved4" column="reserved4" />
+        <result property="reserved5" column="reserved5" />
+        
+    </resultMap>
+
+    <sql id="chargingQueueColumns">
+        `charging_queue`.`profile_msisdn` AS `profileMsisdn`,
+        `charging_queue`.`transaction_id` AS `transactionId`,
+        `charging_queue`.`external_bill_id` AS `externalBillId`,
+        `charging_queue`.`action_code` AS `actionCode`,
+        `charging_queue`.`downloaded_bundle_id` AS `downloadedBundleId`,
+        `charging_queue`.`downloaded_content_id` AS `downloadedContentId`,
+        `charging_queue`.`greeting_id` AS `greetingId`,
+        `charging_queue`.`renewal_id` AS `renewalId`,
+        `charging_queue`.`price_id` AS `priceId`,
+        `charging_queue`.`price_description` AS `priceDescription`,
+        `charging_queue`.`price_value` AS `priceValue`,
+        `charging_queue`.`channel` AS `channel`,
+        `charging_queue`.`delivery_status` AS `deliveryStatus`,
+        `charging_queue`.`delivery_attempt_counter` AS `deliveryAttemptCounter`,
+        `charging_queue`.`campaign_id` AS `campaignId`,
+        `charging_queue`.`reserved_1` AS `reserved1`,
+        `charging_queue`.`reserved_2` AS `reserved2`,
+        `charging_queue`.`reserved_3` AS `reserved3`,
+        `charging_queue`.`reserved_4` AS `reserved4`,
+        `charging_queue`.`reserved_5` AS `reserved5`
+    </sql>
+
+    <sql id="profileMsisdn">
+        `charging_queue`.`profile_msisdn` = #{profileMsisdn}
+    </sql>
+
+    <sql id="transactionId">
+        `charging_queue`.`transaction_id` = #{transactionId}
+    </sql>
+
+    <select id="getByProfileMsisdnAndTransactionId" parameterType="map" resultMap="chargingQueueResultMap">
+        SELECT
+        <include refid="chargingQueueColumns" />
+        FROM
+        `charging_queue`
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="transactionId">
+            <property name="transactionId" value="#{transactionId}" />
+        </include>
+    </select>
+    
+    <select id="getByProfileMsisdnActionCodeAndDownloadedId" parameterType="com.unified.music.entities.chargingqueue.ChargingQueue" 
+    resultMap="chargingQueueResultMap">
+        SELECT
+        <include refid="chargingQueueColumns" />
+        FROM
+        `charging_queue`
+        WHERE
+        <trim suffixOverrides="AND">
+          	profile_msisdn = #{profileMsisdn}
+        AND
+        	action_code = #{actionCode}
+        AND
+       	<if test="downloadedContentId != null">
+       		downloaded_content_id = #{downloadedContentId}
+       	</if>
+       	<if test="downloadedBundleId != null">
+       		downloaded_bundle_id = #{downloadedBundleId}
+       	</if>
+       	<if test="greetingId != null">
+       		greeting_id = #{greetingId}
+       	</if>
+       	AND
+       		delivery_status != 1
+        </trim>
+    </select>
+    
+    <select id="getCountByProfileMsisdnActionCodeAndDownloadedId" parameterType="com.unified.music.entities.chargingqueue.ChargingQueue" 
+    	resultType="int">
+        SELECT COUNT(profile_msisdn)
+        FROM `charging_queue`
+        WHERE
+        <trim suffixOverrides="AND">
+          	profile_msisdn = #{profileMsisdn} AND action_code = #{actionCode}
+        	AND
+       		<if test="downloadedContentId != null">
+       			downloaded_content_id = #{downloadedContentId}
+       		</if>
+       		<if test="downloadedBundleId != null">
+       			downloaded_bundle_id = #{downloadedBundleId}
+       		</if>
+       		AND	delivery_status != 1
+        </trim>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.chargingqueue.ChargingQueue">
+        INSERT INTO `charging_queue`
+        (
+            `profile_msisdn`,
+            `transaction_id`,
+            `external_bill_id`,
+            `action_code`,
+            `downloaded_bundle_id`,
+            `downloaded_content_id`,
+            `greeting_id`,
+            `renewal_id`,
+            `price_id`,
+            `price_description`,
+            `price_value`,
+            `channel`,
+            `campaign_id`,
+        	`reserved_1`,
+        	`reserved_2`,
+        	`reserved_3`,
+        	`reserved_4`,
+        	`reserved_5`
+        ) VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="profileMsisdn != null">
+                    #{profileMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="transactionId != null">
+                    #{transactionId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="externalBillId != null">
+                    #{externalBillId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="actionCode != null">
+                    #{actionCode},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadedBundleId != null">
+                    #{downloadedBundleId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadedContentId != null">
+                    #{downloadedContentId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="greetingId != null">
+                    #{greetingId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="renewalId != null">
+                    #{renewalId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="priceId != null">
+                    #{priceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="priceDescription != null">
+                    #{priceDescription},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="priceValue != null">
+                    #{priceValue},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="channel != null">
+                    #{channel},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>    
+            #{campaignId}, #{reserved1}, #{reserved2}, #{reserved3}, #{reserved4}, #{reserved5},                 
+        </trim>
+        )
+    </insert>
+    
+    <update id="updateReservedByMsisdn" parameterType="com.unified.music.entities.chargingqueue.ChargingQueue">
+        UPDATE
+        `charging_queue`
+        SET
+        <if test="reserved1 != null">
+        	reserved_1 = #{reserved1},
+        </if>
+        <if test="reserved2 != null">
+        	reserved_2 = #{reserved2},
+        </if>
+        <if test="reserved3 != null">
+        	reserved_3 = #{reserved3},
+        </if>
+        <if test="reserved4 != null">
+        	reserved_4 = #{reserved4},
+        </if>
+        <if test="reserved5 != null">
+        	reserved_5 = #{reserved5},
+        </if>
+		`record_last_update` = NOW()
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+    </update>
+    
+    <update id="markAsSuccess" parameterType="com.unified.music.entities.chargingqueue.ChargingQueue">
+        UPDATE
+        `charging_queue`
+        SET
+        <trim suffixOverrides=",">
+            `delivery_status` = 1,
+            `delivery_attempt_counter` = `delivery_attempt_counter` + 1,
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="transactionId">
+            <property name="transactionId" value="#{transactionId}" />
+        </include>
+    </update>
+
+    <update id="markAsFailed" parameterType="com.unified.music.entities.chargingqueue.ChargingQueue">
+        UPDATE
+        `charging_queue`
+        SET
+        <trim suffixOverrides=",">
+            `delivery_status` = 2,
+            `delivery_attempt_counter` = `delivery_attempt_counter` + 1,
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="transactionId">
+            <property name="transactionId" value="#{transactionId}" />
+        </include>
+    </update>
+
+    <delete id="deleteByProfileMsisdnAndTransactionId" parameterType="map">
+        DELETE FROM
+        `charging_queue`
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="transactionId">
+            <property name="transactionId" value="#{transactionId}" />
+        </include>
+    </delete>
+
+
+</mapper>

@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.GenreMapper">
+
+    <resultMap id="genreResultMap" type="com.unified.music.entities.genre.Genre">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="prompt.promptFile" column="promptFile" />
+        <result property="displayPosition" column="displayPosition" />
+        <result property="show" column="show" />
+        <result property="parentGenreId" column="parentGenreId" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <collection property="childGenreList" column="id" select="com.unified.music.core.dao.mapper.GenreMapper.getByParentGenreIdWithoutLimitAndOffset" />
+        <collection property="translationList" column="id" select="com.unified.music.core.dao.mapper.GenreTranslationMapper.getByGenreId" />
+    </resultMap>
+
+    <sql id="genreTableName">
+        `genre`
+    </sql>
+    
+    <sql id="genreTranslationsTableName">
+    	`genre_translations`
+    </sql>
+
+    <sql id="genreOrderByDisplayPosition">
+        ORDER BY -<include refid="genreTableName" />.`display_position` DESC
+    </sql>
+
+    <sql id="genreColumns">
+        <include refid="genreTableName" />.`id` AS `id`,
+        <include refid="genreTableName" />.`name` AS `name`,
+        <include refid="genreTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="genreTableName" />.`parent_genre_id` AS `parentGenreId`,
+        <include refid="genreTableName" />.`display_position` AS `displayPosition`,
+        <include refid="genreTableName" />.`show` AS `show`,
+        <include refid="genreTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="genreTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="genreId">
+        <include refid="genreTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="genreName">
+        <include refid="genreTableName" />.`name` = #{name}
+    </sql>
+
+    <sql id="parentGenreId">
+        <include refid="genreTableName" />.`parent_genre_id` = #{parentGenreId}
+    </sql>
+
+    <sql id="nextId">
+        SELECT COALESCE(MAX(`id`) + 1, 1)
+        FROM
+        <include refid="genreTableName" />
+    </sql>
+
+    <sql id="genreLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getNextId" resultType="long">
+        <include refid="nextId" />
+    </select>
+
+    <select id="getAll" parameterType="map" resultMap="genreResultMap">
+        SELECT
+        <include refid="genreColumns" />
+        FROM
+        <include refid="genreTableName" />
+        <where>
+        	<include refid="genreTableName" />.`parent_genre_id` IS NULL
+        </where>
+        <include refid="genreOrderByDisplayPosition" />
+        <include refid="genreLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getAllByLanguageId" parameterType="map" resultMap="genreResultMap">
+        SELECT
+        <include refid="genreColumns" />
+        FROM
+        <include refid="genreTableName" />
+        LEFT JOIN <include refid="genreTranslationsTableName" /> ON <include refid="genreTranslationsTableName" />.`genre_id` = <include refid="genreTableName" />.`id`
+        <where>
+        	<trim suffixOverrides="AND">
+        		<include refid="genreTableName" />.`parent_genre_id` IS NULL AND
+        		<if test="languageId != null">
+        			<include refid="genreTranslationsTableName" />.`language_id` = #{languageId}
+        		</if>
+        	</trim>
+        </where>
+        <include refid="genreOrderByDisplayPosition" />
+        <include refid="genreLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByParentGenreIdWithoutLimitAndOffset" parameterType="map" resultMap="genreResultMap">
+        SELECT
+        <include refid="genreColumns" />
+        FROM
+        <include refid="genreTableName" />
+        WHERE
+        <include refid="parentGenreId">
+            <property name="parentGenreId" value="#{parentGenreId}" />
+        </include>
+        <include refid="genreOrderByDisplayPosition" />
+    </select>
+
+    <select id="getByParentGenreId" parameterType="map" resultMap="genreResultMap">
+        SELECT
+        <include refid="genreColumns" />
+        FROM
+        <include refid="genreTableName" />
+        WHERE
+        <include refid="parentGenreId">
+            <property name="parentGenreId" value="#{parentGenreId}" />
+        </include>
+        <include refid="genreOrderByDisplayPosition" />
+        <include refid="genreLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="genreTableName" />
+        <where>
+        	<include refid="genreTableName" />.`parent_genre_id` IS NULL
+        </where>
+    </select>
+    
+    <select id="countAllByLanguageId" parameterType="int" resultType="int">
+    	SELECT COUNT(*) FROM
+    	<include refid="genreTableName" />
+    	LEFT JOIN <include refid="genreTranslationsTableName" /> ON <include refid="genreTranslationsTableName" />.`genre_id` = <include refid="genreTableName" />.`id`
+    	<where>
+    		<trim suffixOverrides="AND">
+    			<include refid="genreTableName" />.`parent_genre_id` IS NULL AND
+    			<if test="languageId != null">
+    				<include refid="genreTranslationsTableName" />.`language_id` = #{languageId}
+    			</if>
+    		</trim>
+    	</where>
+    </select>
+
+    <select id="countByParentGenreId" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="genreTableName" />
+        WHERE
+        <include refid="parentGenreId">
+            <property name="parentGenreId" value="#{parentGenreId}" />
+        </include>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="genreResultMap">
+        SELECT
+        <include refid="genreColumns" />
+        FROM
+        <include refid="genreTableName" />
+        WHERE
+        <include refid="genreId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getByName" parameterType="map" resultMap="genreResultMap">
+        SELECT
+        <include refid="genreColumns" />
+        FROM
+        <include refid="genreTableName" />
+        WHERE
+        <include refid="genreName">
+            <property name="name" value="#{name}" />
+        </include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.genre.Genre"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="genreTableName" />
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            `name`,
+            `prompt_file`,
+            `parent_genre_id`,
+            `display_position`,
+            `show`
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="prompt.promptFile != null">
+                    #{prompt.promptFile},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="parentGenreId != null">
+                    #{parentGenreId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="displayPosition != null">
+                    #{displayPosition},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="show != null">
+                    #{show},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.genre.Genre">
+        UPDATE
+        <include refid="genreTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+             `parent_genre_id` = #{parentGenreId},
+            <if test="show != null">
+                `show` = #{show},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="genreId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="reorder" parameterType="com.unified.music.entities.genre.Genre">
+        UPDATE
+        <include refid="genreTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="displayPosition != null">
+                `display_position` = #{displayPosition},
+            </if>
+            <choose>
+                <when test="parentGenreId != null">
+                    `parent_genre_id` = #{parentGenreId},
+                </when>
+                <otherwise>
+                    `parent_genre_id` = null,
+                </otherwise>
+            </choose>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="genreId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="unassignParentGenre" parameterType="com.unified.music.entities.genre.Genre">
+        UPDATE
+        <include refid="genreTableName" />
+        SET
+        `parent_genre_id` = null,
+        `record_last_update` = NOW()
+        WHERE `parent_genre_id` = #{id}
+    </update>
+
+    <update id="resetDisplayPositionAll">
+        UPDATE
+        <include refid="genreTableName" />
+        SET
+        `display_position` = null,
+        `record_last_update` = NOW()
+    </update>
+
+    <update id="resetParentGenreIdAll">
+        UPDATE
+        <include refid="genreTableName" />
+        SET
+        `parent_genre_id` = null,
+        `record_last_update` = NOW()
+    </update>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="genreTableName" />
+        WHERE
+        <include refid="genreId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

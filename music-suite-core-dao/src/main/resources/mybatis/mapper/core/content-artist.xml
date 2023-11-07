@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ContentArtistMapper">
+
+    <resultMap id="contentArtistResultMap" type="com.unified.music.entities.content.ContentArtist">
+    	<result property="displayPosition" column="displayPosition" />
+    	<result property="displayPositionForContent" column="displayPositionForContent" />
+		<result property="contentId" column="contentId" />
+		<result property="artistId" column="artistId" />
+        <association property="artist" column="artistId" select="com.unified.music.core.dao.mapper.ArtistMapper.getById" />
+    </resultMap>
+
+    <sql id="contentArtistTableName">
+        `content_artists`
+    </sql>
+
+    <sql id="contentArtistColumns">
+        content_artists.`artist_id` AS `artistId`,
+        content_artists.`content_id` AS `contentId`,
+        content_artists.`display_position` AS `displayPosition`,
+        content_artists.`display_position_for_content` AS `displayPositionForContent`
+    </sql>
+
+    <sql id="contentId">
+        <include refid="contentArtistTableName" />.`content_id` = #{contentId}
+    </sql>
+
+    <sql id="artistId">
+        <include refid="contentArtistTableName" />.`artist_id` = #{artistId}
+    </sql>
+    
+    <sql id="contentArtistTableOrderByDisplayPosition">
+        ORDER BY -<include refid="contentArtistTableName" />.`display_position_for_content` DESC
+    </sql>
+
+    <select id="getByContentId" parameterType="map" resultMap="contentArtistResultMap">
+        SELECT
+        <include refid="contentArtistColumns" />
+        FROM
+        <include refid="contentArtistTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{id}" />
+        </include>
+        <include refid="contentArtistTableOrderByDisplayPosition" />
+    </select>
+    
+    <select id="getByContentIdAndArtistId" parameterType="map" resultMap="contentArtistResultMap">
+		SELECT
+		<include refid="contentArtistColumns" />
+		FROM
+		<include refid="contentArtistTableName" />
+		<where>
+			<trim suffixOverrides="AND">
+				<if test="contentId != null">
+					<include refid="contentArtistTableName" />.`content_id` = #{contentId}
+				</if>
+				<if test="artistId != null">
+				 	AND
+					<include refid="contentArtistTableName" />.`artist_id` = #{artistId}
+				</if>
+			</trim>
+		</where>
+		<if test="orderByDisplayPosition == true">
+			<include refid="contentArtistTableOrderByDisplayPosition" />
+		</if>
+	</select>
+
+    <insert id="insertByContent" parameterType="com.unified.music.entities.content.Content">
+        INSERT INTO
+        <include refid="contentArtistTableName" />
+        (
+        <trim suffixOverrides=",">
+            `content_id`,
+            `artist_id`,
+        </trim>
+        )
+        <foreach collection="contentArtistList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.artist != null">
+                        #{item.artist.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+    
+    <insert id="insert" parameterType="map">
+		INSERT INTO
+		<include refid="contentArtistTableName" />
+		(
+			<trim suffixOverrides=",">
+				<include refid="contentArtistTableName" />.`content_id`,
+				<include refid="contentArtistTableName" />.`artist_id`,
+				<include refid="contentArtistTableName" />.`display_position`,
+				<include refid="contentArtistTableName" />.`display_position_for_content`,
+			</trim>
+		)
+		VALUES
+		(
+			<trim suffixOverrides=",">
+				#{contentId},
+				#{artistId},
+				#{displayPosition},
+				#{displayPositionForContent},
+			</trim>
+		)
+	</insert>
+    
+    <update id="resetDisplayPositionAll" parameterType="map">
+		UPDATE
+		<include refid="contentArtistTableName" />
+		SET
+		`display_position` = null
+		WHERE
+		<if test="artistId != null">
+			<include refid="contentArtistTableName" />.`artist_id` = #{artistId}
+		</if>
+	</update>
+	
+	<update id="reorder" parameterType="com.unified.music.entities.content.ContentArtist">
+		UPDATE
+		<include refid="contentArtistTableName" />
+		SET
+		<trim suffixOverrides=",">
+			`display_position` = #{displayPosition},
+		</trim>
+		<where>
+			<include refid="artistId">
+				<property name="artistId" value="artistId" />
+			</include>
+			AND
+			<include refid="contentId">
+				<property name="contentId" value="#{contentId}" />
+			</include>
+		</where>
+	</update>
+
+    <delete id="deleteByContentId" parameterType="map">
+        DELETE FROM
+        <include refid="contentArtistTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{contentId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByArtistId" parameterType="map">
+        DELETE FROM
+        content_artists
+        WHERE
+        `artist_id` = #{artistId}
+    </delete>
+    
+    <delete id="deleteByArtistIdAndNullDisplayPosition" parameterType="map">
+		DELETE FROM
+		<include refid="contentArtistTableName" />
+		<where>
+			<include refid="contentArtistTableName" />.`artist_id` = #{artistId} AND
+			<include refid="contentArtistTableName" />.`display_position` IS NULL
+		</where>
+	</delete>
+	
+	<delete id="deleteByContentIdAndArtistId" parameterType="map">
+		DELETE FROM
+		content_artists
+		WHERE
+		content_id = #{contentId}
+		AND
+		artist_id = #{artistId}
+	</delete>
+
+</mapper>

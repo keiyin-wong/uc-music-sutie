@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.BundleListMapper">
+
+	<resultMap id="bundleListResultMap" type="com.unified.music.entities.bundle.BundleList">
+		<result property="curatedListId" column="curatedListId" />
+		<result property="bundleId" column="bundleId" />
+		<result property="displayPosition" column="displayPosition" />
+		<association property="bundle" column="bundleId" select="com.unified.music.core.dao.mapper.BundleMapper.getById" />
+	</resultMap>
+	
+ 	<sql id="bundleListColumns">
+		bundle_list.curated_list_id AS `curatedListId`,
+		bundle_list.bundle_id AS `bundleId`,
+		bundle_list.display_position AS `displayPosition`
+	</sql>
+	
+
+	<sql id="bundleListOrderByDisplayPosition">
+		ORDER BY bundle_list.`display_position` ASC
+	</sql>
+		<!--
+    <sql id="bundleListLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+	
+	<select id="countGetByCuratedListId" parameterType="map" resultType="int">
+		SELECT
+		COUNT(bundle_list.`curated_list_id`)
+		FROM
+		bundle_list
+		WHERE
+		`curated_list_id` = #{curatedListId}
+	</select> -->
+	
+	<select id="getByCuratedListId" parameterType="map" resultMap="bundleListResultMap">
+		SELECT
+		<include refid="bundleListColumns" />
+		FROM
+		bundle_list
+		WHERE
+		`curated_list_id` = #{curatedListId}
+		<include refid="bundleListOrderByDisplayPosition" />
+	</select>
+	
+	<insert id="insert" parameterType="com.unified.music.entities.bundle.BundleList">
+		INSERT INTO
+		bundle_list
+		(
+			`curated_list_id`,
+			`bundle_id`,
+			`display_position`
+		)
+		VALUES
+		(
+			#{curatedListId},
+			#{bundleId},
+			#{displayPosition}
+		)	
+	</insert>
+	
+	<delete id="deleteByCuratedBundleListId" parameterType="map">
+		DELETE FROM
+			bundle_list
+		WHERE
+			`curated_list_id` = #{curatedListId}
+	</delete> 
+</mapper>

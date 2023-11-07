@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ContentServiceMapper">
+
+    <resultMap id="contentServiceResultMap" type="com.unified.music.entities.content.ContentService">
+        <id property="id" column="id" />
+        <result property="giftAllowed" column="giftAllowed" />
+        <result property="charged" column="charged" />
+        <result property="renewable" column="renewable" />
+        <result property="redemptionPoint" column="redemptionPoint" />
+        <result property="dayLifecycle" column="dayLifecycle" />
+        <result property="renewalDayLifecycle" column="renewalDayLifecycle" />
+        <result property="dayLifecycleUnit" column="dayLifecycleUnit" />
+        <result property="renewalDayLifecycleUnit" column="renewalDayLifecycleUnit" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <association property="service" column="serviceId" select="com.unified.music.core.dao.mapper.ServiceMapper.getById" />
+        <association property="downloadPrice" column="downloadPriceId" select="com.unified.music.core.dao.mapper.PriceMapper.getById" />
+        <association property="renewalPrice" column="renewalPriceId" select="com.unified.music.core.dao.mapper.PriceMapper.getById" />
+    </resultMap>
+
+    <sql id="contentServiceTableName">
+        `content_services`
+    </sql>
+
+    <sql id="contentServiceColumns">
+        <include refid="contentServiceTableName" />.`id` AS `id`,
+        <include refid="contentServiceTableName" />.`service_id` AS `serviceId`,
+        <include refid="contentServiceTableName" />.`gift_allowed` AS `giftAllowed`,
+        <include refid="contentServiceTableName" />.`charged` AS `charged`,
+        <include refid="contentServiceTableName" />.`renewable` AS `renewable`,
+        <include refid="contentServiceTableName" />.`redemption_point` AS `redemptionPoint`,
+        <include refid="contentServiceTableName" />.`day_lifecycle` AS `dayLifecycle`,
+        <include refid="contentServiceTableName" />.`renewal_day_lifecycle` AS `renewalDayLifecycle`,
+        <include refid="contentServiceTableName" />.`download_price_id` AS `downloadPriceId`,
+        <include refid="contentServiceTableName" />.`renewal_price_id` AS `renewalPriceId`,
+        <include refid="contentServiceTableName" />.`day_lifecycle_unit` AS `dayLifecycleUnit`,
+        <include refid="contentServiceTableName" />.`renewal_day_lifecycle_unit` AS `renewalDayLifecycleUnit`,
+        <include refid="contentServiceTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="contentServiceTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="contentServiceId">
+        <include refid="contentServiceTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="contentId">
+        <include refid="contentServiceTableName" />.`content_id` = #{contentId}
+    </sql>
+    
+    <sql id="contentServiceLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getByContentId" parameterType="map" resultMap="contentServiceResultMap">
+        SELECT
+        <include refid="contentServiceColumns" />
+        FROM
+        <include refid="contentServiceTableName" />
+        <where>
+	        <include refid="contentId">
+	            <property name="contentId" value="#{id}" />
+	        </include>
+        </where>
+    </select>
+
+    <insert id="insertByContent" parameterType="com.unified.music.entities.content.Content">
+        INSERT INTO
+        <include refid="contentServiceTableName" />
+        (
+        <trim suffixOverrides=",">
+            `content_id`,
+            `service_id`,
+            `gift_allowed`,
+            `charged`,
+            `renewable`,
+            `redemption_point`,
+            `download_price_id`,
+            `renewal_price_id`,
+            `day_lifecycle`,
+            `renewal_day_lifecycle`,
+            `day_lifecycle_unit`,
+            `renewal_day_lifecycle_unit`,
+        </trim>
+        )
+        <foreach collection="contentServiceList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.service != null">
+                        #{item.service.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.giftAllowed != null">
+                        #{item.giftAllowed},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.charged != null">
+                        #{item.charged},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.renewable != null">
+                        #{item.renewable},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.redemptionPoint != null">
+                        #{item.redemptionPoint},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.downloadPrice != null">
+                        #{item.downloadPrice.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.renewalPrice != null">
+                        #{item.renewalPrice.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.dayLifecycle != null">
+                        #{item.dayLifecycle},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.renewalDayLifecycle != null">
+                        #{item.renewalDayLifecycle},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                 <choose>
+                    <when test="item.dayLifecycleUnit != null">
+                        #{item.dayLifecycleUnit},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                 <choose>
+                    <when test="item.renewalDayLifecycleUnit != null">
+                        #{item.renewalDayLifecycleUnit},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.content.ContentService">
+        UPDATE
+        <include refid="contentServiceTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="giftAllowed != null">
+                `gift_allowed` = #{giftAllowed},
+            </if>
+            <if test="charged != null">
+                `charged` = #{charged},
+            </if>
+            <if test="renewable != null">
+                `renewable` = #{renewable},
+            </if>
+            `redemption_point` = #{redemptionPoint},
+            <choose>
+                <when test="downloadPrice != null">
+                    `download_price_id` = #{downloadPrice.id},
+                </when>
+                <otherwise>
+                    `download_price_id` = null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="renewalPrice != null">
+                    `renewal_price_id` = #{renewalPrice.id},
+                </when>
+                <otherwise>
+                    `renewal_price_id` = null,
+                </otherwise>
+            </choose>
+            `day_lifecycle` = #{dayLifecycle},
+            `renewal_day_lifecycle` = #{renewalDayLifecycle},
+            `day_lifecycle_unit` = #{dayLifecycleUnit},
+            `renewal_day_lifecycle_unit` = #{renewalDayLifecycleUnit},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="contentServiceId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteByContentId" parameterType="map">
+        DELETE FROM
+        <include refid="contentServiceTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{contentId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="contentServiceTableName" />
+        WHERE
+        <include refid="contentServiceId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

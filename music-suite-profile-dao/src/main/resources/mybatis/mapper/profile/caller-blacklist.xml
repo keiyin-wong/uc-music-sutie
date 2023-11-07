@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.CallerBlacklistMapper">
+
+    <resultMap id="callerBlacklistResultMap" type="com.unified.music.entities.callerblacklist.CallerBlacklist">
+        <id property="id" column="id" />
+        <result property="profileMsisdn" column="profileMsisdn" />
+        <result property="callerName" column="callerName" />
+        <result property="callerMsisdn" column="callerMsisdn" />
+        <result property="enabled" column="enabled" />
+        <result property="serviceId" column="serviceId" />
+    </resultMap>
+
+
+    <sql id="callerBlacklistColumns">
+        caller_blacklist.`id` AS `id`,
+        caller_blacklist.`profile_msisdn` AS `profileMsisdn`,
+        caller_blacklist.`caller_name` AS `callerName`,
+        caller_blacklist.`caller_msisdn` AS `callerMsisdn`,
+        caller_blacklist.`enabled` AS `enabled`,
+        caller_blacklist.`service_id` AS `serviceId`
+    </sql>
+
+
+
+    <select id="getByProfileMsisdn" parameterType="map" resultMap="callerBlacklistResultMap">
+        SELECT
+        <include refid="callerBlacklistColumns" />
+        FROM caller_blacklist
+        WHERE
+        	caller_blacklist.`profile_msisdn` = #{profileMsisdn}     
+    </select>
+
+    <select id="getByProfileMsisdnAndServiceId" parameterType="map" resultMap="callerBlacklistResultMap">
+        SELECT
+        <include refid="callerBlacklistColumns" />
+        FROM caller_blacklist
+        WHERE
+        	caller_blacklist.`profile_msisdn` = #{profileMsisdn}
+        	AND caller_blacklist.`service_id` = #{serviceId}
+    </select>
+    
+    <select id="getByProfileMsisdnCallerMsisdnServiceIdAndEnabled" parameterType="map" resultMap="callerBlacklistResultMap">
+        SELECT
+        <include refid="callerBlacklistColumns" />
+        FROM caller_blacklist
+        WHERE
+        	`profile_msisdn` = #{profileMsisdn}
+        	AND `caller_msisdn` = #{callerMsisdn}        	
+        	AND `service_id` = #{serviceId}
+        	AND `enabled` = 1;
+    </select>
+
+    <select id="getByProfileMsisdnAndId" parameterType="map" resultMap="callerBlacklistResultMap">
+        SELECT
+        <include refid="callerBlacklistColumns" />
+        FROM caller_blacklist
+        WHERE
+        	caller_blacklist.`profile_msisdn` = #{profileMsisdn}
+        	AND caller_blacklist.`id` = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.callerblacklist.CallerBlacklist"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        caller_blacklist
+        (
+        <trim suffixOverrides=",">
+            `profile_msisdn`,
+            `caller_name`,
+            `caller_msisdn`,
+            `service_id`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="profileMsisdn != null">
+                    #{profileMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="callerName != null">
+                    #{callerName},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="callerMsisdn != null">
+                    #{callerMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="serviceId != null">
+                    #{serviceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.callerblacklist.CallerBlacklist">
+        UPDATE
+        	caller_blacklist
+        SET
+        <trim suffixOverrides=",">
+            <if test="callerName != null">
+                `caller_name` = #{callerName},
+            </if>
+            <if test="callerMsisdn != null">
+                `caller_msisdn` = #{callerMsisdn},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE caller_blacklist.`id` = #{id}
+    </update>
+
+    <update id="enableOrDisable" parameterType="com.unified.music.entities.callerblacklist.CallerBlacklist">
+        UPDATE
+        	caller_blacklist
+        SET
+        <trim suffixOverrides=",">
+            <if test="enabled != null">
+                `enabled` = #{enabled},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE caller_blacklist.`id` = #{id}
+    </update>
+
+    <delete id="deleteByProfileMsisdn" parameterType="map">
+        DELETE FROM
+        	caller_blacklist
+        WHERE
+        	caller_blacklist.`profile_msisdn` = #{profileMsisdn}
+    </delete>
+
+    <delete id="deleteByProfileMsisdnAndServiceId" parameterType="map">
+        DELETE FROM
+        	caller_blacklist
+        WHERE
+        	caller_blacklist.`profile_msisdn` = #{profileMsisdn}
+        	AND caller_blacklist.`service_id` = #{serviceId}
+    </delete>
+
+    <delete id="deleteByProfileMsisdnAndId" parameterType="map">
+        DELETE FROM
+        	caller_blacklist
+        WHERE
+	        caller_blacklist.`profile_msisdn` = #{profileMsisdn}
+	        AND caller_blacklist.`id` = #{id}
+    </delete>
+
+</mapper>

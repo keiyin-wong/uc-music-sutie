@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:tx="http://www.springframework.org/schema/tx"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+						http://www.springframework.org/schema/beans/spring-beans.xsd
+                        http://www.springframework.org/schema/tx
+                        http://www.springframework.org/schema/tx/spring-tx-4.3.xsd">
+
+    <beans:bean id="musicSecurityDataSourceImpl" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
+        <beans:property name="driverClassName" value="${music.security.connection.driverClassName}" />
+        <beans:property name="url" value="${music.security.connection.connectionURL}" />
+        <beans:property name="username" value="${music.security.connection.username}" />
+        <beans:property name="password" value="${music.security.connection.password}" />
+        <beans:property name="maxTotal" value="${music.security.connection.maxTotal:5}"/>
+        <beans:property name="poolPreparedStatements" value="${music.security.connection.poolPreparedStatements:true}" />
+        <beans:property name="testOnBorrow" value="${music.security.connection.testOnBorrow:true}" />
+        <beans:property name="validationQuery" value="SELECT NOW();" />
+        <beans:property name="defaultAutoCommit" value="${music.security.connection.defaultAutoCommit:true}" />
+    </beans:bean>
+
+    <beans:bean id="musicSecurityDataSource" class="org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy">
+        <beans:property name="targetDataSource" ref="musicSecurityDataSourceImpl"/>
+    </beans:bean>
+
+    <beans:bean id="musicSecuritySqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <beans:property name="dataSource" ref="musicSecurityDataSource" />
+        <beans:property name="mapperLocations" value="classpath:mybatis/mapper/security/*.xml" />
+    </beans:bean>
+
+    <beans:bean id="musicSecurityMapperScannerConfigurer" class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+        <beans:property name="basePackage" value="com.unified.music.security.dao.mapper" />
+        <beans:property name="sqlSessionFactoryBeanName" value="musicSecuritySqlSessionFactory" />
+    </beans:bean>
+
+    <beans:bean id="musicSecurityTransactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+        <beans:property name="dataSource" ref="musicSecurityDataSource" />
+    </beans:bean>
+
+    <tx:annotation-driven transaction-manager="musicSecurityTransactionManager" />
+
+</beans:beans>

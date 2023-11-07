@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ContentPlaybackMapper">
+
+ 	<cache 
+		eviction="lru"
+		flushInterval="300000"
+		size="10000"
+		readOnly="true"/>
+
+    <resultMap id="contentPlaybackResultMap" type="com.unified.music.entities.content.ContentPlayback">
+        <id property="id" column="id" />
+        <result property="file" column="file" />
+        <result property="fileFormat" column="fileFormat" />
+        <result property="frameRate" column="frameRate" />
+        <result property="frameSize" column="frameSize" />
+        <result property="sampleRate" column="sampleRate" />
+        <result property="sampleSize" column="sampleSize" />
+        <result property="audioEncoding" column="audioEncoding" />
+        <result property="priorityLevel" column="priorityLevel" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+    </resultMap>
+
+    <sql id="contentPlaybackTableName">
+        `content_playbacks`
+    </sql>
+
+    <sql id="contentPlaybackOrderByPriorityLevel">
+        ORDER BY -<include refid="contentPlaybackTableName" />.`priority_level` DESC
+    </sql>
+
+    <sql id="contentPlaybackColumns">
+        <include refid="contentPlaybackTableName" />.`id` AS `id`,
+        <include refid="contentPlaybackTableName" />.`file` AS `file`,
+        <include refid="contentPlaybackTableName" />.`file_format` AS `fileFormat`,
+        <include refid="contentPlaybackTableName" />.`frame_rate` AS `frameRate`,
+        <include refid="contentPlaybackTableName" />.`frame_size` AS `frameSize`,
+        <include refid="contentPlaybackTableName" />.`sample_rate` AS `sampleRate`,
+        <include refid="contentPlaybackTableName" />.`sample_size` AS `sampleSize`,
+        <include refid="contentPlaybackTableName" />.`audio_encoding` AS `audioEncoding`,
+        <include refid="contentPlaybackTableName" />.`priority_level` AS `priorityLevel`,
+        <include refid="contentPlaybackTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="contentPlaybackTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="contentPlaybackId">
+        <include refid="contentPlaybackTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="contentId">
+        <include refid="contentPlaybackTableName" />.`content_id` = #{contentId}
+    </sql>
+
+    <select id="getByContentId" parameterType="map" resultMap="contentPlaybackResultMap" useCache="false">
+        SELECT
+        <include refid="contentPlaybackColumns" />
+        FROM
+        <include refid="contentPlaybackTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{id}" />
+        </include>
+         ORDER BY `priority_level` ASC, record_create_date DESC
+         LIMIT 1
+    </select>
+    
+    <select id="getByContentIdForPlayback" parameterType="map" resultMap="contentPlaybackResultMap" useCache="true">
+        SELECT
+        	`id` AS `id`,
+        	`file` AS `file`
+        FROM  `content_playbacks`
+        WHERE content_id = #{id}
+        ORDER BY `priority_level` ASC, record_create_date DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insertByContent" parameterType="com.unified.music.entities.content.Content">
+        INSERT INTO
+        <include refid="contentPlaybackTableName" />
+        (
+        <trim suffixOverrides=",">
+            `content_id`,
+            `file`,
+            `file_format`,
+            `frame_rate`,
+            `frame_size`,
+            `sample_rate`,
+            `sample_size`,
+            `audio_encoding`,
+            `priority_level`,
+            `record_create_date`
+        </trim>
+        )
+        <foreach collection="contentPlaybackList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.file != null">
+                        #{item.file},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.fileFormat != null">
+                        #{item.fileFormat},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.frameRate != null">
+                        #{item.frameRate},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.frameSize != null">
+                        #{item.frameSize},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.sampleRate != null">
+                        #{item.sampleRate},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.sampleSize != null">
+                        #{item.sampleSize},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.audioEncoding != null">
+                        #{item.audioEncoding},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.priorityLevel != null">
+                        #{item.priorityLevel},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                NOW(),
+            </trim>
+        </foreach>
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.content.ContentPlayback">
+        UPDATE
+        <include refid="contentPlaybackTableName" />
+        SET
+        <trim suffixOverrides=",">
+            `priority_level` = #{priorityLevel},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="contentPlaybackId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteByContentId" parameterType="map">
+        DELETE FROM
+        <include refid="contentPlaybackTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{contentId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="contentPlaybackTableName" />
+        WHERE
+        <include refid="contentPlaybackId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

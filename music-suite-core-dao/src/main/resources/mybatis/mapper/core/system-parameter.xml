@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.SystemParameterMapper">
+
+	<cache 
+		  eviction="lru"
+		  flushInterval="300000"
+		  size="1000"
+		  readOnly="true"/>
+
+    <resultMap id="systemParameterResultMap" type="com.unified.music.entities.systemparameter.SystemParameter">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="description" column="description" />
+        <result property="owner" column="owner" />
+        <result property="value" column="value" />
+        <result property="extendedParameter" column="extendedParameter" />
+        <result property="show" column="show" />
+    </resultMap>
+
+    <sql id="systemParameterTableName">
+        `system_parameter`
+    </sql>
+
+    <sql id="systemParameterColumns">
+        <include refid="systemParameterTableName" />.`id` AS `id`,
+        <include refid="systemParameterTableName" />.`name` AS `name`,
+        <include refid="systemParameterTableName" />.`description` AS `description`,
+        <include refid="systemParameterTableName" />.`owner` AS `owner`,
+        <include refid="systemParameterTableName" />.`value` AS `value`,
+        <include refid="systemParameterTableName" />.`extended_parameter` AS `extendedParameter`,
+        <include refid="systemParameterTableName" />.`show` AS `show`
+    </sql>
+
+    <sql id="systemParameterId">
+        <include refid="systemParameterTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="systemParameterName">
+        <include refid="systemParameterTableName" />.`name` = #{name}
+    </sql>
+
+    <sql id="systemParameterLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getAll" parameterType="map" resultMap="systemParameterResultMap" useCache="false">
+        SELECT
+        <include refid="systemParameterColumns" />
+        FROM
+        <include refid="systemParameterTableName" />
+        <include refid="systemParameterLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getFiltered" parameterType="map" resultMap="systemParameterResultMap">
+    	SELECT
+    	<include refid="systemParameterColumns" />
+    	FROM
+    	<include refid="systemParameterTableName" />
+    	<where>
+		    <trim suffixOverrides="AND">
+	    		<if test="keyword != null">
+	    			(
+	    			`id` = #{keyword, jdbcType=INTEGER} OR
+	    			`name` LIKE CONCAT('%',#{keyword},'%') OR
+	    			`description` LIKE CONCAT('%',#{keyword},'%') OR
+	    			`value` LIKE CONCAT('%',#{keyword},'%')
+	    			)
+	    			AND 
+	    		</if>
+    		</trim>
+    	</where>
+        <include refid="systemParameterLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="countAll" resultType="int" flushCache="false">
+        SELECT COUNT(*) FROM
+        <include refid="systemParameterTableName" />
+    </select>
+    
+    <select id="countFiltered" resultType="int">
+    	SELECT COUNT(*) FROM
+    	<include refid="systemParameterTableName" />
+    	<where>
+    		<trim suffixOverrides="AND">
+	    		<if test="keyword != null">
+	    			(
+	    			`id` = #{keyword, jdbcType=INTEGER} OR
+	    			`name` LIKE CONCAT('%',#{keyword},'%') OR
+	    			`description` LIKE CONCAT('%',#{keyword},'%') OR
+	    			`value` LIKE CONCAT('%',#{keyword},'%')
+	    			)
+	    			AND 
+	    		</if>
+    		</trim>
+    	</where>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="systemParameterResultMap" useCache="false">
+        SELECT
+        <include refid="systemParameterColumns" />
+        FROM
+        <include refid="systemParameterTableName" />
+        WHERE
+        <include refid="systemParameterId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getByName" parameterType="map" resultMap="systemParameterResultMap" useCache="false">
+        SELECT
+        <include refid="systemParameterColumns" />
+        FROM
+        <include refid="systemParameterTableName" />
+        WHERE
+        <include refid="systemParameterName">
+            <property name="name" value="#{name}" />
+        </include>
+    </select>
+    
+    <select id="getByNameWithCache" parameterType="map" resultMap="systemParameterResultMap" useCache="true">
+        SELECT
+        <include refid="systemParameterColumns" />
+        FROM
+        <include refid="systemParameterTableName" />
+        WHERE
+        <include refid="systemParameterName">
+            <property name="name" value="#{name}" />
+        </include>
+    </select>
+
+    <update id="update" parameterType="com.unified.music.entities.systemparameter.SystemParameter">
+        UPDATE
+        <include refid="systemParameterTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            <if test="description != null">
+                `description` = #{description},
+            </if>
+            <if test="owner != null">
+                `owner` = #{owner},
+            </if>
+            <if test="value != null">
+                `value` = #{value},
+            </if>
+            <if test="extendedParameter != null">
+                `extended_parameter` = #{extendedParameter},
+            </if>
+            <if test="show != null">
+                `show` = #{show},
+            </if>
+        </trim>
+        WHERE
+        <include refid="systemParameterId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+</mapper>

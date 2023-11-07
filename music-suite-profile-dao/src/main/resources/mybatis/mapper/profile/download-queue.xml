@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.DownloadQueueMapper">
+
+    <resultMap id="downloadQueueResultMap" type="com.unified.music.entities.downloadqueue.DownloadQueue">
+        <id property="id" column="id" />
+        <result property="referenceId" column="reference_id" />
+        <result property="serviceCode" column="service_code" />
+        <result property="msisdn" column="msisdn" />
+        <result property="gifterMsisdn" column="gifter_msisdn" />
+        <result property="contentId" column="content_id" />
+        <result property="bundleId" column="bundle_id" />
+        <result property="downloadType" column="download_type" />
+        <result property="channelId" column="channel_id" />
+        <result property="chargable" column="chargable" />
+        <result property="servicePackageId" column="service_package_id" />
+        <result property="renewable" column="renewable" />
+        <result property="renewalDayLifecycle" column="renewal_day_lifecycle" />
+        <result property="expiryDate" column="expiry_date" />
+        <result property="errorCode" column="error_code" />
+        <result property="errorDesc" column="error_desc" />
+        <result property="campaignId" column="campaign_id" />
+        <result property="reserved1" column="reserved_1" />
+        <result property="reserved2" column="reserved_2" />
+        <result property="reserved3" column="reserved_3" />
+        <result property="reserved4" column="reserved_4" />
+        <result property="reserved5" column="reserved_5" />
+        
+        <result property="recordStatus" column="record_status" />
+        <result property="createdDate" column="record_created_date" />
+        <result property="lastUpdate" column="record_last_update" />
+    </resultMap>
+
+
+	<select id="getById" parameterType="map" resultMap="downloadQueueResultMap">
+		SELECT 
+			`id`,`reference_id`,`service_code`,`msisdn`,`gifter_msisdn`,
+			`content_id`,`bundle_id`,`download_type`,`channel_id`,`chargable`,`service_package_id`,
+			`renewable`,`renewal_day_lifecycle`,`expiry_date`,
+			`error_code`,`error_desc`, `campaign_id`, `reserved_1`, `reserved_2`, `reserved_3`,	`reserved_4`, `reserved_5`,
+			`record_status`,`record_created_date`,`record_last_update` 
+		FROM download_queue
+		WHERE id = #{id}
+	</select>
+	
+	<select id="getByMsisdn" parameterType="map" resultMap="downloadQueueResultMap">
+		SELECT 
+			`id`,`reference_id`,`service_code`,`msisdn`,`gifter_msisdn`,
+			`content_id`,`bundle_id`,`download_type`,`channel_id`,`chargable`,`service_package_id`,
+			`renewable`,`renewal_day_lifecycle`,`expiry_date`,
+			`error_code`,`error_desc`, `campaign_id`, `reserved_1`, `reserved_2`, `reserved_3`,	`reserved_4`, `reserved_5`,
+			`record_status`,`record_created_date`,`record_last_update` 
+		FROM download_queue
+		WHERE msisdn = #{msisdn}
+	</select>
+	
+	<select id="getByMsisdnReferenceIdAndRecordStatus" parameterType="map" resultMap="downloadQueueResultMap">
+		SELECT 
+			`id`,`reference_id`,`service_code`,`msisdn`,`gifter_msisdn`,
+			`content_id`,`bundle_id`,`download_type`,`channel_id`,`chargable`,`service_package_id`,
+			`renewable`,`renewal_day_lifecycle`,`expiry_date`,
+			`error_code`,`error_desc`, `campaign_id`, `reserved_1`, `reserved_2`, `reserved_3`,	`reserved_4`, `reserved_5`,
+			`record_status`,`record_created_date`,`record_last_update` 
+		FROM download_queue
+		WHERE msisdn = #{msisdn} AND reference_id = #{referenceId} AND record_status = #{recordStatus} 
+		ORDER BY record_created_date DESC
+	</select>
+	
+	<select id="getByMsisdnContentIdAndRecordStatus" parameterType="map" resultMap="downloadQueueResultMap">
+		SELECT 
+			`id`,`reference_id`,`service_code`,`msisdn`,`gifter_msisdn`,
+			`content_id`,`bundle_id`,`download_type`,`channel_id`,`chargable`,`service_package_id`,
+			`renewable`,`renewal_day_lifecycle`,`expiry_date`,
+			`error_code`,`error_desc`, `campaign_id`, `reserved_1`, `reserved_2`, `reserved_3`,	`reserved_4`, `reserved_5`,
+			`record_status`,`record_created_date`,`record_last_update` 
+		FROM download_queue
+		WHERE msisdn = #{msisdn} AND content_id = #{contentId} AND record_status = #{recordStatus} 
+		ORDER BY record_created_date DESC
+	</select>
+	
+	<select id="getByMsisdnBundleIdAndRecordStatus" parameterType="map" resultMap="downloadQueueResultMap">
+		SELECT 
+			`id`,`reference_id`,`service_code`,`msisdn`,`gifter_msisdn`,
+			`content_id`,`bundle_id`,`download_type`,`channel_id`,`chargable`,`service_package_id`,
+			`renewable`,`renewal_day_lifecycle`,`expiry_date`,
+			`error_code`,`error_desc`, `campaign_id`, `reserved_1`, `reserved_2`, `reserved_3`,	`reserved_4`, `reserved_5`,
+			`record_status`,`record_created_date`,`record_last_update` 
+		FROM download_queue
+		WHERE msisdn = #{msisdn} AND bundle_id = #{bundleId} AND record_status = #{recordStatus} 
+		ORDER BY record_created_date DESC
+	</select>
+	
+	<select id="getDownloadQueueByMsisdnServiceCodeAndRecordStatus" parameterType="map" resultMap="downloadQueueResultMap">
+		SELECT 
+			`id`,`reference_id`,`service_code`,`msisdn`,`gifter_msisdn`,
+			`content_id`,`bundle_id`,`download_type`,`channel_id`,`chargable`,`service_package_id`,
+			`renewable`,`renewal_day_lifecycle`,`expiry_date`,
+			`error_code`,`error_desc`, `campaign_id`, `reserved_1`, `reserved_2`, `reserved_3`,	`reserved_4`, `reserved_5`,
+			`record_status`,`record_created_date`,`record_last_update` 
+		FROM download_queue
+		WHERE msisdn = #{msisdn} AND service_code = #{serviceCode} AND record_status = #{recordStatus} 
+		ORDER BY record_created_date DESC;
+	</select>
+	
+	<update id="updateDownloadQueueStatusById" parameterType="map">
+		UPDATE download_queue 
+		SET record_status = #{recordStatus} 
+		WHERE id = #{id};
+	</update>
+	
+    <update id="updateReservedByMsisdn" parameterType="com.unified.music.entities.downloadqueue.DownloadQueue">
+        UPDATE
+        `download_queue`
+        SET
+		<if test="reserved1 != null">
+        	reserved_1 = #{reserved1},
+        </if>
+        <if test="reserved2 != null">
+        	reserved_2 = #{reserved2},
+        </if>
+        <if test="reserved3 != null">
+        	reserved_3 = #{reserved3},
+        </if>
+        <if test="reserved4 != null">
+        	reserved_4 = #{reserved4},
+        </if>
+        <if test="reserved5 != null">
+        	reserved_5 = #{reserved5},
+        </if>
+		`record_last_update` = NOW()
+        WHERE
+        	`msisdn` = #{msisdn}
+    </update>
+	
+	<insert id="insert" parameterType="com.unified.music.entities.downloadqueue.DownloadQueue" useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO download_queue (
+			`reference_id`, `service_code`,`msisdn`, `content_id`, `bundle_id`, `download_type`, `service_package_id`, `chargable`, 
+			`record_status`, `record_created_date`, `record_last_update`, `renewable`,
+			`campaign_id`, `reserved_1`, `reserved_2`, `reserved_3`,	`reserved_4`, `reserved_5`, 
+			`gifter_msisdn`, `channel_id`, `renewal_day_lifecycle`, `expiry_date`, `error_code`, `error_desc`			
+			)
+		VALUES(
+			#{referenceId}, #{serviceCode}, #{msisdn}, #{contentId}, #{bundleId}, #{downloadType}, #{servicePackageId}, #{chargable},
+			0, NOW(), NOW(), #{renewable}, 
+			#{campaignId}, #{reserved1}, #{reserved2}, #{reserved3}, #{reserved4}, #{reserved5},
+			<choose>
+                <when test="gifterMsisdn != null">
+                    #{gifterMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="channelId != null || channelId != 0">
+                    #{channelId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+			<choose>
+                <when test="renewalDayLifecycle != null || renewalDayLifecycle != 0">
+                    #{renewalDayLifecycle},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="expiryDate != null">
+                    #{expiryDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="errorCode != null">
+                    #{errorCode},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+			<choose>
+                <when test="errorDesc != null">
+                    #{errorDesc}
+                </when>
+                <otherwise>
+                    null
+                </otherwise>
+            </choose>
+		);
+	</insert>
+
+</mapper>

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ContentProviderAdditionalIdRangeMapper">
+
+	<resultMap id="contentProviderAdditionalIdRangeResultMap" type="com.unified.music.entities.contentprovider.ContentProviderAdditionalIdRange">
+        <id property="id" column="id" />
+        <result property="contentIdMin" column="contentIdMin" />
+        <result property="contentIdMax" column="contentIdMax"/>
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <result property="contentProviderId" column="contentProviderId" />
+    </resultMap>
+
+    <sql id="contentProviderAdditionalIdRangeTableName">
+        `content_provider_additional_id_range`
+    </sql>
+
+    <sql id="contentProviderAdditionalIdRangeColumns">
+        <include refid="contentProviderAdditionalIdRangeTableName" />.`id` AS `id`,
+        <include refid="contentProviderAdditionalIdRangeTableName" />.`content_provider_id` AS `contentProviderId`,
+        <include refid="contentProviderAdditionalIdRangeTableName" />.`content_id_min` AS `contentIdMin`,
+        <include refid="contentProviderAdditionalIdRangeTableName" />.`content_id_max` AS `contentIdMax`,
+        <include refid="contentProviderAdditionalIdRangeTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="contentProviderAdditionalIdRangeTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="contentProviderAdditionalIdRangeId">
+        <include refid="contentProviderAdditionalIdRangeTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="contentProviderId">
+        <include refid="contentProviderAdditionalIdRangeTableName" />.`content_provider_id` = #{contentProviderId}
+    </sql>
+    
+    <select id="getAll" parameterType="map" resultMap="contentProviderAdditionalIdRangeResultMap">
+        SELECT
+        <include refid="contentProviderAdditionalIdRangeColumns" />
+        FROM
+        <include refid="contentProviderAdditionalIdRangeTableName" />
+    </select>
+
+    <select id="getByContentProviderId" parameterType="map" resultMap="contentProviderAdditionalIdRangeResultMap">
+        SELECT
+        <include refid="contentProviderAdditionalIdRangeColumns" />
+        FROM
+        <include refid="contentProviderAdditionalIdRangeTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{id}" />
+        </include>
+    </select>
+    
+    <insert id="insertByContentProvider" parameterType="com.unified.music.entities.contentprovider.ContentProviderAdditionalIdRange"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="contentProviderAdditionalIdRangeTableName" />
+        (
+        <trim suffixOverrides=",">
+            `content_provider_id`,
+            `content_id_min`,
+            `content_id_max`,
+            `record_last_update`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="contentProviderId != null">
+                    #{contentProviderId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="contentIdMin != null">
+                    #{contentIdMin},
+                </when>
+                <otherwise>
+                    NULL,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="contentIdMax != null">
+                    #{contentIdMax},
+                </when>
+                <otherwise>
+                    NULL,
+                </otherwise>
+            </choose>
+            NOW()
+        </trim>
+        )
+    </insert>
+    
+    <select id="countExistingIdRange" resultType="int">
+        SELECT COUNT(cp.id) FROM
+		`content_provider_additional_id_range` cpair
+		LEFT JOIN `content_provider` cp
+			ON cp.id = cpair.content_provider_id
+		WHERE 
+		((#{contentIdMin} &lt;= cp.content_id_min AND #{contentIdMax} &gt;= cp.content_id_max)
+		OR (#{contentIdMin} &gt;= cp.content_id_min AND #{contentIdMax} &lt;= cp.content_id_max)
+		OR (#{contentIdMin} &lt;= cp.content_id_min AND #{contentIdMax} &gt;= cp.content_id_min AND #{contentIdMax} &lt;= cp. content_id_max)
+		OR (#{contentIdMin} &gt;= cp.content_id_min AND #{contentIdMin} &lt;= cp. content_id_max AND #{contentIdMax} &lt;= cp. content_id_max)
+		OR (#{contentIdMin} &lt;= cpair.content_id_min AND #{contentIdMax} &gt;= cpair.content_id_max)
+		OR (#{contentIdMin} &gt;= cpair.content_id_min AND #{contentIdMax} &lt;= cpair.content_id_max)
+		OR (#{contentIdMin} &lt;= cpair.content_id_min AND #{contentIdMax} &gt;= cpair.content_id_min AND #{contentIdMax} &lt;= cpair. content_id_max)
+		OR (#{contentIdMin} &gt;= cpair.content_id_min AND #{contentIdMin} &lt;= cpair. content_id_max AND #{contentIdMax} &gt;= cpair. content_id_max))
+		AND cpair.content_provider_id != #{contentProviderId}
+    </select>
+
+	<delete id="deleteByContentProviderId" parameterType="map">
+        DELETE FROM
+        <include refid="contentProviderAdditionalIdRangeTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>
+    </delete>
+
+</mapper>

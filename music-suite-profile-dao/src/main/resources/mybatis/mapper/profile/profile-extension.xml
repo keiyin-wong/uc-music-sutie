@@ -1,0 +1,593 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.ProfileExtensionMapper">
+
+    <resultMap id="profileExtensionResultMap" type="com.unified.music.entities.profileextension.ProfileExtension">
+        <id property="profileMsisdn" column="profileMsisdn" />
+        <id property="serviceId" column="serviceId" />
+        <id property="servicePackageId" column="servicePackageId" />
+        <result property="userToggleStatusEnabled" column="userToggleStatusEnabled" />
+        <result property="enabled" column="enabled" />
+        <result property="reverseEnabled" column="reverseEnabled" />
+        <result property="advertisementAllowed" column="advertisementAllowed" />
+        <result property="globalCurrentPosition" column="globalCurrentPosition" />
+        <result property="globalShuffle" column="globalShuffle" />
+        <result property="networkDefaultEnabled" column="networkDefaultEnabled" />
+        <result property="greetingAsDefault" column="greetingAsDefault" />
+        <result property="defaultGreetingId" column="defaultGreetingId" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <association property="defaultCollection" column="defaultCollectionId" select="com.unified.music.profile.dao.mapper.CollectionMapper.getById" fetchType="lazy"/>
+        <association property="defaultPlaylist" column="defaultPlaylistId" select="com.unified.music.profile.dao.mapper.PlaylistMapper.getById" fetchType="lazy"/>
+        <association property="defaultKeymap" column="defaultKeymapId" select="com.unified.music.profile.dao.mapper.KeymapMapper.getById" fetchType="lazy"/>
+        <association property="defaultGreeting" column="defaultGreetingId" select="com.unified.music.profile.dao.mapper.GreetingMapper.getById" fetchType="lazy" />
+    </resultMap>
+
+    <sql id="profileExtensionTableName">
+        `profile_extension`
+    </sql>
+
+    <sql id="profileExtensionArchivedTableName">
+        `profile_extension_archived`
+    </sql>
+
+    <sql id="profileExtensionColumns">
+        <include refid="profileExtensionTableName" />.`profile_msisdn` AS `profileMsisdn`,
+        <include refid="profileExtensionTableName" />.`service_id` AS `serviceId`,
+        <include refid="profileExtensionTableName" />.`service_package_id` AS `servicePackageId`,
+        <include refid="profileExtensionTableName" />.`user_toggle_status` AS `userToggleStatusEnabled`,
+        <include refid="profileExtensionTableName" />.`enabled` AS `enabled`,
+        <include refid="profileExtensionTableName" />.`reverse_enabled` AS `reverseEnabled`,
+        <include refid="profileExtensionTableName" />.`advertisement_allowed` AS `advertisementAllowed`,
+        <include refid="profileExtensionTableName" />.`default_collection_id` AS `defaultCollectionId`,
+        <include refid="profileExtensionTableName" />.`default_playlist_id` AS `defaultPlaylistId`,
+        <include refid="profileExtensionTableName" />.`default_keymap_id` AS `defaultKeymapId`,
+        <include refid="profileExtensionTableName" />.`greeting_as_default` AS `greetingAsDefault`,
+        <include refid="profileExtensionTableName" />.`default_greeting_id` AS `defaultGreetingId`,
+        <include refid="profileExtensionTableName" />.`global_current_position` AS `globalCurrentPosition`,
+        <include refid="profileExtensionTableName" />.`global_shuffle` AS `globalShuffle`,
+        <include refid="profileExtensionTableName" />.`network_default_enabled` AS `networkDefaultEnabled`,
+        <include refid="profileExtensionTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="profileExtensionTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="profileMsisdn">
+        <include refid="profileExtensionTableName" />.`profile_msisdn` = #{profileMsisdn}
+    </sql>
+
+    <sql id="serviceId">
+        <include refid="profileExtensionTableName" />.`service_id` = #{serviceId}
+    </sql>
+
+    <sql id="defaultCollectionId">
+        <include refid="profileExtensionTableName" />.`default_collection_id` = #{defaultCollectionId}
+    </sql>
+
+    <sql id="defaultPlaylistId">
+        <include refid="profileExtensionTableName" />.`default_playlist_id` = #{defaultPlaylistId}
+    </sql>
+
+    <sql id="defaultKeymapId">
+        <include refid="profileExtensionTableName" />.`default_keymap_id` = #{defaultKeymapId}
+    </sql>
+    
+	<select id="getByProfileMsisdn" parameterType="map" resultMap="profileExtensionResultMap">
+        SELECT
+        <include refid="profileExtensionColumns" />
+        FROM profile_extension
+        WHERE
+	        `profile_msisdn` = #{profileMsisdn}
+    </select>
+
+    <select id="getByProfileMsisdnAndServiceId" parameterType="map" resultMap="profileExtensionResultMap">
+        SELECT
+        <include refid="profileExtensionColumns" />
+        FROM profile_extension
+        WHERE
+	        `profile_msisdn` = #{profileMsisdn} 
+        	AND `service_id` = #{serviceId};
+    </select>
+    
+    <select id="getByProfileMsisdnServiceIdAndServicePackageId" parameterType="map" resultMap="profileExtensionResultMap">
+        SELECT
+        <include refid="profileExtensionColumns" />
+        FROM profile_extension
+        WHERE
+	        `profile_msisdn` = #{profileMsisdn} 
+        	AND `service_id` = #{serviceId}
+        	AND `service_package_id` = #{servicePackageId};
+    </select>
+
+    <select id="getByDefaultCollectionId" parameterType="map" resultMap="profileExtensionResultMap">
+        SELECT
+        <include refid="profileExtensionColumns" />
+        FROM
+        <include refid="profileExtensionTableName" />
+        WHERE
+        <include refid="defaultCollectionId">
+            <property name="defaultCollectionId" value="#{defaultCollectionId}" />
+        </include>
+    </select>
+
+    <select id="getByDefaultPlaylistId" parameterType="map" resultMap="profileExtensionResultMap">
+        SELECT
+        <include refid="profileExtensionColumns" />
+        FROM
+        <include refid="profileExtensionTableName" />
+        WHERE
+        <include refid="defaultPlaylistId">
+            <property name="defaultPlaylistId" value="#{defaultPlaylistId}" />
+        </include>
+    </select>
+
+    <select id="getByDefaultKeymapId" parameterType="map" resultMap="profileExtensionResultMap">
+        SELECT
+        <include refid="profileExtensionColumns" />
+        FROM
+        <include refid="profileExtensionTableName" />
+        WHERE
+        <include refid="defaultKeymapId">
+            <property name="defaultKeymapId" value="#{defaultKeymapId}" />
+        </include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.profileextension.ProfileExtension">
+        INSERT INTO
+        <include refid="profileExtensionTableName" />
+        (
+        <trim suffixOverrides=",">
+            `profile_msisdn`,
+            `service_id`,
+            `service_package_id`,
+            `reverse_enabled`,
+            `advertisement_allowed`,
+            `default_collection_id`,
+            `default_playlist_id`,
+            `default_keymap_id`,
+            `greeting_as_default`,
+            `default_greeting_id`,
+            `global_current_position`,
+            `global_shuffle`,
+            `network_default_enabled`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="profileMsisdn != null">
+                    #{profileMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="serviceId != null">
+                    #{serviceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="servicePackageId != null">
+                    #{servicePackageId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="reverseEnabled != null">
+                    #{reverseEnabled},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="advertisementAllowed != null">
+                    #{advertisementAllowed},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="defaultCollection != null">
+                    #{defaultCollection.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="defaultPlaylist != null">
+                    #{defaultPlaylist.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="defaultKeymap != null">
+                    #{defaultKeymap.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="greetingAsDefault != null">
+                    #{greetingAsDefault},
+                </when>
+                <otherwise>
+                    0,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="defaultGreeting != null">
+                    #{defaultGreeting.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="globalCurrentPosition != null">
+                    #{globalCurrentPosition},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="globalShuffle != null">
+                    #{globalShuffle},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="networkDefaultEnabled != null">
+                    #{networkDefaultEnabled},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.profileextension.ProfileExtension">
+        UPDATE
+        <include refid="profileExtensionTableName" />
+        SET
+        <trim suffixOverrides=",">
+        	<if test="profile != null and profile.newMsisdn != null">
+                `profile_msisdn` = #{profile.newMsisdn},
+            </if>
+            <if test="servicePackageId != null">
+                `service_package_id` = #{servicePackageId},
+            </if>
+            <if test="reverseEnabled != null">
+                `reverse_enabled` = #{reverseEnabled},
+            </if>
+            <if test="advertisementAllowed != null">
+                `advertisement_allowed` = #{advertisementAllowed},
+            </if>
+            <choose>
+                <when test="defaultCollection != null">
+                    `default_collection_id` = #{defaultCollection.id},
+                </when>
+                <otherwise>
+                    `default_collection_id` = null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="defaultPlaylist != null">
+                    `default_playlist_id` = #{defaultPlaylist.id},
+                </when>
+                <otherwise>
+                    `default_playlist_id` = null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="defaultKeymap != null">
+                    `default_keymap_id` = #{defaultKeymap.id},
+                </when>
+                <otherwise>
+                    `default_keymap_id` = null,
+                </otherwise>
+            </choose>
+            <if test="advertisementAllowed != null">
+                `advertisement_allowed` = #{advertisementAllowed},
+            </if>
+            <if test="globalCurrentPosition != null">
+                `global_current_position` = #{globalCurrentPosition},
+            </if>
+            <if test="globalShuffle != null">
+                `global_shuffle` = #{globalShuffle},
+            </if>
+            <if test="networkDefaultEnabled != null">
+                `network_default_enabled` = #{networkDefaultEnabled},
+            </if>
+            <if test="greetingAsDefault != null">
+                `greeting_as_default` = #{greetingAsDefault},
+            </if>
+            <choose>
+                <when test="defaultGreeting != null">
+                    `default_greeting_id` = #{defaultGreeting.id},
+                </when>
+                <otherwise>
+                    `default_greeting_id` = null,
+                </otherwise>
+            </choose>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+    </update>
+    
+    <update id="updateGlobalCurrentPosition" parameterType="map">
+    	UPDATE `profile_extension` SET global_current_position = #{globalCurrentPosition}
+		WHERE profile_msisdn = #{profileMsisdn} AND service_id = #{serviceId};
+    </update>
+
+    <update id="enableOrDisable" parameterType="com.unified.music.entities.profileextension.ProfileExtension">
+        UPDATE
+        <include refid="profileExtensionTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="enabled != null">
+                `enabled` = #{enabled},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+    </update>
+    
+    <update id="userEnableOrDisable" parameterType="com.unified.music.entities.profileextension.ProfileExtension">
+        UPDATE
+        <include refid="profileExtensionTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="enabled != null">
+                `user_toggle_status` = #{userToggleStatusEnabled},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+    </update>
+
+    <update id="unassignDefaultCollection" parameterType="com.unified.music.entities.collection.Collection">
+        UPDATE
+        <include refid="profileExtensionTableName" />
+        SET
+        `default_collection_id` = null,
+        `record_last_update` = NOW()
+        WHERE `default_collection_id` = #{id}
+    </update>
+
+    <update id="unassignDefaultPlaylist" parameterType="com.unified.music.entities.playlist.Playlist">
+        UPDATE
+        <include refid="profileExtensionTableName" />
+        SET
+        `default_playlist_id` = null,
+        `record_last_update` = NOW()
+        WHERE `default_playlist_id` = #{id}
+    </update>
+
+    <update id="unassignDefaultKeymap" parameterType="com.unified.music.entities.keymap.Keymap">
+        UPDATE
+        <include refid="profileExtensionTableName" />
+        SET
+        `default_keymap_id` = null,
+        `record_last_update` = NOW()
+        WHERE `default_keymap_id` = #{id}
+    </update>
+
+    <delete id="deleteByProfileMsisdnAndServiceId" parameterType="map">
+        DELETE FROM
+        <include refid="profileExtensionTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+    </delete>
+
+    <insert id="archive" parameterType="com.unified.music.entities.profileextension.ProfileExtension">
+        INSERT INTO
+        <include refid="profileExtensionArchivedTableName" />
+        (
+        <trim suffixOverrides=",">
+            `profile_msisdn`,
+            `service_id`,
+            `service_package_id`,
+            `user_toggle_status`,
+            `enabled`,
+            `reverse_enabled`,
+            `advertisement_allowed`,
+            `greeting_as_default`,
+            `default_greeting_id`,
+            `default_collection_id`,
+            `default_playlist_id`,
+            `default_keymap_id`,
+            `global_current_position`,
+            `global_shuffle`,
+            `network_default_enabled`,
+            `record_create_date`,
+            `record_last_update`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="profileMsisdn != null">
+                    #{profileMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="serviceId != null">
+                    #{serviceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="servicePackageId != null">
+                    #{servicePackageId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="userToggleStatusEnabled != null">
+                    #{userToggleStatusEnabled},
+                </when>
+                <otherwise>
+                    true,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="enabled != null">
+                    #{enabled},
+                </when>
+                <otherwise>
+                    true,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="reverseEnabled != null">
+                    #{reverseEnabled},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="advertisementAllowed != null">
+                    #{advertisementAllowed},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="greetingAsDefault != null">
+                    #{greetingAsDefault},
+                </when>
+                <otherwise>
+                    0,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="defaultGreeting != null">
+                    #{defaultGreeting.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="defaultCollection != null">
+                    #{defaultCollection.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="defaultPlaylist != null">
+                    #{defaultPlaylist.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="defaultKeymap != null">
+                    #{defaultKeymap.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="globalCurrentPosition != null">
+                    #{globalCurrentPosition},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="globalShuffle != null">
+                    #{globalShuffle},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="networkDefaultEnabled != null">
+                    #{networkDefaultEnabled},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recordCreateDate != null">
+                    #{recordCreateDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recordLastUpdate != null">
+                    #{recordLastUpdate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+</mapper>

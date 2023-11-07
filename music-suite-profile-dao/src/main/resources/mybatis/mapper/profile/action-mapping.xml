@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.ActionMappingMapper">
+
+	<resultMap id="actionMappingResultMap" type="com.unified.music.actionmapping.ActionMapping">
+		<id property="id" column="id" />
+		<result property="actionCode" column="actionCode" />
+		<result property="actionDesc" column="actionDesc" />
+		<result property="serviceId" column="serviceId" />
+	</resultMap>
+	
+	<sql id="actionMappingTableName">
+		`action_mapping`
+	</sql>
+	
+	<sql id="actionMappingColumns">
+		<include refid="actionMappingTableName" />.`id` AS `id`,
+		<include refid="actionMappingTableName" />.`action_code` AS `actionCode`,
+		<include refid="actionMappingTableName" />.`action_desc` AS `actionDesc`,
+		<include refid="actionMappingTableName" />.`service_id` AS `serviceId`
+	</sql>
+	
+	<select id="getByActionCodeAndServiceId" parameterType="map" resultMap="actionMappingResultMap">
+		SELECT
+		<include refid="actionMappingColumns" />
+		FROM
+		<include refid="actionMappingTableName" />
+		<where>
+			<include refid="actionMappingTableName" />.`action_code` = #{actionCode} AND
+			<include refid="actionMappingTableName" />.`service_id` = #{serviceId}
+		</where>
+	</select>
+</mapper>

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.AlbumTranslationMapper">
+
+	<resultMap id="flatAlbumTranslationResultMap" type="com.unified.music.entities.album.FlatAlbumTranslation">
+        <id property="id" column="id" />
+        <result property="language" column="language" />
+        <result property="name" column="name" />
+    </resultMap>
+
+    <sql id="albumTranslationTableName">
+        `album_translations`
+    </sql>
+
+    <sql id="albumTranslationColumns">
+        <include refid="albumTranslationTableName" />.`id` AS `id`,
+        <include refid="albumTranslationTableName" />.`language_id` AS `languageId`,
+        <!-- CONVERT(UNHEX(<include refid="albumTranslationTableName" />.`name_hex`) USING 'UCS2') AS `name`, -->
+        UNHEX(<include refid="albumTranslationTableName" />.`name_hex`) AS `name`,
+        <include refid="albumTranslationTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="albumTranslationTableName" />.`display_order` AS `displayOrder`,
+        <include refid="albumTranslationTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="albumTranslationTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="albumTranslationId">
+        <include refid="albumTranslationTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="albumId">
+        <include refid="albumTranslationTableName" />.`album_id` = #{albumId}
+    </sql>
+
+    <select id="getByAlbumId" parameterType="map" resultMap="com.unified.music.core.dao.mapper.TranslationMapper.translationResultMap">
+        SELECT
+        <include refid="albumTranslationColumns" />
+        FROM
+        <include refid="albumTranslationTableName" />
+        WHERE
+        <include refid="albumId">
+            <property name="albumId" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insertByAlbum" parameterType="com.unified.music.entities.album.Album">
+        INSERT INTO
+        <include refid="albumTranslationTableName" />
+        (
+            `album_id`,
+            `language_id`,
+            `name_hex`,
+            `prompt_file`,
+            `display_order`
+        )
+        <foreach collection="translationList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.language != null">
+                        #{item.language.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.name != null">
+                        <!-- HEX(CONVERT(#{item.name} USING 'UCS2')), -->
+                        HEX(#{item.name}),
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.prompt.promptFile != null">
+                        #{item.prompt.promptFile},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.displayOrder != null">
+                        #{item.displayOrder},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.Translation">
+        UPDATE
+        <include refid="albumTranslationTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                <!-- `name_hex` = HEX(CONVERT(#{name} USING 'UCS2')), -->
+                `name_hex` = HEX(#{name}),
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+            <if test="displayOrder != null">
+                `display_order` = #{displayOrder},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="albumTranslationId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+    
+    <update id="resetDisplayOrderByLanguageId" parameterType="map">
+        UPDATE 
+        <include refid="albumTranslationTableName" />
+        SET
+        	<include refid="albumTranslationTableName" />.`display_order` = null,
+        	<include refid="albumTranslationTableName" />.`record_last_update` = NOW()
+        <where>
+        	<include refid="albumTranslationTableName" />.`language_id` = #{languageId}
+        </where>
+    </update>
+    
+    <update id="reorderByLanguageId" parameterType="map">
+    	UPDATE 
+    	<include refid="albumTranslationTableName" />
+        SET
+        	<include refid="albumTranslationTableName" />.`display_order` = #{displayOrder},
+        	<include refid="albumTranslationTableName" />.`record_last_update` = NOW()
+       	<where>
+       		<include refid="albumTranslationTableName" />.`album_id` = #{albumId} AND 
+       		<include refid="albumTranslationTableName" />.`language_id` = #{languageId}
+        </where>
+    </update>
+
+    <delete id="deleteByAlbumId" parameterType="map">
+        DELETE FROM
+        <include refid="albumTranslationTableName" />
+        WHERE
+        <include refid="albumId">
+            <property name="albumId" value="#{albumId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="albumTranslationTableName" />
+        WHERE
+        <include refid="albumTranslationId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+    
+    <select id="getAvailableAlbumNameByAlbumId" parameterType="map" resultMap="flatAlbumTranslationResultMap" useCache="false">
+        SELECT 
+        language.language_code as language,
+        CAST(UNHEX(name_hex) AS CHAR(100)) as name
+		FROM album_translations
+		LEFT JOIN language ON album_translations.language_id = language.id
+		WHERE album_id = #{id}
+    </select>
+
+</mapper>

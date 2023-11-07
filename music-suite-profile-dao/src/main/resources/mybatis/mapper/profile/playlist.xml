@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.PlaylistMapper">
+
+    <resultMap id="playlistResultMap" type="com.unified.music.entities.playlist.Playlist">
+        <id property="id" column="id" />
+        <result property="profileMsisdn" column="profileMsisdn" />
+        <result property="name" column="name" />
+        <result property="enabled" column="enabled" />
+        <result property="serviceId" column="serviceId" />
+        <result property="currentPosition" column="currentPosition" />
+        <result property="shuffle" column="shuffle" />
+        <collection property="playlistItemList" column="id" select="com.unified.music.profile.dao.mapper.PlaylistItemMapper.getByPlaylistId" />
+    </resultMap>
+
+    <sql id="playlistTableName">
+        `playlist`
+    </sql>
+
+    <sql id="playlistColumns">
+        <include refid="playlistTableName" />.`id` AS `id`,
+        <include refid="playlistTableName" />.`profile_msisdn` AS `profileMsisdn`,
+        <include refid="playlistTableName" />.`name` AS `name`,
+        <include refid="playlistTableName" />.`enabled` AS `enabled`,
+        <include refid="playlistTableName" />.`service_id` AS `serviceId`,
+        <include refid="playlistTableName" />.`current_position` AS `currentPosition`,
+        <include refid="playlistTableName" />.`shuffle` AS `shuffle`
+    </sql>
+
+    <sql id="profileMsisdn">
+        <include refid="playlistTableName" />.`profile_msisdn` = #{profileMsisdn}
+    </sql>
+
+    <sql id="playlistId">
+        <include refid="playlistTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="serviceId">
+        <include refid="playlistTableName" />.`service_id` = #{serviceId}
+    </sql>
+
+    <select id="getByProfileMsisdn" parameterType="map" resultMap="playlistResultMap">
+        SELECT
+        <include refid="playlistColumns" />
+        FROM
+        <include refid="playlistTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+    </select>
+
+    <select id="getByProfileMsisdnAndServiceId" parameterType="map" resultMap="playlistResultMap">
+        SELECT
+        <include refid="playlistColumns" />
+        FROM
+        <include refid="playlistTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+    </select>
+
+    <select id="getByProfileMsisdnAndId" parameterType="map" resultMap="playlistResultMap">
+        SELECT
+        <include refid="playlistColumns" />
+        FROM
+        <include refid="playlistTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="playlistId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="playlistResultMap">
+        SELECT
+        <include refid="playlistColumns" />
+        FROM
+        <include refid="playlistTableName" />
+        WHERE
+        <include refid="playlistId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.playlist.Playlist"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="playlistTableName" />
+        (
+        <trim suffixOverrides=",">
+            `profile_msisdn`,
+            `name`,
+            `service_id`,
+            `current_position`,
+            `shuffle`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="profileMsisdn != null">
+                    #{profileMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="serviceId != null">
+                    #{serviceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="currentPosition != null">
+                    #{currentPosition},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="shuffle != null">
+                    #{shuffle},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.playlist.Playlist">
+        UPDATE
+        <include refid="playlistTableName" />
+        SET
+        <trim suffixOverrides=",">
+        	<if test="profileMsisdn != null">
+                `profile_msisdn` = #{profileMsisdn},
+            </if>
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            <if test="currentPosition != null">
+                `current_position` = #{currentPosition},
+            </if>
+            <if test="shuffle != null">
+                `shuffle` = #{shuffle},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="playlistId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="enableOrDisable" parameterType="com.unified.music.entities.playlist.Playlist">
+        UPDATE
+        <include refid="playlistTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="enabled != null">
+                `enabled` = #{enabled},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="playlistId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteByProfileMsisdn" parameterType="map">
+        DELETE FROM
+        <include refid="playlistTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByProfileMsisdnAndServiceId" parameterType="map">
+        DELETE FROM
+        <include refid="playlistTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByProfileMsisdnAndId" parameterType="map">
+        DELETE FROM
+        <include refid="playlistTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="playlistId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

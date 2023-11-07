@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.LanguageMapper">
+
+    <resultMap id="languageResultMap" type="com.unified.music.entities.language.Language">
+        <id property="id" column="id" />
+        <result property="languageCode" column="languageCode" />
+        <result property="countryCode" column="countryCode" />
+        <result property="name" column="name" />
+        <result property="prompt.promptFile" column="promptFile" />
+        <result property="displayPosition" column="displayPosition" />
+        <result property="defaultLanguage" column="defaultLanguage" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+    </resultMap>
+
+    <sql id="languageTableName">
+        `language`
+    </sql>
+
+    <sql id="languageOrderByDisplayPosition">
+        ORDER BY `defaultLanguage` DESC, -`displayPosition` DESC
+    </sql>
+
+    <sql id="languageColumns">
+        <include refid="languageTableName" />.`id` AS `id`,
+        <include refid="languageTableName" />.`language_code` AS `languageCode`,
+        <include refid="languageTableName" />.`country_code` AS `countryCode`,
+        <include refid="languageTableName" />.`name` AS `name`,
+        <include refid="languageTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="languageTableName" />.`display_position` AS `displayPosition`,
+        <include refid="languageTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="languageTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="languageId">
+        <include refid="languageTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="languageLanguageCode">
+        <include refid="languageTableName" />.`language_code` = #{languageCode}
+    </sql>
+
+    <sql id="languageCountryCode">
+        <include refid="languageTableName" />.`country_code` = #{countryCode}
+    </sql>
+
+    <sql id="nextId">
+        SELECT COALESCE(MAX(`id`) + 1, 1)
+        FROM
+        <include refid="languageTableName" />
+    </sql>
+
+    <sql id="languageLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <sql id="checkDefaultLanguage">
+        (
+            <include refid="languageTableName" />.`id`
+            = (
+            SELECT
+            <include refid="com.unified.music.core.dao.mapper.SystemParameterMapper.systemParameterTableName" />.`value` AS `value`
+            FROM
+            <include refid="com.unified.music.core.dao.mapper.SystemParameterMapper.systemParameterTableName" />
+            WHERE
+            <include refid="com.unified.music.core.dao.mapper.SystemParameterMapper.systemParameterTableName" />.`name` = "DEFAULT_LANGUAGE_ID"
+            )
+        )
+    </sql>
+
+    <select id="getNextId" resultType="long">
+        <include refid="nextId" />
+    </select>
+
+    <select id="getAll" parameterType="map" resultMap="languageResultMap">
+        SELECT
+        *,
+        <include refid="checkDefaultLanguage" /> AS `defaultLanguage`
+        FROM (
+            SELECT
+            <include refid="languageColumns" />
+            FROM
+            <include refid="languageTableName" />
+            <include refid="languageLimitAndOffset">
+                <property name="limit" value="#{limit}" />
+                <property name="offset" value="#{offset}" />
+            </include>
+        ) <include refid="languageTableName" />
+        <include refid="languageOrderByDisplayPosition" />
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="languageTableName" />
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="languageResultMap">
+        SELECT
+        *,
+        <include refid="checkDefaultLanguage" /> AS `defaultLanguage`
+        FROM (
+            SELECT
+            <include refid="languageColumns" />
+            FROM
+            <include refid="languageTableName" />
+            WHERE
+            <include refid="languageId">
+                <property name="id" value="#{id}" />
+            </include>
+        ) <include refid="languageTableName" />
+    </select>
+
+    <select id="getByLanguageCodeAndCountryCode" parameterType="map" resultMap="languageResultMap">
+        SELECT
+        *,
+        <include refid="checkDefaultLanguage" /> AS `defaultLanguage`
+        FROM (
+            SELECT
+            <include refid="languageColumns" />
+            FROM
+            <include refid="languageTableName" />
+            WHERE
+            <include refid="languageLanguageCode">
+                <property name="languageCode" value="#{languageCode}" />
+            </include>
+            AND
+            <include refid="languageCountryCode">
+                <property name="countryCode" value="#{countryCode}" />
+            </include>
+        ) <include refid="languageTableName" />
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.language.Language"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="languageTableName" />
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            `language_code`,
+            `country_code`,
+            `name`,
+            `prompt_file`,
+            `display_position`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <choose>
+                <when test="languageCode != null">
+                    #{languageCode},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="countryCode != null">
+                    #{countryCode},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="prompt.promptFile != null">
+                    #{prompt.promptFile},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="displayPosition != null">
+                    #{displayPosition},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.language.Language">
+        UPDATE
+        <include refid="languageTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+            `display_position` = #{displayPosition},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="languageId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+</mapper>

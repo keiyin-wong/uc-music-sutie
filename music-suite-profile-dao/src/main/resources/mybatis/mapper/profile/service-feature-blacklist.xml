@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.ServiceFeatureBlacklistMapper">
+
+    <resultMap id="serviceFeatureBlacklistResultMap" type="com.unified.music.entities.servicefeatureblacklist.ServiceFeatureBlacklist">
+        <id property="id" column="id" />
+        <result property="serviceId" column="serviceId" />
+        <result property="featureId" column="featureId"/>
+        <result property="msisdn" column="msisdn" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+    </resultMap>
+    
+	<sql id="serviceFeatureBlacklistColumns">
+    	`service_feature_blacklist`.`id` AS `id`,
+        `service_feature_blacklist`.`service_id` AS `serviceId`,
+        `service_feature_blacklist`.`feature_id` AS `featureId`,
+        `service_feature_blacklist`.`msisdn` AS `msisdn`,
+        `service_feature_blacklist`.`record_create_date` AS `recordCreateDate`,
+        `service_feature_blacklist`.`record_last_update` AS `recordLastUpdate`
+    </sql>
+   
+	<!-- 
+		private int id;
+		private int serviceId;
+		private int featureId = FEATURE_ALL;
+		private long msisdn;
+		private Date recordCreateDate;
+		private Date recordLastUpdate;
+		
+		CREATE TABLE `service_feature_blacklist` (
+		  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+		  `service_id` int(11) NOT NULL COMMENT 'service_id',
+		  `feature_id` int(11) NOT NULL DEFAULT -1 COMMENT '-1 for all feature',
+		  `msisdn` bigint(20) NOT NULL,
+		  `record_create_date` datetime DEFAULT NULL,
+		  `record_last_update` datetime DEFAULT NULL,
+		  PRIMARY KEY (`id`),
+		  KEY `idx_service_msisdn_feature` (`service_id`,`msisdn`,`feature_id`)
+		) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+		
+	 -->
+
+    <select id="getByMsisdn" parameterType="map" resultMap="serviceFeatureBlacklistResultMap">
+        SELECT
+        	<include refid="serviceFeatureBlacklistColumns" />
+        FROM `service_feature_blacklist`
+        WHERE
+        	`msisdn` = #{msisdn}
+    </select>
+    
+    <select id="getByMsisdnServiceIdAndFeatureId" parameterType="map" resultType="com.unified.music.entities.servicefeatureblacklist.ServiceFeatureBlacklist">
+        SELECT
+        	`id` AS id,
+        	`service_id` AS serviceId,
+        	`feature_id` AS featureId,
+        	`msisdn` AS msisdn,
+        	`record_create_date` AS recordCreateDate,
+        	`record_last_update` AS recordLastUpdate	
+        FROM `service_feature_blacklist`
+        WHERE
+        	`msisdn` = #{msisdn}
+        	AND service_id = #{serviceId}
+        	<if test="featureId != null">
+        		AND `feature_id` = #{featureId}
+        	</if>
+    </select>
+    
+    <select id="getBlacklistCountByMsisdnServiceIdAndFeatureId" parameterType="map" resultType="int">
+        SELECT
+        	count(id)	
+        FROM `service_feature_blacklist`
+        WHERE
+        	`msisdn` = #{msisdn}
+        	AND service_id = #{serviceId}
+        	AND (`feature_id` = #{featureId} OR `feature_id` = -1)
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.servicefeatureblacklist.ServiceFeatureBlacklist"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `service_feature_blacklist`
+        (`service_id`, `feature_id`, `msisdn`, `record_create_date`, `record_last_update` )
+        VALUES (#{serviceId}, #{featureId}, #{msisdn}, NOW(), NOW());
+    </insert>
+    
+	<update id="update" parameterType="com.unified.music.entities.servicefeatureblacklist.ServiceFeatureBlacklist">
+        UPDATE
+        `service_feature_blacklist`
+        SET
+        <trim suffixOverrides=",">
+            <if test="msisdn != 0">
+                `msisdn` = #{msisdn},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        	`id` = #{id}
+    </update>
+    
+    <delete id="delete" parameterType="com.unified.music.entities.servicefeatureblacklist.ServiceFeatureBlacklist">
+        DELETE FROM `service_feature_blacklist`
+        WHERE
+      		`service_id` = #{serviceId}
+      		AND `msisdn` = #{msisdn}
+      		AND `feature_id` = #{featureId};
+    </delete>
+    
+    <delete id="deleteByServiceIdAndMsisdn" parameterType="map">
+    	DELETE FROM
+    	`service_feature_blacklist`
+    	WHERE
+    	`service_id` = #{serviceId}
+    	AND
+    	`msisdn` = #{msisdn}
+    </delete>
+
+</mapper>

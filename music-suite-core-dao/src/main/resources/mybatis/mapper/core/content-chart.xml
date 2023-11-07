@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ContentChartMapper">
+
+    <resultMap id="contentChartResultMap" type="com.unified.music.entities.Chart">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="prompt.promptFile" column="promptFile" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <collection property="translationList" column="id" select="com.unified.music.core.dao.mapper.ContentChartTranslationMapper.getByContentChartId" />
+        <collection property="chartItemList" column="id" select="com.unified.music.core.dao.mapper.ContentChartItemMapper.getByContentChartId" />
+    </resultMap>
+
+    <sql id="contentChartTableName">
+        `content_chart`
+    </sql>
+
+    <sql id="contentChartColumns">
+        <include refid="contentChartTableName" />.`id` AS `id`,
+        <include refid="contentChartTableName" />.`name` AS `name`,
+        <include refid="contentChartTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="contentChartTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="contentChartTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="contentChartId">
+        <include refid="contentChartTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="nextId">
+        SELECT COALESCE(MAX(`id`) + 1, 1)
+        FROM
+        <include refid="contentChartTableName" />
+    </sql>
+
+    <sql id="contentChartLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getNextId" resultType="long">
+        <include refid="nextId" />
+    </select>
+
+    <select id="getAll" parameterType="map" resultMap="contentChartResultMap">
+        SELECT
+        <include refid="contentChartColumns" />
+        FROM
+        <include refid="contentChartTableName" />
+        <include refid="contentChartLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="contentChartTableName" />
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="contentChartResultMap">
+        SELECT
+        <include refid="contentChartColumns" />
+        FROM
+        <include refid="contentChartTableName" />
+        WHERE
+        <include refid="contentChartId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.Chart"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="contentChartTableName" />
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            `name`,
+            `prompt_file`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="prompt.promptFile != null">
+                    #{prompt.promptFile},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.Chart">
+        UPDATE
+        <include refid="contentChartTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="contentChartId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="contentChartTableName" />
+        WHERE
+        <include refid="contentChartId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

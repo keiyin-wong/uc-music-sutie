@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.ProfileMapper">
+
+    <resultMap id="profileResultMap" type="com.unified.music.entities.profile.Profile">
+        <id property="id" column="id" />
+        <result property="msisdn" column="msisdn" />
+        <result property="subType" column="subType" />
+        <result property="password" column="password" />
+        <result property="language.id" column="languageId" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+    </resultMap>
+
+    <sql id="profileTableName">
+        `profile`
+    </sql>
+
+    <sql id="profileArchivedTableName">
+        `profile_archived`
+    </sql>
+
+    <sql id="profileColumns">
+    	<include refid="profileTableName" />.`id` AS `id`,
+        <include refid="profileTableName" />.`msisdn` AS `msisdn`,
+        <include refid="profileTableName" />.`sub_type` AS `subType`,
+        <include refid="profileTableName" />.`password` AS `password`,
+        <include refid="profileTableName" />.`language_id` AS `languageId`,
+        <include refid="profileTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="profileTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="profileMsisdn">
+        <include refid="profileTableName" />.`msisdn` = #{msisdn}
+    </sql>
+
+    <sql id="languageId">
+        <include refid="profileTableName" />.`language_id` = #{languageId}
+    </sql>
+
+    <select id="getByLanguageId" parameterType="map" resultMap="profileResultMap">
+        SELECT
+        <include refid="profileColumns" />
+        FROM
+        <include refid="profileTableName" />
+        WHERE
+        <include refid="languageId">
+            <property name="languageId" value="#{languageId}" />
+        </include>
+    </select>
+
+    <select id="getByMsisdn" parameterType="map" resultMap="profileResultMap">
+        SELECT
+        <include refid="profileColumns" />
+        FROM
+        <include refid="profileTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="msisdn" value="#{msisdn}" />
+        </include>
+    </select>
+    
+	<select id="getById" parameterType="map" resultMap="profileResultMap">
+        SELECT
+        <include refid="profileColumns" />
+        FROM
+        <include refid="profileTableName" />
+        WHERE
+        	`id`= #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.profile.Profile">
+        INSERT INTO
+        <include refid="profileTableName" />
+        (
+        <trim suffixOverrides=",">
+            `msisdn`,
+            `sub_type`,
+            `password`,
+            `language_id`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="msisdn != null">
+                    #{msisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="subType != null">
+                    #{subType},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="password != null">
+                    #{password},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="language.id != null">
+                    #{language.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.profile.Profile">
+        UPDATE
+        <include refid="profileTableName" />
+        SET
+        <trim suffixOverrides=",">
+        	<if test="newMsisdn != 0">
+                `msisdn` = #{newMsisdn},
+            </if>
+        	<if test="subType != null">
+                `sub_type` = #{subType},
+            </if>
+            <if test="password != null">
+                `password` = #{password},
+            </if>
+            <choose>
+                <when test="language.id != null">
+                    `language_id` = #{language.id},
+                </when>
+                <otherwise>
+                    `language_id` = null,
+                </otherwise>
+            </choose>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="msisdn" value="#{msisdn}" />
+        </include>
+    </update>
+
+    <delete id="deleteByMsisdn" parameterType="map">
+        DELETE FROM
+        <include refid="profileTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="msisdn" value="#{msisdn}" />
+        </include>
+    </delete>
+
+    <insert id="archive" parameterType="com.unified.music.entities.profile.Profile">
+        INSERT INTO
+        <include refid="profileArchivedTableName" />
+        (
+        <trim suffixOverrides=",">
+            `msisdn`,
+            `sub_type`,
+            `password`,
+            `language_id`,
+            `record_create_date`,
+            `record_last_update`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="msisdn != null">
+                    #{msisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="subType != null">
+                    #{subType},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="password != null">
+                    #{password},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="language.id != null">
+                    #{language.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recordCreateDate != null">
+                    #{recordCreateDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recordLastUpdate != null">
+                    #{recordLastUpdate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+</mapper>

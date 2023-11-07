@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.CallHistoryMapper">
+
+    <resultMap id="callHistoryResultMap" type="com.unified.music.entities.callhistory.CallHistory">
+        <id property="id" column="id" />
+        <result property="referenceId" column="referenceId" />
+        <result property="callerMsisdn" column="callerMsisdn" />
+        <result property="calleeMsisdn" column="calleeMsisdn" />
+        <result property="serviceId" column="serviceId" />
+        <result property="advertisementId" column="advertisementId" />
+        <result property="startPlayDatetime" column="startPlayDatetime" />
+        <result property="endPlayDatetime" column="endPlayDatetime" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <result property="hostId" column="hostId"/>
+        <association property="collection" column="collectionId" select="com.unified.music.profile.dao.mapper.CollectionMapper.getById" />
+    </resultMap>
+
+    <sql id="callHistoryTableName">
+        `call_history`
+    </sql>
+
+    <sql id="callHistoryOrderByRecordCreateDate">
+        ORDER BY <include refid="callHistoryTableName" />.`record_create_date` DESC
+    </sql>
+
+    <sql id="callHistoryColumns">
+        <include refid="callHistoryTableName" />.`id` AS `id`,
+        <include refid="callHistoryTableName" />.`reference_id` AS `referenceId`,
+        <include refid="callHistoryTableName" />.`caller_msisdn` AS `callerMsisdn`,
+        <include refid="callHistoryTableName" />.`callee_msisdn` AS `calleeMsisdn`,
+        <include refid="callHistoryTableName" />.`result_code` AS `resultCode`,
+        <include refid="callHistoryTableName" />.`service_id` AS `serviceId`,
+        <include refid="callHistoryTableName" />.`advertisement_id` AS `advertisementId`,
+        <include refid="callHistoryTableName" />.`collection_id` AS `collectionId`,
+        <include refid="callHistoryTableName" />.`start_play_datetime` AS `startPlayDatetime`,
+        <include refid="callHistoryTableName" />.`end_play_datetime` AS `endPlayDatetime`,
+        <include refid="callHistoryTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="callHistoryTableName" />.`record_last_update` AS `recordLastUpdate`,
+        <include refid="callHistoryTableName" />.`host_id` AS `hostId`
+    </sql>
+
+    <sql id="callHistoryCallerMsisdn">
+        <include refid="callHistoryTableName" />.`caller_msisdn` = #{callerMsisdn}
+    </sql>
+
+    <sql id="callHistoryCalleeMsisdn">
+        <include refid="callHistoryTableName" />.`callee_msisdn` = #{calleeMsisdn}
+    </sql>
+
+    <sql id="serviceId">
+        <include refid="callHistoryTableName" />.`service_id` = #{serviceId}
+    </sql>
+
+    <sql id="advertisementId">
+        <include refid="callHistoryTableName" />.`advertisement_id` = #{advertisementId}
+    </sql>
+
+    <sql id="collectionId">
+        <include refid="callHistoryTableName" />.`collection_id` = #{collectionId}
+    </sql>
+
+    <sql id="callHistoryId">
+        <include refid="callHistoryTableName" />.`id` = #{id}
+    </sql>
+    
+    <sql id="hostId">
+        <include refid="callHistoryTableName" />.`host_id` = #{hostId}
+    </sql>
+
+    <select id="getByHostId" parameterType="map" resultMap="callHistoryResultMap">
+        SELECT
+        <include refid="callHistoryColumns" />
+        FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+        <include refid="hostId">
+            <property name="hostId" value="#{hostId}" />
+        </include>
+        <include refid="callHistoryOrderByRecordCreateDate" />
+    </select>
+    
+    <select id="getByCallerMsisdn" parameterType="map" resultMap="callHistoryResultMap">
+        SELECT
+        <include refid="callHistoryColumns" />
+        FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+        <include refid="callHistoryCallerMsisdn">
+            <property name="callerMsisdn" value="#{callerMsisdn}" />
+        </include>
+        <include refid="callHistoryOrderByRecordCreateDate" />
+    </select>
+
+    <select id="getByCallerMsisdnAndServiceId" parameterType="map" resultMap="callHistoryResultMap">
+        SELECT
+        <include refid="callHistoryColumns" />
+        FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+        <include refid="callHistoryCallerMsisdn">
+            <property name="callerMsisdn" value="#{callerMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+        <include refid="callHistoryOrderByRecordCreateDate" />
+    </select>
+
+    <select id="getLatestByCallerMsisdnAndServiceId" parameterType="map" resultMap="callHistoryResultMap">
+        SELECT
+        <include refid="callHistoryColumns" />
+        FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+        <include refid="callHistoryCallerMsisdn">
+            <property name="callerMsisdn" value="#{callerMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+        <include refid="callHistoryOrderByRecordCreateDate" />
+        LIMIT 1
+    </select>
+
+    <select id="getByCalleeMsisdn" parameterType="map" resultMap="callHistoryResultMap">
+        SELECT
+        <include refid="callHistoryColumns" />
+        FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+        <include refid="callHistoryCalleeMsisdn">
+            <property name="calleeMsisdn" value="#{calleeMsisdn}" />
+        </include>
+        <include refid="callHistoryOrderByRecordCreateDate" />
+    </select>
+
+    <select id="getByCalleeMsisdnAndServiceId" parameterType="map" resultMap="callHistoryResultMap">
+        SELECT
+        <include refid="callHistoryColumns" />
+        FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+        <include refid="callHistoryCalleeMsisdn">
+            <property name="calleeMsisdn" value="#{calleeMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+        <include refid="callHistoryOrderByRecordCreateDate" />
+    </select>
+
+    <select id="getLatestByCalleeMsisdnAndServiceId" parameterType="map" resultMap="callHistoryResultMap">
+        SELECT
+        <include refid="callHistoryColumns" />
+        FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+        <include refid="callHistoryCalleeMsisdn">
+            <property name="calleeMsisdn" value="#{calleeMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+        <include refid="callHistoryOrderByRecordCreateDate" />
+        LIMIT 1
+    </select>
+    
+    <select id="getLatestByReferenceId" parameterType="map" resultMap="callHistoryResultMap">
+        SELECT
+        <include refid="callHistoryColumns" />
+        FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+	        reference_id = #{referenceId} 
+        <include refid="callHistoryOrderByRecordCreateDate" />
+        LIMIT 1
+    </select>
+
+    <select id="getByServiceId" parameterType="map" resultMap="callHistoryResultMap">
+        SELECT
+        <include refid="callHistoryColumns" />
+        FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+        <include refid="callHistoryOrderByRecordCreateDate" />
+    </select>
+
+    <select id="getByAdvertisementId" parameterType="map" resultMap="callHistoryResultMap">
+        SELECT
+        <include refid="callHistoryColumns" />
+        FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+        <include refid="advertisementId">
+            <property name="advertisementId" value="#{advertisementId}" />
+        </include>
+        <include refid="callHistoryOrderByRecordCreateDate" />
+    </select>
+
+    <select id="getByCollectionId" parameterType="map" resultMap="callHistoryResultMap">
+        SELECT
+        <include refid="callHistoryColumns" />
+        FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+        <include refid="collectionId">
+            <property name="collectionId" value="#{collectionId}" />
+        </include>
+        <include refid="callHistoryOrderByRecordCreateDate" />
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="callHistoryResultMap">
+        SELECT
+        <include refid="callHistoryColumns" />
+        FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+        <include refid="callHistoryId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.callhistory.CallHistory"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="callHistoryTableName" />
+        (
+        	`reference_id`,
+            `caller_msisdn`,
+            `callee_msisdn`,
+            `service_id`,
+            `result_code`,
+            `advertisement_id`,
+            `collection_id`,
+            `start_play_datetime`,
+            `end_play_datetime`,
+            `host_id`
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+        	<choose>
+                <when test="referenceId != null">
+                    #{referenceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="callerMsisdn != null">
+                    #{callerMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="calleeMsisdn != null">
+                    #{calleeMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="serviceId != null">
+                    #{serviceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="resultCode != null">
+                    #{resultCode},
+                </when>
+                <otherwise>
+                    -1,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="advertisementId != null">
+                    #{advertisementId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="collection != null">
+                    #{collection.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="startPlayDatetime != null">
+                    #{startPlayDatetime},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="endPlayDatetime != null">
+                    #{endPlayDatetime},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="hostId != null">
+                    #{hostId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.callhistory.CallHistory">
+        UPDATE
+        <include refid="callHistoryTableName" />
+        SET
+        <trim suffixOverrides=",">
+            `end_play_datetime` = #{endPlayDatetime},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="callHistoryId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteBeforeIntervalInHour" parameterType="map">
+        DELETE FROM
+        <include refid="callHistoryTableName" />
+        WHERE
+        <include refid="callHistoryTableName" />.`record_create_date` &lt; DATE_SUB(NOW(), INTERVAL #{intervalInHour} HOUR)
+    </delete>
+
+</mapper>

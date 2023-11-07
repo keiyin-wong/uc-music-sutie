@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.KeymapMapper">
+
+    <resultMap id="keymapResultMap" type="com.unified.music.entities.keymap.Keymap">
+        <id property="id" column="id" />
+        <result property="profileMsisdn" column="profileMsisdn" />
+        <result property="name" column="name" />
+        <result property="enabled" column="enabled" />
+        <result property="serviceId" column="serviceId" />
+        <collection property="keymapPartList" column="id" select="com.unified.music.profile.dao.mapper.KeymapPartMapper.getByKeymapId" />
+    </resultMap>
+
+    <sql id="keymapTableName">
+        `keymap`
+    </sql>
+
+    <sql id="keymapColumns">
+        <include refid="keymapTableName" />.`id` AS `id`,
+        <include refid="keymapTableName" />.`profile_msisdn` AS `profileMsisdn`,
+        <include refid="keymapTableName" />.`name` AS `name`,
+        <include refid="keymapTableName" />.`enabled` AS `enabled`,
+        <include refid="keymapTableName" />.`service_id` AS `serviceId`
+    </sql>
+
+    <sql id="profileMsisdn">
+        <include refid="keymapTableName" />.`profile_msisdn` = #{profileMsisdn}
+    </sql>
+
+    <sql id="keymapId">
+        <include refid="keymapTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="serviceId">
+        <include refid="keymapTableName" />.`service_id` = #{serviceId}
+    </sql>
+
+    <select id="getByProfileMsisdn" parameterType="map" resultMap="keymapResultMap">
+        SELECT
+        <include refid="keymapColumns" />
+        FROM
+        <include refid="keymapTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+    </select>
+
+    <select id="getByProfileMsisdnAndServiceId" parameterType="map" resultMap="keymapResultMap">
+        SELECT
+        <include refid="keymapColumns" />
+        FROM
+        <include refid="keymapTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+    </select>
+
+    <select id="getByProfileMsisdnAndId" parameterType="map" resultMap="keymapResultMap">
+        SELECT
+        <include refid="keymapColumns" />
+        FROM
+        <include refid="keymapTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="keymapId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="keymapResultMap">
+        SELECT
+        <include refid="keymapColumns" />
+        FROM
+        <include refid="keymapTableName" />
+        WHERE
+        <include refid="keymapId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.keymap.Keymap"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="keymapTableName" />
+        (
+        <trim suffixOverrides=",">
+            `profile_msisdn`,
+            `name`,
+            `service_id`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="profileMsisdn != null">
+                    #{profileMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="serviceId != null">
+                    #{serviceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.keymap.Keymap">
+        UPDATE
+        <include refid="keymapTableName" />
+        SET
+        <trim suffixOverrides=",">
+        	<if test="profileMsisdn != null">
+                `profile_msisdn` = #{profileMsisdn},
+            </if>
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="keymapId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="enableOrDisable" parameterType="com.unified.music.entities.keymap.Keymap">
+        UPDATE
+        <include refid="keymapTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="enabled != null">
+                `enabled` = #{enabled},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="keymapId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteByProfileMsisdn" parameterType="map">
+        DELETE FROM
+        <include refid="keymapTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByProfileMsisdnAndServiceId" parameterType="map">
+        DELETE FROM
+        <include refid="keymapTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="serviceId">
+            <property name="serviceId" value="#{serviceId}" />
+        </include>
+    </delete>
+
+
+    <delete id="deleteByProfileMsisdnAndId" parameterType="map">
+        DELETE FROM
+        <include refid="keymapTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="keymapId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

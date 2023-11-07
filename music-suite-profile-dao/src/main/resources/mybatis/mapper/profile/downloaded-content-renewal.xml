@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.DownloadedContentRenewalMapper">
+
+    <resultMap id="downloadedContentRenewalResultMap" type="com.unified.music.entities.Renewal">
+        <id property="id" column="id" />
+        <result property="transactionId" column="transactionId" />
+        <result property="renewalDate" column="renewalDate" />
+        <result property="renewalChannel" column="renewalChannel" />
+        <result property="renewalPrice.id" column="renewalPriceId" />
+        <result property="renewalPriceDescription" column="renewalPriceDescription" />
+        <result property="renewalPriceValue" column="renewalPriceValue" />
+        <result property="errorCode" column="errorCode" />
+        <result property="errorDescription" column="errorDescription" />
+    </resultMap>
+
+    <sql id="downloadedContentRenewalTableName">
+        `downloaded_content_renewals`
+    </sql>
+
+    <sql id="downloadedContentRenewalColumns">
+        <include refid="downloadedContentRenewalTableName" />.`id` AS `id`,
+        <include refid="downloadedContentRenewalTableName" />.`transaction_id` AS `transactionId`,
+        <include refid="downloadedContentRenewalTableName" />.`renewal_date` AS `renewalDate`,
+        <include refid="downloadedContentRenewalTableName" />.`renewal_channel` AS `renewalChannel`,
+        <include refid="downloadedContentRenewalTableName" />.`renewal_price_id` AS `renewalPriceId`,
+        <include refid="downloadedContentRenewalTableName" />.`renewal_price_description` AS `renewalPriceDescription`,
+        <include refid="downloadedContentRenewalTableName" />.`renewal_price_value` AS `renewalPriceValue`,
+        <include refid="downloadedContentRenewalTableName" />.`renewal_error_code` AS `errorCode`,
+        <include refid="downloadedContentRenewalTableName" />.`renewal_error_description` AS `errorDescription`
+    </sql>
+
+    <sql id="downloadedContentId">
+        <include refid="downloadedContentRenewalTableName" />.`downloaded_content_id` = #{downloadedContentId}
+    </sql>
+
+    <sql id="downloadedContentRenewalId">
+        <include refid="downloadedContentRenewalTableName" />.`id` = #{id}
+    </sql>
+
+    <select id="getByDownloadedContentId" parameterType="map" resultMap="downloadedContentRenewalResultMap">
+        SELECT
+        <include refid="downloadedContentRenewalColumns" />
+        FROM
+        <include refid="downloadedContentRenewalTableName" />
+        WHERE
+        <include refid="downloadedContentId">
+            <property name="downloadedContentId" value="#{id}" />
+        </include>
+    </select>
+    
+    <select id="getLatestByDownloadedContentId" parameterType="map" resultMap="downloadedContentRenewalResultMap">
+        SELECT
+        <include refid="downloadedContentRenewalColumns" />
+        FROM
+        <include refid="downloadedContentRenewalTableName" />
+        WHERE `downloaded_content_id` = #{downloadedContentId} 
+        ORDER BY id DESC LIMIT 1;
+    </select>
+    
+    <select id="getLatestByDownloadedContentIdAndId" parameterType="map" resultMap="downloadedContentRenewalResultMap">
+        SELECT
+        <include refid="downloadedContentRenewalColumns" />
+        FROM
+        <include refid="downloadedContentRenewalTableName" />
+        WHERE `downloaded_content_id` = #{downloadedContentId} 
+        AND `id` = #{id}
+        LIMIT 1;
+    </select>
+
+    <insert id="insertByDownloadedContent" parameterType="com.unified.music.entities.downloadedcontent.DownloadedContent">
+        INSERT INTO
+        <include refid="downloadedContentRenewalTableName" />
+        (
+        <trim suffixOverrides=",">
+            `downloaded_content_id`,
+            `transaction_id`,
+            `renewal_date`,
+            `renewal_channel`,
+            `renewal_price_id`,
+            `renewal_price_description`,
+            `renewal_price_value`,
+            `renewal_error_code`,
+            `renewal_error_description`
+        </trim>
+        )
+        <foreach collection="renewalList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.transactionId != null">
+                        #{item.transactionId},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.renewalDate != null">
+                        #{item.renewalDate},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.renewalChannel != null">
+                        #{item.renewalChannel},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.renewalPrice.id != null">
+                        #{item.renewalPrice.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.renewalPriceDescription != null">
+                        #{item.renewalPriceDescription},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.renewalPriceValue != null">
+                        #{item.renewalPriceValue},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.errorCode != null">
+                        #{item.errorCode.value},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.errorDescription != null">
+                        #{item.errorDescription},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <update id="callbackUpdate" parameterType="com.unified.music.entities.Renewal">
+        UPDATE
+        <include refid="downloadedContentRenewalTableName" />
+        SET
+        <trim suffixOverrides=",">
+            `renewal_error_code` = #{errorCode.value},
+            `renewal_error_description` = #{errorDescription},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="downloadedContentRenewalId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteByDownloadedContentId" parameterType="map">
+        DELETE FROM
+        <include refid="downloadedContentRenewalTableName" />
+        WHERE
+        <include refid="downloadedContentId">
+            <property name="downloadedContentId" value="#{downloadedContentId}" />
+        </include>
+    </delete>
+    
+    <select id="getCountByDownloadedContentIdAndTransactionId" parameterType="map" resultType="int">
+    	SELECT COUNT(id) FROM downloaded_content_renewals
+    	WHERE downloaded_content_id = #{downloadedContentId}
+    	AND transaction_id = #{transactionId};
+    </select>
+    
+    <select id="getCountByDownloadedContentIdAndNullErrorCode" parameterType="map" resultType="int">
+    	SELECT COUNT(id) FROM downloaded_content_renewals
+    	WHERE downloaded_content_id = #{downloadedContentId}
+    	AND renewal_error_code IS NULL;
+    </select>
+    
+    
+
+</mapper>

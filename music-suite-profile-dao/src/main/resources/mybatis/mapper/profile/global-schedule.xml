@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.GlobalScheduleMapper">
+
+	<resultMap id="globalScheduleResultMap" type="com.unified.music.entities.globalschedule.GlobalSchedule">
+		<id property="id" column="id" />
+		<result property="name" column="name" />
+		<result property="albumid" column="albumid" />
+		<result property="contentId" column="contentId" />
+		<result property="recordCreateDate" column="recordCreateDate" />
+		<result property="recordLastUpdate" column="recordLastUpdate" />
+	</resultMap>
+	
+	<select id="getAll" resultMap="globalScheduleResultMap">
+		SELECT 
+		id AS `id`,
+		name AS `name`,
+		album_id AS `albumid`,
+		content_id AS `contentId`,
+		record_create_date AS `recordCreateDate`,
+		record_last_update AS `recordLastUpdate`
+		FROM global_schedule
+	</select>
+	
+	<select id="getAllContentIds" resultType="java.lang.Long">
+		SELECT 
+		content_id AS `contentId`
+		FROM global_schedule
+	</select>
+
+    <select id="getActiveOnlyGlobalScheduleContent" parameterType="map" resultType="long">
+        SELECT gs.content_id 
+		FROM  downloaded_content dc JOIN `global_schedule_details` gs ON ( dc.global_schedule_id = gs.global_schedule_id)
+		WHERE dc.profile_msisdn = #{profileMsisdn} AND dc.global_schedule_id IS NOT NULL 
+		AND gs.start_schedule &lt;= NOW() AND gs.end_schedule &gt;= NOW();
+    </select>
+    
+    
+    <select id="getGlobalScheduleByContentId" parameterType="long" resultType="com.unified.music.entities.globalschedule.GlobalSchedule">
+    	SELECT 
+    		`id` AS `id`,
+    		`name` AS `name`,
+    		`album_id` AS albumId,
+    		`content_id` AS contentId,
+    		`record_create_date` AS `recordCreateDate`,
+    		`record_last_update` AS `recordLastUpdate` 
+    	FROM `global_schedule` 
+		WHERE content_id = #{contentId};    
+    </select>
+    
+    <select id="getGlobalScheduleById" parameterType="long" resultType="com.unified.music.entities.globalschedule.GlobalSchedule">
+    	SELECT 
+    		`id` AS `id`,
+    		`name` AS `name`,
+    		`album_id` AS albumId,
+    		`content_id` AS contentId,
+    		`record_create_date` AS `recordCreateDate`,
+    		`record_last_update` AS `recordLastUpdate` 
+    	FROM `global_schedule` 
+		WHERE id = #{id};    
+    </select>
+
+</mapper>

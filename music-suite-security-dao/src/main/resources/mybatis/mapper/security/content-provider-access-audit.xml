@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.security.dao.mapper.ContentProviderAccessAuditMapper">
+
+    <resultMap id="contentProviderAccessAuditResultMap" type="com.unified.music.entities.AccessAudit">
+        <id property="id" column="id" />
+        <result property="accessId" column="accessId"/>
+        <result property="username" column="username" />
+        <result property="ipAddress" column="ipAddress" />
+        <result property="pathVisited" column="pathVisited" />
+        <result property="itemType" column="itemType"/>
+        <result property="itemId" column="itemId"/>
+        <result property="remark" column="remark" />
+        <result property="recordCreateDate" column="recordCreateDate"/>
+        <result property="recordLastUpdate" column="recordLastUpdate"/>
+    </resultMap>
+
+    <sql id="contentProviderAccessAuditTableName">
+        `content_provider_access_audit`
+    </sql>
+
+    <sql id="contentProviderAccessAuditColumns">
+        <include refid="contentProviderAccessAuditTableName" />.`id` AS `id`,
+        <include refid="contentProviderAccessAuditTableName"/>.`access_id` AS `accessId`, 
+        <include refid="contentProviderAccessAuditTableName" />.`username` AS `username`,
+        <include refid="contentProviderAccessAuditTableName" />.`ip_address` AS `ipAddress`,
+        <include refid="contentProviderAccessAuditTableName" />.`path_visited` AS `pathVisited`,
+        <include refid="contentProviderAccessAuditTableName" />.`item_type` AS `itemType`,
+        <include refid="contentProviderAccessAuditTableName" />.`item_id` AS `itemId`,
+        <include refid="contentProviderAccessAuditTableName" />.`remark` AS `remark`,
+        <include refid="contentProviderAccessAuditTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="contentProviderAccessAuditTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="contentProviderAccessId">
+        <include refid="contentProviderAccessAuditTableName" />.`access_id` = #{accessId}
+    </sql>
+
+    <sql id="contentProviderAccessAuditId">
+        <include refid="contentProviderAccessAuditTableName" />.`id` = #{id}
+    </sql>
+
+    <select id="getByContentProviderAccessId" parameterType="map" resultMap="contentProviderAccessAuditResultMap">
+        SELECT
+        <include refid="contentProviderAccessAuditColumns" />
+        FROM
+        <include refid="contentProviderAccessAuditTableName" />
+        WHERE
+        <include refid="contentProviderAccessId">
+            <property name="accessId" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insertByContentProviderAccess" parameterType="com.unified.music.entities.contentprovideraccess.ContentProviderAccess">
+        INSERT INTO
+        <include refid="contentProviderAccessAuditTableName" />
+        (
+        <trim suffixOverrides=",">
+            `access_id`,
+            `username`,
+            `ip_address`,
+            `path_visited`,
+            `item_type`,
+            `item_id`,
+            `remark`,
+            `record_create_date`,
+            `record_last_update`
+        </trim>
+        )
+        <foreach collection="accessAuditList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="item.accessId != null">
+                        #{item.accessId},
+                    </when>
+                    <otherwise>
+                        -1,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.username != null">
+                        #{item.username},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.ipAddress != null">
+                        #{item.ipAddress},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pathVisited != null">
+                        #{item.pathVisited},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.itemType != null">
+                        #{item.itemType},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.itemId != null">
+                        #{item.itemId},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.remark != null">
+                        #{item.remark},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.recordCreateDate != null">
+                        #{item.recordCreateDate},
+                    </when>
+                    <otherwise>
+                        NOW(),
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.recordLastUpdate != null">
+                        #{item.recordLastUpdate},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <delete id="deleteByContentProviderAccessId" parameterType="map">
+        DELETE FROM
+        <include refid="contentProviderAccessAuditTableName" />
+        WHERE
+        <include refid="contentProviderAccessId">
+            <property name="accessId" value="#{contentProviderAccessId}" />
+        </include>
+    </delete>
+
+</mapper>

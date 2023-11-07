@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.AlbumTagMapper">
+
+    <resultMap id="albumTagResultMap" type="com.unified.music.entities.album.AlbumTag">
+        <association property="tag" column="tagId" select="com.unified.music.core.dao.mapper.TagMapper.getById" />
+    </resultMap>
+
+    <sql id="albumTagTableName">
+        `album_tags`
+    </sql>
+
+    <sql id="albumTagColumns">
+        <include refid="albumTagTableName" />.`tag_id` AS `tagId`
+    </sql>
+
+    <sql id="albumId">
+        <include refid="albumTagTableName" />.`album_id` = #{albumId}
+    </sql>
+
+    <sql id="tagId">
+        <include refid="albumTagTableName" />.`tag_id` = #{tagId}
+    </sql>
+
+    <select id="getByAlbumId" parameterType="map" resultMap="albumTagResultMap">
+        SELECT
+        <include refid="albumTagColumns" />
+        FROM
+        <include refid="albumTagTableName" />
+        WHERE
+        <include refid="albumId">
+            <property name="albumId" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insertByAlbum" parameterType="com.unified.music.entities.album.Album">
+        INSERT INTO
+        <include refid="albumTagTableName" />
+        (
+        <trim suffixOverrides=",">
+            `album_id`,
+            `tag_id`,
+        </trim>
+        )
+        <foreach collection="albumTagList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.tag != null">
+                        #{item.tag.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <delete id="deleteByAlbumId" parameterType="map">
+        DELETE FROM
+        <include refid="albumTagTableName" />
+        WHERE
+        <include refid="albumId">
+            <property name="albumId" value="#{albumId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByTagId" parameterType="map">
+        DELETE FROM
+        <include refid="albumTagTableName" />
+        WHERE
+        <include refid="tagId">
+            <property name="tagId" value="#{tagId}" />
+        </include>
+    </delete>
+
+</mapper>

@@ -1,0 +1,766 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.BundleMapper">
+
+    <resultMap id="bundleResultMap" type="com.unified.music.entities.bundle.Bundle">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="prompt.promptFile" column="promptFile" />
+        <result property="approvalStatus" column="approvalStatus" typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler" />
+        <result property="submittedBy" column="submittedBy" />
+        <result property="approvedDate" column="approvedDate" />
+        <result property="rejectedDate" column="rejectedDate" />
+        <result property="reviewedBy" column="reviewedBy" />
+        <result property="comment" column="comment" />
+        <result property="description" column="description" />
+        <result property="recommended" column="recommended" />
+        <result property="releaseDate" column="releaseDate" />
+        <result property="deactivationDate" column="deactivationDate" />
+        <result property="giftAllowed" column="giftAllowed" />
+        <result property="swapAllowed" column="swapAllowed" />
+        <result property="charged" column="charged" />
+        <result property="renewable" column="renewable" />
+        <result property="redemptionPoint" column="redemptionPoint" />
+        <result property="dayLifecycle" column="dayLifecycle" />
+        <result property="renewalDayLifecycle" column="renewalDayLifecycle" />
+        <result property="dayLifecycleUnit" column="dayLifecycleUnit" />
+        <result property="renewalDayLifecycleUnit" column="renewalDayLifecycleUnit" />
+        <result property="displayPosition" column="displayPosition" />
+        <result property="show" column="show" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <result property="approvedBy" column="approvedBy" />
+        <result property="lastModifiedBy" column="lastModifiedBy" />
+        <result property="createdBy" column="createdBy" />
+        <result property="recordLabelId" column="recordLabelId" />
+        <association property="contentProvider" column="contentProviderId" select="com.unified.music.core.dao.mapper.ContentProviderMapper.getById" />
+        <association property="downloadPrice" column="downloadPriceId" select="com.unified.music.core.dao.mapper.PriceMapper.getById" />
+        <association property="renewalPrice" column="renewalPriceId" select="com.unified.music.core.dao.mapper.PriceMapper.getById" />
+        <collection property="bundleItemList" column="id" select="com.unified.music.core.dao.mapper.BundleItemMapper.getByBundleId" />
+        <collection property="translationList" column="id" select="com.unified.music.core.dao.mapper.BundleTranslationMapper.getByBundleId" />
+        <collection property="pictureList" column="id" select="com.unified.music.core.dao.mapper.BundlePictureMapper.getByBundleId" />
+    </resultMap>
+    
+    <resultMap id="bundleForRenewalResultMap" type="com.unified.music.entities.bundle.Bundle">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="prompt.promptFile" column="promptFile" />
+        <result property="approvalStatus" column="approval_status" typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler" />
+        <result property="submittedBy" column="submitted_by" />
+        <result property="approvedDate" column="approved_date" />
+        <result property="rejectedDate" column="rejected_date" />
+        <result property="reviewedBy" column="reviewed_by" />
+        <result property="comment" column="comment" />
+        <result property="description" column="description" />
+        <result property="recommended" column="recommended" />
+        <result property="releaseDate" column="release_date" />
+        <result property="deactivationDate" column="deactivation_date" />
+        <result property="giftAllowed" column="gift_allowed" />
+        <result property="swapAllowed" column="swap_allowed" />
+        <result property="charged" column="charged" />
+        <result property="renewable" column="renewable" />
+        <result property="redemptionPoint" column="redemption_point" />
+        <result property="dayLifecycle" column="day_lifecycle" />
+        <result property="renewalDayLifecycle" column="renewal_day_lifecycle" />
+        <result property="dayLifecycleUnit" column="day_lifecycle_unit" />
+        <result property="renewalDayLifecycleUnit" column="renewal_day_lifecycle_unit" />
+        <result property="displayPosition" column="display_position" />
+        <result property="show" column="show" />
+        <result property="recordCreateDate" column="record_create_date" />
+        <result property="recordLastUpdate" column="record_last_update" />
+        <result property="approvedBy" column="approved_by" />
+        <result property="lastModifiedBy" column="last_modified_by" />
+        <result property="createdBy" column="created_by" />
+        <result property="contentProviderId" column="content_provider_id" />
+        <result property="recordLabelId" column="record_label_id" />
+    </resultMap>
+
+    <sql id="bundleTableName">
+        `bundle`
+    </sql>
+
+    <sql id="bundleOrderByDisplayPosition">
+        ORDER BY -<include refid="bundleTableName" />.`display_position` DESC
+    </sql>
+
+    <sql id="bundleColumns">
+        <include refid="bundleTableName" />.`id` AS `id`,
+        <include refid="bundleTableName" />.`name` AS `name`,
+        <include refid="bundleTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="bundleTableName" />.`approval_status` AS `approvalStatusValue`,
+        <include refid="bundleTableName" />.`submitted_by` AS `submittedBy`,
+        <include refid="bundleTableName" />.`approved_date` AS `approvedDate`,
+        <include refid="bundleTableName" />.`rejected_date` AS `rejectedDate`,
+        <include refid="bundleTableName" />.`reviewed_by` AS `reviewedBy`,
+        <include refid="bundleTableName" />.`comment` AS `comment`,
+        <include refid="bundleTableName" />.`description` AS `description`,
+        <include refid="bundleTableName" />.`recommended` AS `recommended`,
+        <include refid="bundleTableName" />.`release_date` AS `releaseDate`,
+        <include refid="bundleTableName" />.`deactivation_date` AS `deactivationDate`,
+        <include refid="bundleTableName" />.`gift_allowed` AS `giftAllowed`,
+        <include refid="bundleTableName" />.`swap_allowed` AS `swapAllowed`,
+        <include refid="bundleTableName" />.`charged` AS `charged`,
+        <include refid="bundleTableName" />.`renewable` AS `renewable`,
+        <include refid="bundleTableName" />.`redemption_point` AS `redemptionPoint`,
+        <include refid="bundleTableName" />.`day_lifecycle` AS `dayLifecycle`,
+        <include refid="bundleTableName" />.`renewal_day_lifecycle` AS `renewalDayLifecycle`,
+        <include refid="bundleTableName" />.`day_lifecycle_unit` AS `dayLifecycleUnit`,
+        <include refid="bundleTableName" />.`renewal_day_lifecycle_unit` AS `renewalDayLifecycleUnit`,
+        <include refid="bundleTableName" />.`display_position` AS `displayPosition`,
+        <include refid="bundleTableName" />.`show` AS `show`,
+        <include refid="bundleTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="bundleTableName" />.`record_last_update` AS `recordLastUpdate`,
+        <include refid="bundleTableName" />.`approved_by` AS `approvedBy`,
+        <include refid="bundleTableName" />.`last_modified_by` AS `lastModifiedBy`,
+        <include refid="bundleTableName" />.`created_by` AS `createdBy`,
+        <include refid="bundleTableName" />.`content_provider_id` AS `contentProviderId`,
+        <include refid="bundleTableName" />.`download_price_id` AS `downloadPriceId`,
+        <include refid="bundleTableName" />.`renewal_price_id` AS `renewalPriceId`
+    </sql>
+
+    <sql id="bundleId">
+        <include refid="bundleTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="bundleName">
+        <include refid="bundleTableName" />.`name` = #{name}
+    </sql>
+
+    <sql id="contentProviderId">
+        <include refid="bundleTableName" />.`content_provider_id` = #{contentProviderId}
+    </sql>
+
+    <sql id="nextId">
+    <!-- Reference at 
+    https://stackoverflow.com/questions/1312101/how-do-i-find-a-gap-in-running-counter-with-sql/1312137#1312137
+     -->
+		SELECT IFNULL((SELECT t1.id + 1
+		FROM bundle t1
+		WHERE NOT EXISTS (
+		    SELECT *
+		    FROM bundle t2
+		    WHERE t2.id = t1.id + 1
+		)
+		AND id >= (SELECT `value` FROM `system_parameter` WHERE `name` = 'BUNDLE_STARTING_ID')
+		ORDER BY id
+		LIMIT 1), (SELECT `value` FROM `system_parameter` WHERE `name` = 'BUNDLE_STARTING_ID')) AS id
+    </sql>
+
+    <sql id="bundleLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getNextId" resultType="long">
+        <include refid="nextId" />
+    </select>
+
+    <select id="getAll" parameterType="map" resultMap="bundleResultMap">
+        SELECT
+        <include refid="bundleColumns" />
+        FROM
+        <include refid="bundleTableName" />
+        WHERE
+        	0=0
+        	<if test="contentProviderId != null">
+        		AND <include refid="bundleTableName" />.content_provider_id = #{contentProviderId}
+        	</if>
+        <include refid="bundleLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByContentProviderId" parameterType="map" resultMap="bundleResultMap">
+        SELECT
+        <include refid="bundleColumns" />
+        FROM
+        <include refid="bundleTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>        
+        <include refid="bundleOrderByDisplayPosition" />
+        <include refid="bundleLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getFiltered" parameterType="map" resultMap="bundleResultMap">
+        SELECT
+        <include refid="bundleColumns" />
+        FROM
+        <include refid="bundleTableName" />
+        <where>
+            <trim suffixOverrides="AND">
+                <if test="approvalStatus != null">
+                    bundle.`approval_status` = #{approvalStatus.value} AND 
+                </if>
+                <if test="publishedOnly == true">
+        			bundle.`approval_status` = 1 and bundle.`show` = 1 AND 
+        		</if>
+        		<if test="bundleIdsToExclude != null">
+	    			bundle.`id` NOT IN
+	    			<foreach collection="bundleIdsToExclude" item="item" index="index" open="(" separator="," close=")">
+	    				#{item}
+	    			</foreach>
+	    			AND
+	    		</if>
+	            <if test="keyword != null">
+	                (
+	                	<include refid="bundleTableName" />.`id`=#{keyword, jdbcType=INTEGER} OR
+	                    <include refid="bundleTableName" />.`name` LIKE CONCAT('%',#{keyword},'%')
+	                ) AND
+                </if>
+                <if test="contentProviderId != null">
+                	<include refid="bundleTableName" />.content_provider_id = #{contentProviderId}
+                </if>
+        	</trim>
+        </where>       
+        <include refid="bundleLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="bundleTableName" />
+        WHERE
+        	0=0
+        	<if test="contentProviderId != null">
+        		AND <include refid="bundleTableName" />.content_provider_id = #{contentProviderId}
+        	</if>
+    </select>
+
+    <select id="countByContentProviderId" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="bundleTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>
+    </select>
+    
+     <select id="countFiltered" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="bundleTableName" />
+        <where>
+            <trim suffixOverrides="AND">
+                <if test="approvalStatus != null">
+                    <include refid="bundleTableName" />.`approval_status` = #{approvalStatus.value} AND
+                </if>
+                <if test="publishedOnly == true">
+        			bundle.`approval_status` = 1 and bundle.`show` = 1 AND 
+        		</if>
+        		<if test="bundleIdsToExclude != null">
+	    			bundle.`id` NOT IN
+	    			<foreach collection="bundleIdsToExclude" item="item" index="index" open="(" separator="," close=")">
+	    				#{item}
+	    			</foreach>
+	    			AND
+	    		</if>
+                <if test="keyword != null">
+                    <include refid="bundleTableName" />.`name` LIKE '${keyword}%' AND
+                </if>
+                <if test="contentProviderId != null">
+                	bundle.content_provider_id = #{contentProviderId}
+                </if>
+            </trim>
+        </where>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="bundleResultMap">
+        SELECT
+        <include refid="bundleColumns" />
+        FROM
+        <include refid="bundleTableName" />
+        WHERE
+        <include refid="bundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+    
+    <select id="getAdditionalRecordLabelIdColumnById" parameterType="map" resultMap="bundleForRenewalResultMap">
+        SELECT b.*, c.record_label_id AS record_label_id FROM bundle b
+		LEFT JOIN (SELECT bundle_id, content_id FROM bundle_item bi WHERE bundle_id = #{id} ORDER BY CASE WHEN display_position IS NULL THEN 1 ELSE 0 END, display_position LIMIT 1) bi
+			ON b.id = bi.bundle_id
+		LEFT JOIN content c
+			ON c.id = bi.content_id
+		WHERE b.id = #{id}
+    </select>
+
+    <select id="getByName" parameterType="map" resultMap="bundleResultMap">
+        SELECT
+        <include refid="bundleColumns" />
+        FROM
+        <include refid="bundleTableName" />
+        WHERE
+        <include refid="bundleName">
+            <property name="name" value="#{name}" />
+        </include>
+    </select>
+    
+    <select id="getByCuratedListId" parameterType="map" resultMap="bundleResultMap">
+    	SELECT
+    	<include refid="bundleColumns" />
+    	FROM
+    	bundle
+    	LEFT JOIN
+    	bundle_list
+    	ON
+    	bundle_list.`bundle_id` = bundle.`id`
+    	WHERE
+    	bundle_list.`curated_list_id` = #{curatedListId}
+    	ORDER BY
+    	bundle_list.`display_position` ASC
+	    <include refid="bundleLimitAndOffset">
+        	<property name="limit" value="#{limit}"/>
+        	<property name="offset" value="#{offset}"/>
+        </include>
+    </select>
+    
+    <select id="countGetByCuratedListId" parameterType="map" resultType="int">
+    	SELECT
+    	COUNT(bundle.`id`)
+    	FROM
+    	bundle
+    	LEFT JOIN
+    	bundle_list
+    	ON
+    	bundle_list.`bundle_id` = bundle.`id`
+    	WHERE
+    	bundle_list.`curated_list_id` = #{curatedListId}
+    	ORDER BY
+    	bundle_list.`display_position` ASC
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.bundle.Bundle">
+        <selectKey keyProperty="id" resultType="long" order="AFTER">
+            SELECT @newId
+		</selectKey>
+        INSERT INTO
+        <include refid="bundleTableName" />
+        (
+        <trim suffixOverrides=",">
+            `id`,
+            `name`,
+            `prompt_file`,            
+            `content_provider_id`,
+            `description`,
+            `recommended`,
+            `release_date`,
+            `deactivation_date`,
+            `gift_allowed`,
+            `swap_allowed`,
+            `charged`,
+            `renewable`,
+            `redemption_point`,
+            `download_price_id`,
+            `renewal_price_id`,
+            `day_lifecycle`,
+            `renewal_day_lifecycle`,
+            `day_lifecycle_unit`,
+            `renewal_day_lifecycle_unit`,
+            `display_position`,
+            `show`,
+            `approved_by`,
+            `last_modified_by`,
+            `created_by`,
+            <if test="submittedBy != null">
+                `submitted_by`,
+            </if>
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="id != null">
+                	(SELECT @newId := #{id}),
+                </when>
+                <otherwise>
+                    (SELECT @newId := (<include refid="nextId"/>)),
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="prompt.promptFile != null">
+                    #{prompt.promptFile},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="contentProvider != null">
+                    #{contentProvider.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="description != null">
+                    #{description},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recommended != null">
+                    #{recommended},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="releaseDate != null">
+                    #{releaseDate},
+                </when>
+                <otherwise>
+                    NOW(),
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="deactivationDate != null">
+                    #{deactivationDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="giftAllowed != null">
+                    #{giftAllowed},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="swapAllowed != null">
+                    #{swapAllowed},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="charged != null">
+                    #{charged},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="renewable != null">
+                    #{renewable},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="redemptionPoint != null">
+                    #{redemptionPoint},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadPrice != null">
+                    #{downloadPrice.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="renewalPrice != null">
+                    #{renewalPrice.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="dayLifecycle != null">
+                    #{dayLifecycle},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="renewalDayLifecycle != null">
+                    #{renewalDayLifecycle},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="dayLifecycleUnit != null">
+                    #{dayLifecycleUnit},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="renewalDayLifecycleUnit != null">
+                    #{renewalDayLifecycleUnit},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="displayPosition != null">
+                    #{displayPosition},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="show != null">
+                    #{show},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="approvedBy != null">
+                    #{approvedBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="lastModifiedBy != null">
+                    #{lastModifiedBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="createdBy != null">
+                    #{createdBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <if test="submittedBy != null">
+                #{submittedBy},
+            </if>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.bundle.Bundle">
+        UPDATE
+        <include refid="bundleTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+            <choose>
+                <when test="contentProvider != null">
+                    `content_provider_id` = #{contentProvider.id},
+                </when>
+            </choose>
+            `description` = #{description},
+            <if test="recommended != null">
+                `recommended` = #{recommended},
+            </if>
+            `release_date` = #{releaseDate},
+            `deactivation_date` = #{deactivationDate},
+            <if test="giftAllowed != null">
+                `gift_allowed` = #{giftAllowed},
+            </if>
+            <if test="swapAllowed != null">
+                `swap_allowed` = #{swapAllowed},
+            </if>
+            <if test="charged != null">
+                `charged` = #{charged},
+            </if>
+            <if test="renewable != null">
+                `renewable` = #{renewable},
+            </if>
+            `redemption_point` = #{redemptionPoint},
+            <choose>
+                <when test="downloadPrice != null">
+                    `download_price_id` = #{downloadPrice.id},
+                </when>
+                <otherwise>
+                    `download_price_id` = null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="renewalPrice != null">
+                    `renewal_price_id` = #{renewalPrice.id},
+                </when>
+                <otherwise>
+                    `renewal_price_id` = null,
+                </otherwise>
+            </choose>
+            `day_lifecycle` = #{dayLifecycle},
+            `renewal_day_lifecycle` = #{renewalDayLifecycle},
+            `day_lifecycle_unit` = #{dayLifecycleUnit},
+            `renewal_day_lifecycle_unit` = #{renewalDayLifecycleUnit},
+            <if test="show != null">
+                `show` = #{show},
+            </if>
+            <if test="approvalStatus != null">
+                `approval_status` = #{approvalStatus.value},
+            </if>
+            `record_last_update` = NOW(),
+            <if test="approvedBy != null">
+                `approved_by` = #{approvedBy},
+            </if>
+            <if test="lastModifiedBy != null">
+                `last_modified_by` = #{lastModifiedBy},
+            </if>
+        </trim>
+        WHERE
+        <include refid="bundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+    
+    <update id="offShelf">
+    	UPDATE
+    	<include refid="bundleTableName"/>
+    	SET
+    	<trim>
+	    	<if test="username != null">
+	    		`reviewed_by` = #{username},
+		    	`approved_by` = #{username},
+		    	`last_modified_by` = #{username},
+	    	</if>
+    	</trim>
+    	`display_position` = null,
+    	`show` = !`show`,
+    	`deactivation_date` = NOW(),
+    	`record_last_update` = NOW()
+    	WHERE
+        <include refid="bundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="reorder" parameterType="com.unified.music.entities.bundle.Bundle">
+        UPDATE
+        <include refid="bundleTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="displayPosition != null">
+                `display_position` = #{displayPosition},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="bundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="approve" parameterType="com.unified.music.entities.bundle.Bundle">
+        UPDATE
+        <include refid="bundleTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="reviewedBy != null">
+                `reviewed_by` = #{reviewedBy},
+            </if>
+            <if test="approvedBy != null">
+                `approved_by` = #{approvedBy},
+            </if>
+            <if test="comment != null">
+                `comment` = #{comment},
+            </if>
+            `approval_status` = 1,
+            `approved_date` = NOW(),
+            `record_last_update` = NOW(),
+            `show` = 1
+        </trim>
+        WHERE
+        <include refid="bundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="reject" parameterType="com.unified.music.entities.bundle.Bundle">
+        UPDATE
+        <include refid="bundleTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="reviewedBy != null">
+                `reviewed_by` = #{reviewedBy},
+            </if>
+            <if test="comment != null">
+                `comment` = #{comment},
+            </if>
+            `approval_status` = 2,
+            `rejected_date` = NOW(),
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="bundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="resetDisplayPositionAll">
+        UPDATE
+        <include refid="bundleTableName" />
+        SET
+        `display_position` = null,
+        `record_last_update` = NOW()
+    </update>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="bundleTableName" />
+        WHERE
+        <include refid="bundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByContentProviderId" parameterType="map">
+        DELETE FROM
+        <include refid="bundleTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>
+    </delete>
+
+</mapper>

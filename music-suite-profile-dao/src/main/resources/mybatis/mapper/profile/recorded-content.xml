@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.RecordedContentMapper">
+
+    <resultMap id="recordedContentResultMap" type="com.unified.music.entities.recordedcontent.RecordedContent">
+        <id property="id" column="id" />
+        <result property="profileMsisdn" column="profileMsisdn" />
+        <result property="name" column="name" />
+        <result property="file" column="file" />
+        <result property="approvalStatus" column="approvalStatus" typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler" />
+        <result property="approvedDate" column="approvedDate" />
+        <result property="rejectedDate" column="rejectedDate" />
+    </resultMap>
+
+    <sql id="recordedContentTableName">
+        `recorded_content`
+    </sql>
+
+    <sql id="recordedContentColumns">
+        <include refid="recordedContentTableName" />.`id` AS `id`,
+        <include refid="recordedContentTableName" />.`profile_msisdn` AS `profileMsisdn`,
+        <include refid="recordedContentTableName" />.`name` AS `name`,
+        <include refid="recordedContentTableName" />.`file` AS `file`,
+        <include refid="recordedContentTableName" />.`approval_status` AS `approvalStatus`,
+        <include refid="recordedContentTableName" />.`approved_date` AS `approvedDate`,
+        <include refid="recordedContentTableName" />.`rejected_date` AS `rejectedDate`
+    </sql>
+
+    <sql id="profileMsisdn">
+        <include refid="recordedContentTableName" />.`profile_msisdn` = #{profileMsisdn}
+    </sql>
+
+    <sql id="recordedContentId">
+        <include refid="recordedContentTableName" />.`id` = #{id}
+    </sql>
+
+    <select id="getByProfileMsisdn" parameterType="map" resultMap="recordedContentResultMap">
+        SELECT
+        <include refid="recordedContentColumns" />
+        FROM
+        <include refid="recordedContentTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+    </select>
+
+    <select id="getByProfileMsisdnAndId" parameterType="map" resultMap="recordedContentResultMap">
+        SELECT
+        <include refid="recordedContentColumns" />
+        FROM
+        <include refid="recordedContentTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="recordedContentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="recordedContentResultMap">
+        SELECT
+        <include refid="recordedContentColumns" />
+        FROM
+        <include refid="recordedContentTableName" />
+        WHERE
+        <include refid="recordedContentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.recordedcontent.RecordedContent"
+        useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="recordedContentTableName" />
+        (
+        <trim suffixOverrides=",">
+            `profile_msisdn`,
+            `name`,
+            `file`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="profileMsisdn != null">
+                    #{profileMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="file != null">
+                    #{file},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.recordedcontent.RecordedContent">
+        UPDATE
+        <include refid="recordedContentTableName" />
+        SET
+        <trim suffixOverrides=",">
+			<if test="profileMsisdn != null">
+                `profile_msisdn` = #{profileMsisdn},
+            </if>
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="recordedContentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="approve" parameterType="com.unified.music.entities.recordedcontent.RecordedContent">
+        UPDATE
+        <include refid="recordedContentTableName" />
+        SET
+        <trim suffixOverrides=",">
+            `approval_status` = 1,
+            `approved_date` = NOW(),
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="recordedContentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="reject" parameterType="com.unified.music.entities.recordedcontent.RecordedContent">
+        UPDATE
+        <include refid="recordedContentTableName" />
+        SET
+        <trim suffixOverrides=",">
+            `approval_status` = 2,
+            `rejected_date` = NOW(),
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="recordedContentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteByProfileMsisdn" parameterType="map">
+        DELETE FROM
+        <include refid="recordedContentTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByProfileMsisdnAndId" parameterType="map">
+        DELETE FROM
+        <include refid="recordedContentTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="recordedContentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

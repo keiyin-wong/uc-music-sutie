@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ContentProviderMapper">
+
+    <resultMap id="contentProviderResultMap" type="com.unified.music.entities.contentprovider.ContentProvider">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="prompt.promptFile" column="promptFile" />
+        <result property="cpCode" column="cpCode" />
+        <result property="emailGroup" column="emailGroup" />
+        <result property="isTrustedCp" column="isTrustedCp" />
+        <result property="contentIdMin" column="contentIdMin" />
+        <result property="contentIdMax" column="contentIdMax" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <collection property="translationList" column="id" select="com.unified.music.core.dao.mapper.ContentProviderTranslationMapper.getByContentProviderId" />
+    </resultMap>
+
+    <sql id="contentProviderTableName">
+        `content_provider`
+    </sql>
+
+    <sql id="contentProviderColumns">
+        <include refid="contentProviderTableName" />.`id` AS `id`,
+        <include refid="contentProviderTableName" />.`name` AS `name`,
+        <include refid="contentProviderTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="contentProviderTableName" />.`cp_code` AS `cpCode`,
+        <include refid="contentProviderTableName" />.`email_group` AS `emailGroup`,
+        <include refid="contentProviderTableName" />.`is_trusted_cp` AS `isTrustedCp`,
+        <include refid="contentProviderTableName" />.`content_id_min` AS `contentIdMin`,
+        <include refid="contentProviderTableName" />.`content_id_max` AS `contentIdMax`,
+        <include refid="contentProviderTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="contentProviderTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="contentProviderId">
+        <include refid="contentProviderTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="contentProviderName">
+        <include refid="contentProviderTableName" />.`name` = #{name}
+    </sql>
+
+    <sql id="nextId">
+        SELECT COALESCE(MAX(`id`) + 1, 1)
+        FROM
+        <include refid="contentProviderTableName" />
+    </sql>
+
+    <sql id="contentProviderLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getNextId" resultType="long">
+        <include refid="nextId" />
+    </select>
+
+    <select id="getAll" parameterType="map" resultMap="contentProviderResultMap">
+        SELECT
+        <include refid="contentProviderColumns" />
+        FROM
+        <include refid="contentProviderTableName" />
+        <include refid="contentProviderLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="contentProviderTableName" />
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="contentProviderResultMap">
+        SELECT
+        <include refid="contentProviderColumns" />
+        FROM
+        <include refid="contentProviderTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getByName" parameterType="map" resultMap="contentProviderResultMap">
+        SELECT
+        <include refid="contentProviderColumns" />
+        FROM
+        <include refid="contentProviderTableName" />
+        WHERE
+        <include refid="contentProviderName">
+            <property name="name" value="#{name}" />
+        </include>
+    </select>
+    
+    <select id="countFiltered" parameterType="map" resultType="int">
+    	SELECT 
+    	COUNT(DISTINCT(content_provider.`id`))
+    	FROM
+    	content_provider
+    	<where>
+    		<trim suffixOverrides="OR">
+    			<if test="keyword != null">
+    				(
+    					content_provider.`id` =#{keyword, jdbcType=INTEGER} OR
+    					content_provider.`name` LIKE CONCAT('%',#{keyword},'%') OR
+    					content_provider.`record_create_date` LIKE CONCAT('%',#{keyword},'%') OR
+    					content_provider.`record_last_update` LIKE CONCAT('%',#{keyword},'%')
+    				)
+    			</if>
+    		</trim>
+    	</where>
+    </select>
+    
+    <select id="getFiltered" parameterType="map" resultMap="contentProviderResultMap">
+    	SELECT
+	   	<include refid="contentProviderColumns" />
+	   	FROM
+	   	`content_provider`
+	   	<where>
+	   		<trim suffixOverrides="OR">
+    			<if test="keyword != null">
+    				(
+    					content_provider.`id` =#{keyword, jdbcType=INTEGER} OR
+    					content_provider.`name` LIKE CONCAT('%',#{keyword},'%') OR
+    					content_provider.`record_create_date` LIKE CONCAT('%',#{keyword},'%') OR
+    					content_provider.`record_last_update` LIKE CONCAT('%',#{keyword},'%')
+    				)
+    			</if>
+	   		</trim>
+	   	</where>
+	   	ORDER BY content_provider.`id` ASC
+	   	<include refid="contentProviderLimitAndOffset">
+	        <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+	   	</include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.contentprovider.ContentProvider"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="contentProviderTableName" />
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            `name`,
+            `prompt_file`,
+            `cp_code`,
+            `is_trusted_cp`,
+            `content_id_min`,
+            `content_id_max`,
+            `email_group`,
+            `record_last_update`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="prompt.promptFile != null">
+                    #{prompt.promptFile},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="cpCode != null">
+                    #{cpCode},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="isTrustedCp != null">
+                    #{isTrustedCp},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="contentIdMin != null">
+                    #{contentIdMin},
+                </when>
+                <otherwise>
+                    NULL,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="contentIdMax != null">
+                    #{contentIdMax},
+                </when>
+                <otherwise>
+                    NULL,
+                </otherwise>
+            </choose>
+            #{emailGroup},
+            NOW()
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.contentprovider.ContentProvider">
+        UPDATE
+        <include refid="contentProviderTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+            `cp_code` = #{cpCode},
+            <if test="isTrustedCp != null">
+            	`is_trusted_cp` = #{isTrustedCp},
+            </if>
+            `content_id_min` = #{contentIdMin},
+            `content_id_max` = #{contentIdMax},
+            `record_last_update` = NOW(),
+            `email_group` = #{emailGroup}
+        </trim>
+        WHERE
+        <include refid="contentProviderId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="contentProviderTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

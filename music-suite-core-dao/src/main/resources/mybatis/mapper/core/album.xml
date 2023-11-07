@@ -1,0 +1,877 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.AlbumMapper">
+
+    <resultMap id="albumResultMap" type="com.unified.music.entities.album.Album">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="prompt.promptFile" column="promptFile" />
+        <result property="yearReleased" column="yearReleased" />
+        <result property="description" column="description" />
+        <result property="upcCode" column="upcCode" />
+        <result property="recommended" column="recommended" />
+        <result property="displayPosition" column="displayPosition" />
+        <result property="show" column="show" />
+        <result property="contentProviderId" column="contentProviderId" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <result property="lastModifiedBy" column="lastModifiedBy" />
+        <result property="createdBy" column="createdBy" />
+        <association property="recordLabel" column="recordLabelId" select="com.unified.music.core.dao.mapper.RecordLabelMapper.getById" />
+        <collection property="albumArtistList" column="id" select="com.unified.music.core.dao.mapper.AlbumArtistMapper.getByAlbumId" />
+        <collection property="albumGenreList" column="id" select="com.unified.music.core.dao.mapper.AlbumGenreMapper.getByAlbumId" />
+        <collection property="albumTagList" column="id" select="com.unified.music.core.dao.mapper.AlbumTagMapper.getByAlbumId" />
+        <collection property="translationList" column="id" select="com.unified.music.core.dao.mapper.AlbumTranslationMapper.getByAlbumId" />
+        <collection property="pictureList" column="id" select="com.unified.music.core.dao.mapper.AlbumPictureMapper.getByAlbumId" />
+    </resultMap>
+    
+    <resultMap id="flatAlbumResultMap" type="com.unified.music.entities.album.FlatAlbum">
+    	<result property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="albumImageUrl" column="albumImageUrl" />
+        <collection property="albumTranslation" column="id" select="com.unified.music.core.dao.mapper.AlbumTranslationMapper.getAvailableAlbumNameByAlbumId" />
+    </resultMap>
+
+    <sql id="albumTableName">
+        `album`
+    </sql>
+    
+    <sql id="albumTranslationsTableName">
+        `album_translations`
+    </sql>
+
+    <sql id="albumOrderByDisplayPosition">
+        ORDER BY -<include refid="albumTableName" />.`display_position` DESC, album.id DESC
+    </sql>
+
+    <sql id="albumColumns">
+        <include refid="albumTableName" />.`id` AS `id`,
+        <include refid="albumTableName" />.`name` AS `name`,
+        <include refid="albumTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="albumTableName" />.`year_released` AS `yearReleased`,
+        <include refid="albumTableName" />.`description` AS `description`,
+        <include refid="albumTableName" />.`upc_code` AS `upcCode`,
+        <include refid="albumTableName" />.`recommended` AS `recommended`,
+        <include refid="albumTableName" />.`display_position` AS `displayPosition`,
+        <include refid="albumTableName" />.`show` AS `show`,
+        <include refid="albumTableName" />.`content_provider_id` AS `contentProviderId`,
+        <include refid="albumTableName" />.`record_label_id` AS `recordLabelId`,
+        <include refid="albumTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="albumTableName" />.`record_last_update` AS `recordLastUpdate`,
+        <include refid="albumTableName" />.`last_modified_by` AS `lastModifiedBy`,
+        <include refid="albumTableName" />.`created_by` AS `createdBy`
+    </sql>
+    
+    <sql id="albumColumnsFiltered">
+    	DISTINCT(<include refid="albumTableName" />.`id`) AS `id`,
+        <include refid="albumTableName" />.`name` AS `name`,
+        <include refid="albumTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="albumTableName" />.`year_released` AS `yearReleased`,
+        <include refid="albumTableName" />.`description` AS `description`,
+        <include refid="albumTableName" />.`upc_code` AS `upcCode`,
+        <include refid="albumTableName" />.`recommended` AS `recommended`,
+        <include refid="albumTableName" />.`display_position` AS `displayPosition`,
+        <include refid="albumTableName" />.`show` AS `show`,
+        <include refid="albumTableName" />.`content_provider_id` AS `contentProviderId`,
+        <include refid="albumTableName" />.`record_label_id` AS `recordLabelId`,
+        <include refid="albumTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="albumTableName" />.`record_last_update` AS `recordLastUpdate`,
+        <include refid="albumTableName" />.`last_modified_by` AS `lastModifiedBy`,
+        <include refid="albumTableName" />.`created_by` AS `createdBy`
+    </sql>
+
+    <sql id="albumId">
+        <include refid="albumTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="albumName">
+        <include refid="albumTableName" />.`name` = #{name}
+    </sql>
+
+    <sql id="recordLabelId">
+        <include refid="albumTableName" />.`record_label_id` = #{recordLabelId}
+    </sql>
+    
+    <sql id="upcCode">
+        <include refid="albumTableName" />.`upc_code` = #{upcCode}
+    </sql>
+    
+    <sql id="lastModifiedBy">
+        <include refid="albumTableName" />.`last_modified_by` = #{lastModifiedBy}
+    </sql>
+    
+     <sql id="createdBy">
+        <include refid="albumTableName" />.`created_by` = #{createdBy}
+    </sql>
+
+    <sql id="nextId">
+        SELECT COALESCE(MAX(`id`) + 1, 1)
+        FROM
+        <include refid="albumTableName" />
+    </sql>
+
+    <sql id="albumLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getNextId" resultType="long">
+        <include refid="nextId" />
+    </select>
+
+    <select id="getAll" parameterType="map" resultMap="albumResultMap">
+        SELECT
+        <include refid="albumColumnsFiltered" />
+        FROM 
+        album
+        LEFT JOIN
+        album_artists
+        ON
+        album_artists.`album_id` = album.`id`
+        LEFT JOIN
+        artist
+        ON
+        album_artists.`artist_id` = artist.`id`
+        <where>
+        	<trim suffixOverrides="AND">
+        		<if test="publishedContentOnly == true">
+        			album.show = 1 AND
+        		</if>
+        		<if test="albumIdsToExclude != null">
+	    			album.`id` NOT IN 
+	    			<foreach collection="albumIdsToExclude" item="item" index="index" open="(" separator="," close=")">
+	    				#{item}
+	    			</foreach>
+	    			AND
+	    		</if>
+	        	<if test="filterByDisplayPosition == true">
+	        		album.`display_position` IS
+	        		<if test="displayPositionIsNotNull == true">
+	        			NOT
+	        		</if>
+	        		NULL AND
+	        	</if>
+	        	<if test="keyword != null">
+	        	(
+	        		album.`id` LIKE CONCAT('%', #{keyword}, '%') 
+	        		OR
+				    album.`name` LIKE CONCAT('%', #{keyword}, '%')
+				    OR
+				    artist.`name` LIKE CONCAT('%', #{keyword}, '%')
+			     )
+			     AND
+	        	</if>
+	        	<if test="contentProviderId != null">
+        			album.content_provider_id = #{contentProviderId}
+        		</if>
+        	</trim>
+        </where>
+        ORDER BY 
+        -<include refid="albumTableName" />.`display_position` DESC, 
+        <include refid="albumTableName" />.`record_last_update` DESC 
+        <include refid="albumLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getAllByLanguageId" parameterType="map" resultMap="albumResultMap">
+        SELECT
+        <include refid="albumColumnsFiltered" />
+        FROM
+        <include refid="albumTableName" />
+        LEFT JOIN <include refid="albumTranslationsTableName" /> 
+        ON 
+        <include refid="albumTableName" />.`id` = <include refid="albumTranslationsTableName" />.`album_id`
+		LEFT JOIN
+		album_artists
+		ON
+		album_artists.`album_id` = album.`id`
+		LEFT JOIN
+		artist
+		ON
+		album_artists.`artist_id` = artist.`id`
+		<where>
+			<trim suffixOverrides="AND">
+				<if test="publishedContentOnly == true">
+        			album.show = 1 AND
+        		</if>
+				<if test="languageId != null">
+					<include refid="albumTranslationsTableName" />.`language_id` = #{languageId} AND
+				</if>
+				<if test="albumIdsToExclude != null">
+	    			<include refid="albumTableName" />.`id` NOT IN 
+	    			<foreach collection="albumIdsToExclude" item="item" index="index" open="(" separator="," close=")">
+	    				#{item}
+	    			</foreach>
+	    			AND
+	    		</if>
+				<if test="filterByDisplayPosition == true">
+					<include refid="albumTranslationsTableName" />.`display_order` IS
+					<if test="displayPositionIsNotNull == true">
+						NOT
+					</if>
+					 NULL AND
+				</if>
+				<if test="keyword != null">
+				(
+					<include refid="albumTableName" />.`name` LIKE CONCAT('%',#{keyword},'%')
+					OR
+					artist.name LIKE CONCAT('%',#{keyword},'%')
+				)
+				AND
+				</if>
+				<if test="contentProviderId != null">
+        			album.content_provider_id = #{contentProviderId}
+        		</if>
+			</trim>
+		</where>       
+        ORDER BY 
+       	-<include refid="albumTranslationsTableName" />.`display_order` DESC, 
+       	<include refid="albumTranslationsTableName" />.`record_last_update` DESC
+        <include refid="albumLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByRecordLabelId" parameterType="map" resultMap="albumResultMap">
+        SELECT
+        <include refid="albumColumns" />
+        FROM
+        <include refid="albumTableName" />
+        WHERE
+        <include refid="recordLabelId">
+            <property name="recordLabelId" value="#{recordLabelId}" />
+        </include>
+        <include refid="albumOrderByDisplayPosition" />
+        <include refid="albumLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByArtistId" parameterType="map" resultMap="albumResultMap">
+        SELECT
+        <include refid="albumColumns" />
+        FROM
+        <include refid="albumTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.AlbumArtistMapper.albumArtistTableName" />
+        ON
+        <include refid="albumTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.AlbumArtistMapper.albumArtistTableName" />.`album_id`
+        WHERE
+        <include refid="com.unified.music.core.dao.mapper.AlbumArtistMapper.albumArtistTableName" />.`artist_id` = #{artistId}
+        <if test="publishedContentOnly == true">
+        	AND
+        	<include refid="albumTableName" />.`show` = 1
+        </if>
+        <include refid="albumOrderByDisplayPosition" />
+        <include refid="albumLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByGenreId" parameterType="map" resultMap="albumResultMap">
+        SELECT
+        <include refid="albumColumns" />
+        FROM
+        <include refid="albumTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.AlbumGenreMapper.albumGenreTableName" />
+        ON
+        <include refid="albumTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.AlbumGenreMapper.albumGenreTableName" />.`album_id`
+        WHERE
+        <include refid="com.unified.music.core.dao.mapper.AlbumGenreMapper.albumGenreTableName" />.`genre_id` = #{genreId}
+        <include refid="albumOrderByDisplayPosition" />
+        <include refid="albumLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByTagId" parameterType="map" resultMap="albumResultMap">
+        SELECT
+        <include refid="albumColumns" />
+        FROM
+        <include refid="albumTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.AlbumTagMapper.albumTagTableName" />
+        ON
+        <include refid="albumTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.AlbumTagMapper.albumTagTableName" />.`album_id`
+        WHERE
+        <include refid="com.unified.music.core.dao.mapper.AlbumTagMapper.albumTagTableName" />.`tag_id` = #{tagId}
+        <include refid="albumOrderByDisplayPosition" />
+        <include refid="albumLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getByUpcCode" parameterType="map" resultMap="albumResultMap">
+        SELECT
+        <include refid="albumColumns" />
+        FROM
+        <include refid="albumTableName" />
+        <where>
+        <if test="upcCode !=null">
+       		<include refid="upcCode">
+           		<property name="upcCode" value="#{upcCode}" />
+       		</include>
+        </if>
+        </where>
+        <include refid="albumOrderByDisplayPosition" />
+    </select>
+    
+    <select id="getFiltered" parameterType="map" resultMap="albumResultMap">
+        SELECT
+	        <include refid="albumColumnsFiltered" />
+	        <if test="realTimeSearch == true and keyword != null">
+	        	,
+	        	MATCH(album.name) AGAINST (#{keyword} IN NATURAL LANGUAGE MODE) as albumScore
+	        </if>
+        FROM
+        <if test="keyword != null and realTimeSearch != true">
+        	(SELECT id FROM sphinx_album WHERE `query`=CONCAT("*", #{keyword}, "*;mode=any;limit=20000000") ) AS sa 
+        	LEFT JOIN album ON (album.id = sa.id) 
+        </if>
+        <if test="keyword == null or realTimeSearch == true">
+        	album
+        </if>
+        LEFT JOIN <include refid="albumTranslationsTableName" /> ON <include refid="albumTranslationsTableName" />.`album_id` = <include refid="albumTableName" />.`id`
+        <where>
+        	<trim suffixOverrides="AND">
+        		<if test="orderedOnly == true">
+                    <include refid="albumTableName" />.`display_position` IS NOT NULL AND
+                </if>
+                <if test="publishedContentOnly == true">
+        			album.show = 1 AND
+        		</if>
+        		<if test="realTimeSearch == true and keyword != null">
+               		( album.id = #{keyword, jdbcType=INTEGER} OR
+               		  MATCH(album.name) AGAINST (#{keyword} IN NATURAL LANGUAGE MODE) OR
+               		  album_translations.name_hex LIKE CONCAT("%", #{keyword}, "%") OR
+               		  album.`created_by` LIKE CONCAT("%", #{keyword}, "%") OR
+               		  album.`last_modified_by` LIKE CONCAT("%", #{keyword}, "%") OR
+               		  album.`year_released` LIKE CONCAT("%", #{keyword}, "%")
+               		) AND
+               </if>
+                <if test="contentProviderId != null">
+        		    album.content_provider_id = #{contentProviderId} AND
+        	   </if>				
+        	</trim>
+        </where>
+        <if test="realTimeSearch == true and keyword != null">
+        	ORDER BY albumScore DESC
+        </if>
+		<if test="orderByDisplayPosition != null and orderByDisplayPosition == true and keyword == null">
+        	<include refid="albumOrderByDisplayPosition" />
+        </if>
+        <include refid="albumLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getAlbumsByKeyword" parameterType="map" resultMap="albumResultMap">
+    	SELECT
+    	<include refid="albumColumnsFiltered" />
+    	FROM
+    	<include refid="albumTableName" />
+    	LEFT JOIN <include refid="albumTranslationsTableName" /> ON <include refid="albumTranslationsTableName" />.`album_id` = <include refid="albumTableName" />.`id`
+    	<where>
+    		<trim suffixOverrides="AND">
+    			<if test="keyword != null">
+    			(
+    				<include refid="albumTableName" />.`name` LIKE CONCAT('%',#{keyword},'%') OR
+    				UNHEX(<include refid="albumTranslationsTableName" />.`name_hex`) LIKE CONCAT('%',#{keyword},'%')
+    			)
+    			AND
+    			</if>
+    			<if test="publishedContentOnly == 1">
+    				album.show = 1 AND
+    			</if>
+    			<if test="languageId != null">
+	    			album_translations.`language_id` = #{languageId} AND
+	    		</if>
+    		</trim>
+    	</where>
+    	<include refid="albumLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="countAlbumsByKeyword" parameterType="map" resultType="int">
+    	SELECT COUNT(<include refid="albumColumnsFiltered" />)
+    	FROM
+    	<include refid="albumTableName" />
+    	LEFT JOIN <include refid="albumTranslationsTableName" /> ON <include refid="albumTranslationsTableName" />.`album_id` = <include refid="albumTableName" />.`id`
+    	<where>
+    		<trim suffixOverrides="AND">
+    			<include refid="albumTableName" />.`show` = 1 AND
+    			<if test="keyword != null">
+    			(
+    				<include refid="albumTableName" />.`name` LIKE CONCAT('%',#{keyword},'%') OR
+    				UNHEX(<include refid="albumTranslationsTableName" />.`name_hex`) LIKE CONCAT('%',#{keyword},'%')
+    			)
+    			</if>
+    			<!-- TODO Add "languageId" -->
+    		</trim>
+    	</where>
+    </select>
+
+    <select id="countAll" parameterType="map" resultType="int">
+		SELECT 
+		COUNT(DISTINCT(album.`id`))
+        FROM 
+        album
+		LEFT JOIN
+        album_artists
+        ON
+        album_artists.`album_id` = album.`id`
+        LEFT JOIN
+        artist
+        ON
+        album_artists.`artist_id` = artist.`id`
+        <where>
+        	<trim suffixOverrides="AND">
+        		<if test="publishedContentOnly == true">
+        			album.show = 1 AND
+        		</if>
+        		<if test="albumIdsToExclude != null">
+	    			album.`id` NOT IN 
+	    			<foreach collection="albumIdsToExclude" item="item" index="index" open="(" separator="," close=")">
+	    				#{item}
+	    			</foreach>
+	    			AND
+	    		</if>
+	        	<if test="filterByDisplayPosition == true">
+	        		album.`display_position` IS
+	        		<if test="displayPositionIsNotNull == true">
+	        			NOT
+	        		</if>
+	        		NULL AND
+	        	</if>
+	        	<if test="keyword != null">
+	        	(
+	        	      album.`id` LIKE CONCAT('%', #{keyword}, '%') 
+	        		  OR
+				      album.`name` LIKE CONCAT('%', #{keyword}, '%')
+				      OR
+				      artist.`name` LIKE CONCAT('%', #{keyword}, '%')
+			     ) 
+			     AND
+	        	</if>
+	        	<if test="contentProviderId != null">
+        		    album.content_provider_id = #{contentProviderId} AND
+        	    </if>
+        	</trim>
+        </where>
+    </select>
+    
+    <select id="countAllByLanguageId" parameterType="map" resultType="int">
+		SELECT 
+		COUNT(DISTINCT(<include refid="albumTableName" />.`id`)) 
+		FROM
+        <include refid="albumTableName" />
+        LEFT JOIN <include refid="albumTranslationsTableName" /> 
+        ON 
+        <include refid="albumTableName" />.`id` = <include refid="albumTranslationsTableName" />.`album_id`
+		LEFT JOIN
+		album_artists
+		ON
+		album_artists.`album_id` = album.`id`
+		LEFT JOIN
+		artist
+		ON
+		album_artists.`artist_id` = artist.`id`
+		<where>
+			<trim suffixOverrides="AND">
+				<if test="publishedContentOnly == true">
+        			album.show = 1 AND
+        		</if>
+        		<if test="languageId != null">
+					<include refid="albumTranslationsTableName" />.`language_id` = #{languageId} AND
+				</if>
+        		<if test="albumIdsToExclude != null">
+	    			album.`id` NOT IN 
+	    			<foreach collection="albumIdsToExclude" item="item" index="index" open="(" separator="," close=")">
+	    				#{item}
+	    			</foreach>
+	    			AND
+	    		</if>
+				<if test="filterByDisplayPosition == true">
+					<include refid="albumTranslationsTableName" />.`display_order` IS
+					<if test="displayPositionIsNotNull == true">
+						NOT
+					</if>
+					 NULL AND
+				</if>
+				<if test="keyword != null">
+				(
+					<include refid="albumTableName" />.`name` LIKE CONCAT('%',#{keyword},'%')
+					OR
+					artist.name LIKE CONCAT('%',#{keyword},'%')
+				)
+				AND
+				</if>
+	        	<if test="contentProviderId != null">
+        		    album.content_provider_id = #{contentProviderId} AND
+        	    </if>
+			</trim>
+		</where>   
+    </select>
+    
+    <select id="countByNameArtistAndExcludeId" parameterType="map" resultType="int">
+        SELECT COUNT(DISTINCT(a.id))
+        FROM album a 
+        LEFT JOIN album_artists aa ON (a.id = aa.album_id)        
+        WHERE a.name = #{name} AND aa.artist_id = #{artistId} AND a.id != #{excludeId};
+    </select>
+    
+    <select id="countByNameAndExcludeId" parameterType="map" resultType="int">
+        SELECT COUNT(DISTINCT(a.id))
+        FROM album a      
+        WHERE a.name = #{name}  
+        <if test="excludeId != null">
+        AND
+	        a.id != #{excludeId};
+        </if>
+    </select>
+
+    <select id="countByRecordLabelId" parameterType="map" resultType="int">
+        SELECT COUNT(id) FROM
+        <include refid="albumTableName" />
+        WHERE
+        <include refid="recordLabelId">
+            <property name="recordLabelId" value="#{recordLabelId}" />
+        </include>
+    </select>
+
+    <select id="countByArtistId" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="albumTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.AlbumArtistMapper.albumArtistTableName" />
+        ON
+        <include refid="albumTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.AlbumArtistMapper.albumArtistTableName" />.`album_id`
+        WHERE
+        <include refid="com.unified.music.core.dao.mapper.AlbumArtistMapper.albumArtistTableName" />.`artist_id` = #{artistId}
+        <if test="publishedContentOnly == true">
+        	AND
+        	<include refid="albumTableName" />.`show` = 1
+        </if>
+    </select>
+
+    <select id="countByGenreId" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="albumTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.AlbumGenreMapper.albumGenreTableName" />
+        ON
+        <include refid="albumTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.AlbumGenreMapper.albumGenreTableName" />.`album_id`
+        WHERE
+        <include refid="com.unified.music.core.dao.mapper.AlbumGenreMapper.albumGenreTableName" />.`genre_id` = #{genreId}
+    </select>
+
+    <select id="countByTagId" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="albumTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.AlbumTagMapper.albumTagTableName" />
+        ON
+        <include refid="albumTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.AlbumTagMapper.albumTagTableName" />.`album_id`
+        WHERE
+        <include refid="com.unified.music.core.dao.mapper.AlbumTagMapper.albumTagTableName" />.`tag_id` = #{tagId}
+    </select>
+    
+    <select id="countFiltered" parameterType="map" resultType="int">
+        SELECT COUNT(DISTINCT(album.`id`)) 
+        FROM
+        <if test="keyword != null and realTimeSearch != true">
+        	(SELECT id FROM sphinx_album WHERE `query`=CONCAT("*", #{keyword}, "*;mode=any;limit=20000000") ) AS sa 
+        	LEFT JOIN album ON (album.id = sa.id) 
+        </if>
+        <if test="keyword == null or realTimeSearch == true">
+        	album
+        </if>
+        LEFT JOIN <include refid="albumTranslationsTableName" /> ON <include refid="albumTranslationsTableName" />.`album_id` = <include refid="albumTableName" />.`id`
+        <where>
+        	<trim suffixOverrides="AND">
+        		<if test="orderedOnly != null and orderedOnly == true">
+        			<include refid="albumTableName" />.`display_position` IS NOT NULL AND
+        		</if>
+        		<if test="publishedContentOnly == true">
+        			album.show = 1 AND
+        		</if>
+        		<if test="realTimeSearch == true and keyword != null">
+               		( album.id = #{keyword, jdbcType=INTEGER} OR
+               		  MATCH(album.name) AGAINST (#{keyword} IN NATURAL LANGUAGE MODE) OR
+               		  album_translations.name_hex LIKE CONCAT("%", #{keyword}, "%") OR
+               		  album.`created_by` LIKE CONCAT("%", #{keyword}, "%") OR
+               		  album.`last_modified_by` LIKE CONCAT("%", #{keyword}, "%") OR
+               		  album.`year_released` LIKE CONCAT("%", #{keyword}, "%") 
+               		) AND
+               </if>
+               <if test="contentProviderId != null">
+            	album.content_provider_id = #{contentProviderId} AND
+               </if>
+            </trim>
+        </where>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="albumResultMap">
+        SELECT
+        <include refid="albumColumns" />
+        FROM
+        <include refid="albumTableName" />
+        WHERE
+        <include refid="albumId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getByName" parameterType="map" resultMap="albumResultMap">
+        SELECT
+        <include refid="albumColumns" />
+        FROM
+        <include refid="albumTableName" />
+        WHERE
+        <include refid="albumName">
+            <property name="name" value="#{name}" />
+        </include>
+    </select>
+ 
+    <insert id="insert" parameterType="com.unified.music.entities.album.Album"
+			useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="albumTableName" />
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            `name`,
+            `prompt_file`,
+            `year_released`,
+            `description`,
+            `upc_code`,
+            `recommended`,
+            `display_position`,
+            `show`,
+            `content_provider_id`,
+            `record_label_id`,
+            `last_modified_by`,
+            `created_by`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="prompt.promptFile != null">
+                    #{prompt.promptFile},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="yearReleased != null">
+                    #{yearReleased},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="description != null">
+                    #{description},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="upcCode != null">
+                    #{upcCode},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recommended != null">
+                    #{recommended},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="displayPosition != null">
+                    #{displayPosition},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="show != null">
+                    #{show},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            #{contentProviderId},
+            <choose>
+                <when test="recordLabel != null">
+                    #{recordLabel.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="lastModifiedBy != null">
+                    #{lastModifiedBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="createdBy != null">
+                    #{createdBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.album.Album">
+        UPDATE
+        <include refid="albumTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+            `year_released` = #{yearReleased},
+            `description` = #{description},
+            <if test="upcCode != null">
+            	`upc_code` = #{upcCode},
+            </if>
+            <if test="recommended != null">
+                `recommended` = #{recommended},
+            </if>
+            <if test="show != null">
+                `show` = #{show},
+            </if>
+            `display_position` = #{displayPosition},
+
+            <choose>
+                <when test="recordLabel != null">
+                    `record_label_id` = #{recordLabel.id},
+                </when>
+                <otherwise>
+                    `record_label_id` = null,
+                </otherwise>
+            </choose>
+            `record_last_update` = NOW(),
+            <if test="lastModifiedBy != null">
+                `last_modified_by` = #{lastModifiedBy},
+            </if>
+        </trim>
+        WHERE
+        <include refid="albumId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="reorder" parameterType="com.unified.music.entities.album.Album">
+        UPDATE
+        <include refid="albumTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="displayPosition != null">
+                `display_position` = #{displayPosition},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="albumId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="unassignRecordLabel" parameterType="com.unified.music.entities.recordlabel.RecordLabel">
+        UPDATE
+        <include refid="albumTableName" />
+        SET
+        `record_label_id` = null,
+        `record_last_update` = NOW()
+        WHERE `record_label_id` = #{id}
+    </update>
+
+    <update id="resetDisplayPositionAll">
+        UPDATE
+        <include refid="albumTableName" />
+        SET
+        `display_position` = null,
+        `record_last_update` = NOW()
+    </update>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="albumTableName" />
+        WHERE
+        <include refid="albumId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+    
+    <select id="getFlattenAlbumByContentId" parameterType="map" resultMap="flatAlbumResultMap">
+        SELECT album.id, album.name, album_pictures.picture_file AS albumImageUrl FROM album
+		LEFT JOIN content_albums ON content_albums.album_id = album.id
+		LEFT JOIN (
+		WITH album_pictures AS (
+		  SELECT album_pictures.*, ROW_NUMBER() OVER (PARTITION BY album_id ORDER BY picture_type ASC) AS rn
+		  FROM album_pictures album_pictures
+		)
+		SELECT album_id, picture_file FROM album_pictures album_pictures
+		WHERE album_pictures.rn = 1) album_pictures ON album_pictures.album_id = album.id
+		WHERE content_albums.content_id = #{id}
+    </select>
+
+</mapper>

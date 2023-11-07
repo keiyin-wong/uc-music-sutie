@@ -1,0 +1,747 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.DownloadedBundleMapper">
+
+    <resultMap id="downloadedBundleResultMap" type="com.unified.music.entities.downloadedbundle.DownloadedBundle">
+        <id property="id" column="id" />
+        <result property="profileMsisdn" column="profileMsisdn" />
+        <result property="gifterMsisdn" column="gifterMsisdn" />
+        <result property="transactionId" column="transactionId" />
+        <result property="bundle.id" column="bundleId" />
+        <result property="activationStatus" column="activationStatus" typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler" />
+        <result property="downloadDate" column="downloadDate" />
+        <result property="downloadChannel" column="downloadChannel" />
+        <result property="downloadPrice.id" column="downloadPriceId" />
+        <result property="downloadPriceDescription" column="downloadPriceDescription" />
+        <result property="downloadPriceValue" column="downloadPriceValue" />
+        <result property="errorCode" column="errorCode" />
+        <result property="errorDescription" column="errorDescription" />
+        <result property="renewable" column="renewable" />
+        <result property="renewalPrice.id" column="renewalPriceId" />
+        <result property="dayLifecycle" column="dayLifecycle" />
+        <result property="reminderDate" column="reminderDate" />
+        <result property="expiryDate" column="expiryDate" />
+        <result property="campaignId" column="campaignId" />
+        <result property="remark1" column="remark1" />
+        <result property="remark2" column="remark2" />
+        <result property="remark3" column="remark3" />
+        <result property="remark4" column="remark4" />
+        <result property="remark5" column="remark5" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <result property="renewalPriceValue" column="renewalPriceValue" />
+        <collection property="collectionEntries" column="id" select="com.unified.music.profile.dao.mapper.CollectionMapper.getCollectionEntryByProfileDownloadedBundleId" />
+        <collection property="renewalList" column="id" select="com.unified.music.profile.dao.mapper.DownloadedBundleRenewalMapper.getByDownloadedBundleId" />
+    </resultMap>
+
+    <sql id="downloadedBundleTableName">
+        `downloaded_bundle`
+    </sql>
+
+    <sql id="downloadedBundleArchivedTableName">
+        `downloaded_bundle_archived`
+    </sql>
+    
+    <sql id="downloadedBundleLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+    
+    <sql id="orderByAscDownloadDate">
+		ORDER BY <include refid="downloadedBundleTableName" />.`download_date` ASC
+	</sql>
+	
+	<sql id="orderByDescDownloadDate">
+		ORDER BY <include refid="downloadedBundleTableName" />.`download_date` DESC
+	</sql>
+
+    <sql id="downloadedBundleColumns">
+        downloaded_bundle.`id` AS `id`,
+        downloaded_bundle.`profile_msisdn` AS `profileMsisdn`,
+        downloaded_bundle.`gifter_msisdn` AS `gifterMsisdn`,
+        downloaded_bundle.`transaction_id` AS `transactionId`,
+        downloaded_bundle.`bundle_id` AS `bundleId`,
+        downloaded_bundle.`activation_status` AS `activationStatus`,
+        downloaded_bundle.`download_date` AS `downloadDate`,
+        downloaded_bundle.`download_channel` AS `downloadChannel`,
+        downloaded_bundle.`download_price_id` AS `downloadPriceId`,
+        downloaded_bundle.`download_price_description` AS `downloadPriceDescription`,
+        downloaded_bundle.`download_price_value` AS `downloadPriceValue`,
+        downloaded_bundle.`download_error_code` AS `errorCode`,
+        downloaded_bundle.`download_error_description` AS `errorDescription`,
+        downloaded_bundle.`renewable` AS `renewable`,
+        downloaded_bundle.`renewal_price_id` AS `renewalPriceId`,
+        downloaded_bundle.`day_lifecycle` AS `dayLifecycle`,
+        downloaded_bundle.`reminder_date` AS `reminderDate`,
+        downloaded_bundle.`expiry_date` AS `expiryDate`,
+        downloaded_bundle.`expiry_date` AS `expiryDate`,        
+        downloaded_bundle.`campaign_id` AS `campaignId`,
+        downloaded_bundle.`remark_1` AS `remark1`,
+        downloaded_bundle.`remark_2` AS `remark2`,
+        downloaded_bundle.`remark_3` AS `remark3`,
+        downloaded_bundle.`remark_4` AS `remark4`,
+        downloaded_bundle.`remark_5` AS `remark5`,
+        downloaded_bundle.`record_create_date` AS `recordCreateDate`,
+        downloaded_bundle.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="profileMsisdn">
+        <include refid="downloadedBundleTableName" />.`profile_msisdn` = #{profileMsisdn}
+    </sql>
+
+    <sql id="bundleId">
+        <include refid="downloadedBundleTableName" />.`bundle_id` = #{bundleId}
+    </sql>
+
+    <sql id="downloadedBundleId">
+        <include refid="downloadedBundleTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="downloadedBundleTransactionId">
+        <include refid="downloadedBundleTableName" />.`transaction_id` = #{transactionId}
+    </sql>
+    
+    <select id="getFiltered" parameterType="map" resultMap="downloadedBundleResultMap">
+    	SELECT
+    	<include refid="downloadedBundleColumns" />
+    	, IF(downloaded_bundle.renewable = 0, 0, price.`value`) AS `renewalPriceValue`
+    	FROM
+    	`downloaded_bundle` 
+    	LEFT JOIN music_suite_core.price ON (downloaded_bundle.renewal_price_id = price.id)
+    	<where>
+    		(
+    		downloaded_bundle.`activation_status` = 1
+    		OR
+    		downloaded_bundle.`activation_status` = 2
+    		)
+    		AND
+    		<trim suffixOverrides="AND">
+    			downloaded_bundle.`profile_msisdn` = #{profileMsisdn} AND
+    			<if test="startDate != null">
+	        		downloaded_bundle.`download_date` &gt;= #{startDate, jdbcType=DATE} AND
+	        	</if>
+	        	<if test="endDate != null">
+	        		#{endDate, jdbcType=DATE} &gt;= downloaded_bundle.`download_date` AND
+	        	</if>
+    		</trim>
+    	</where>
+		<if test="sortByAscOrder != null">
+			<if test="sortByAscOrder == true">
+				<include refid="orderByAscDownloadDate" />
+			</if>
+			<if test="sortByAscOrder == false">
+				<include refid="orderByDescDownloadDate" />
+			</if>
+		</if>
+    	<include refid="downloadedBundleLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="countFiltered" parameterType="map" resultType="int">
+    	SELECT
+    	COUNT(<include refid="downloadedBundleTableName" />.`id`)
+    	FROM
+    	<include refid="downloadedBundleTableName" />
+    	<where>
+    	    (
+    		<include refid="downloadedBundleTableName" />.`activation_status` = 1 
+    		OR
+    		<include refid="downloadedBundleTableName" />.`activation_status` = 2
+    		)
+    		AND
+    		<trim suffixOverrides="AND">
+    			downloaded_bundle.`profile_msisdn` = #{profileMsisdn} AND
+    			<if test="startDate != null">
+	        		downloaded_bundle.`download_date` &gt;= #{startDate, jdbcType=DATE} AND
+	        	</if>
+	        	<if test="endDate != null">
+	        		#{endDate, jdbcType=DATE} &gt;= downloaded_bundle.`download_date` AND
+	        	</if>
+    		</trim>
+    	</where>
+    </select>
+
+    <select id="getByProfileMsisdn" parameterType="map" resultMap="downloadedBundleResultMap">
+        SELECT
+        <include refid="downloadedBundleColumns" />
+        FROM
+        <include refid="downloadedBundleTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+    </select>
+
+    <select id="getByProfileMsisdnAndBundleId" parameterType="map" resultMap="downloadedBundleResultMap">
+        SELECT
+        <include refid="downloadedBundleColumns" />
+        FROM
+        <include refid="downloadedBundleTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="bundleId">
+            <property name="bundleId" value="#{bundleId}" />
+        </include>
+    </select>
+
+    <select id="getByBundleId" parameterType="map" resultMap="downloadedBundleResultMap">
+        SELECT
+        <include refid="downloadedBundleColumns" />
+        FROM
+        <include refid="downloadedBundleTableName" />
+        WHERE
+        <include refid="bundleId">
+            <property name="bundleId" value="#{bundleId}" />
+        </include>
+    </select>
+
+    <select id="getByProfileMsisdnAndId" parameterType="map" resultMap="downloadedBundleResultMap">
+        SELECT
+        <include refid="downloadedBundleColumns" />
+        FROM
+        <include refid="downloadedBundleTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="downloadedBundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="downloadedBundleResultMap">
+        SELECT
+        <include refid="downloadedBundleColumns" />
+        FROM
+        <include refid="downloadedBundleTableName" />
+        WHERE
+        <include refid="downloadedBundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getByTransactionId" parameterType="map" resultMap="downloadedBundleResultMap">
+        SELECT
+        <include refid="downloadedBundleColumns" />
+        FROM
+        <include refid="downloadedBundleTableName" />
+        WHERE
+        <include refid="downloadedBundleTransactionId">
+            <property name="transactionId" value="#{transactionId}" />
+        </include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.downloadedbundle.DownloadedBundle"
+        useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="downloadedBundleTableName" />
+        (
+        <trim suffixOverrides=",">
+            `profile_msisdn`,
+            `gifter_msisdn`,
+            `transaction_id`,
+            `bundle_id`,
+            `download_date`,
+            `download_channel`,
+            `download_price_id`,
+            `download_price_description`,
+            `download_price_value`,
+            `download_error_code`,
+            `download_error_description`,
+            `renewable`,
+            `renewal_price_id`,
+            `day_lifecycle`,
+            `reminder_date`,
+            `expiry_date`,
+            `campaign_id`,
+            `remark_1`,
+            `remark_2`,
+            `remark_3`,
+            `remark_4`,
+            `remark_5`
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="profileMsisdn != null">
+                    #{profileMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="gifterMsisdn != null">
+                    #{gifterMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="transactionId != null">
+                    #{transactionId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="bundle.id != null">
+                    #{bundle.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadDate != null">
+                    #{downloadDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadChannel != null">
+                    #{downloadChannel},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadPrice.id != null">
+                    #{downloadPrice.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadPriceDescription != null">
+                    #{downloadPriceDescription},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadPriceValue != null">
+                    #{downloadPriceValue},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="errorCode != null">
+                    #{errorCode.value},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="errorDescription != null">
+                    #{errorDescription},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="renewable != null">
+                    #{renewable},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="renewalPrice.id != null">
+                    #{renewalPrice.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="dayLifecycle != null">
+                    #{dayLifecycle},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="reminderDate != null">
+                    #{reminderDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="expiryDate != null">
+                    #{expiryDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="campaignId != null">
+                    #{campaignId},
+                </when>
+                <otherwise>
+                    -1,
+                </otherwise>
+            </choose>
+            #{remark1},#{remark2},#{remark3},#{remark4},#{remark5}
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.downloadedbundle.DownloadedBundle">
+        UPDATE
+        <include refid="downloadedBundleTableName" />
+        SET
+        <trim suffixOverrides=",">
+			<if test="profileMsisdn != null">
+                `profile_msisdn` = #{profileMsisdn},
+            </if>
+            <if test="renewable != null">
+                `renewable` = #{renewable},
+            </if>
+            <if test="renewalPrice.id != null">
+                `renewal_price_id` = #{renewalPrice.id},
+            </if>
+            <if test="reminderDate != null">
+                `reminder_date` = #{reminderDate},
+            </if>
+            `day_lifecycle` = #{dayLifecycle},
+            `expiry_date` = #{expiryDate},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="downloadedBundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="callbackUpdate" parameterType="com.unified.music.entities.downloadedbundle.DownloadedBundle">
+        UPDATE
+        <include refid="downloadedBundleTableName" />
+        SET
+        <trim suffixOverrides=",">
+            `download_error_code` = #{errorCode.value},
+            `download_error_description` = #{errorDescription},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="downloadedBundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="deactivate" parameterType="com.unified.music.entities.downloadedbundle.DownloadedBundle">
+        UPDATE
+        <include refid="downloadedBundleTableName" />
+        SET
+        <trim suffixOverrides=",">
+            `activation_status` = 0,
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="downloadedBundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="activate" parameterType="com.unified.music.entities.downloadedbundle.DownloadedBundle">
+        UPDATE
+        <include refid="downloadedBundleTableName" />
+        SET
+        <trim suffixOverrides=",">
+            `activation_status` = 1,
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="downloadedBundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="suspend" parameterType="com.unified.music.entities.downloadedbundle.DownloadedBundle">
+        UPDATE
+        <include refid="downloadedBundleTableName" />
+        SET
+        <trim suffixOverrides=",">
+            `activation_status` = 2,
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="downloadedBundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteByProfileMsisdnAndId" parameterType="map">
+        DELETE FROM
+        <include refid="downloadedBundleTableName" />
+        WHERE
+        <include refid="profileMsisdn">
+            <property name="profileMsisdn" value="#{profileMsisdn}" />
+        </include>
+        AND
+        <include refid="downloadedBundleId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+    
+    <delete id="deleteArchiveByProfileMsisdn" parameterType="map">
+        DELETE FROM
+        downloaded_bundle_archived
+        WHERE profile_msisdn = #{profileMsisdn}
+    </delete>
+    
+    <delete id="deleteByProfileMsisdn" parameterType="map">
+        DELETE FROM
+        downloaded_bundle
+        WHERE profile_msisdn = #{profileMsisdn}
+    </delete>
+    
+    <select id="getArchiveCountByProfileMsisdnAndBundleId" parameterType="map" resultType="int">
+        SELECT COUNT(id) FROM downloaded_bundle_archived
+		WHERE profile_msisdn = #{profileMsisdn} AND bundle_id = #{bundleId};
+    </select>
+    
+    <select id="getArchiveCountByProfileMsisdnBundleIdAndCooldown" parameterType="map" resultType="int">
+        SELECT COUNT(id) FROM downloaded_bundle_archived
+		WHERE profile_msisdn = #{profileMsisdn} AND bundle_id = #{bundleId} 
+		AND record_archived_date &gt; CONCAT(DATE(DATE_SUB(NOW(), INTERVAL #{cooldown} DAY)), ' 00:00:00');
+    </select>
+
+    <insert id="archive" parameterType="com.unified.music.entities.downloadedbundle.DownloadedBundle">
+        INSERT INTO
+        <include refid="downloadedBundleArchivedTableName" />
+        (
+        <trim suffixOverrides=",">
+            `id`,
+            `profile_msisdn`,
+            `gifter_msisdn`,
+            `transaction_id`,
+            `bundle_id`,
+            `activation_status`,
+            `download_date`,
+            `download_channel`,
+            `download_price_id`,
+            `download_price_description`,
+            `download_price_value`,
+            `download_error_code`,
+            `download_error_description`,
+            `renewable`,
+            `renewal_price_id`,
+            `day_lifecycle`,
+            `reminder_date`,
+            `expiry_date`,
+            `campaign_id`,
+            `remark_1`,
+            `remark_2`,
+            `remark_3`,
+            `remark_4`,
+            `remark_5`,
+            `record_create_date`,
+            `record_last_update`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="id != null">
+                    #{id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="profileMsisdn != null">
+                    #{profileMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="gifterMsisdn != null">
+                    #{gifterMsisdn},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="transactionId != null">
+                    #{transactionId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="bundle.id != null">
+                    #{bundle.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="activationStatus != null">
+                    #{activationStatus.value},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadDate != null">
+                    #{downloadDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadChannel != null">
+                    #{downloadChannel},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadPrice.id != null">
+                    #{downloadPrice.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadPriceDescription != null">
+                    #{downloadPriceDescription},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadPriceValue != null">
+                    #{downloadPriceValue},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="errorCode != null">
+                    #{errorCode.value},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="errorDescription != null">
+                    #{errorDescription},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="renewable != null">
+                    #{renewable},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="renewalPrice.id != null">
+                    #{renewalPrice.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="dayLifecycle != null">
+                    #{dayLifecycle},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="reminderDate != null">
+                    #{reminderDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="expiryDate != null">
+                    #{expiryDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="campaignId != null">
+                    #{campaignId},
+                </when>
+                <otherwise>
+                    -1,
+                </otherwise>
+            </choose>
+            #{remark1},#{remark2},#{remark3},#{remark4},#{remark5},
+            <choose>
+                <when test="recordCreateDate != null">
+                    #{recordCreateDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recordLastUpdate != null">
+                    #{recordLastUpdate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+</mapper>

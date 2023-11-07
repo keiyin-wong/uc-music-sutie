@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ContentServicePackageMapper">
+
+    <resultMap id="contentServicePackageResultMap" type="com.unified.music.entities.content.ContentServicePackage">
+        <id property="id" column="id" />
+        <result property="servicePackageName" column="servicePackageName"/>
+        <result property="downloadDuration" column="downloadDuration" />
+        <result property="renewalDuration" column="renewalDuration" />
+        <result property="downloadDayLifeCycleUnit" column="downloadDayLifeCycleUnit" />
+        <result property="renewalDayLifeCycleUnit" column="renewalDayLifeCycleUnit" />
+        <association property="downloadPrice" column="downloadPriceId" select="com.unified.music.core.dao.mapper.PriceMapper.getById" />
+        <association property="renewalPrice" column="renewalPriceId" select="com.unified.music.core.dao.mapper.PriceMapper.getById" />
+    </resultMap>
+
+    <sql id="contentServicePackageTableName">
+        `content_service_package`
+    </sql>
+
+    <sql id="contentServicePackageColumns">
+        <include refid="contentServicePackageTableName" />.`id` AS `id`,
+        <include refid="contentServicePackageTableName" />.`service_package_name` AS `servicePackageName`,
+        <include refid="contentServicePackageTableName" />.`download_duration` AS `downloadDuration`,
+        <include refid="contentServicePackageTableName" />.`renewal_duration` AS `renewalDuration`,
+        <include refid="contentServicePackageTableName" />.`download_day_lifecycle_unit` AS `downloadDayLifeCycleUnit`,
+        <include refid="contentServicePackageTableName" />.`renewal_day_lifecycle_unit` AS `renewalDayLifeCycleUnit`,
+        <include refid="contentServicePackageTableName" />.`download_price_id` AS `downloadPriceId`,
+        <include refid="contentServicePackageTableName" />.`renewal_price_id` AS `renewalPriceId`
+    </sql>
+
+    <sql id="contentServicePackageId">
+        <include refid="contentServiceTableName" />.`id` = #{id}
+    </sql>
+    
+    <sql id="contentServicePackageLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+    
+    <select id="getAllByContentServicePackage" parameterType="map" resultMap="contentServicePackageResultMap">
+    	SELECT
+    	<include refid="contentServicePackageColumns"/>
+    	FROM
+    	<include refid="contentServicePackageTableName"/>
+    </select>
+</mapper>

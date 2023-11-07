@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.KeymapPartMapper">
+
+    <resultMap id="keymapPartResultMap" type="com.unified.music.entities.keymap.KeymapPart">
+        <id property="id" column="id" />
+        <result property="keypad" column="keypad" />
+        <result property="repeatLimit" column="repeatLimit" />
+        <association property="collection" column="collectionId" select="com.unified.music.profile.dao.mapper.CollectionMapper.getById" />
+    </resultMap>
+
+    <sql id="keymapPartTableName">
+        `keymap_parts`
+    </sql>
+
+    <sql id="keymapPartColumns">
+        <include refid="keymapPartTableName" />.`id` AS `id`,
+        <include refid="keymapPartTableName" />.`keypad` AS `keypad`,
+        <include refid="keymapPartTableName" />.`collection_id` AS `collectionId`,
+        <include refid="keymapPartTableName" />.`repeat_limit` AS `repeatLimit`
+    </sql>
+
+    <sql id="keymapPartId">
+        <include refid="keymapPartTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="keymapId">
+        <include refid="keymapPartTableName" />.`keymap_id` = #{keymapId}
+    </sql>
+
+    <sql id="collectionId">
+        <include refid="keymapPartTableName" />.`collection_id` = #{collectionId}
+    </sql>
+
+    <select id="getByKeymapId" parameterType="map" resultMap="keymapPartResultMap">
+        SELECT
+        <include refid="keymapPartColumns" />
+        FROM
+        <include refid="keymapPartTableName" />
+        WHERE
+        <include refid="keymapId">
+            <property name="keymapId" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getByCollectionId" parameterType="map" resultMap="keymapPartResultMap">
+        SELECT
+        <include refid="keymapPartColumns" />
+        FROM
+        <include refid="keymapPartTableName" />
+        WHERE
+        <include refid="collectionId">
+            <property name="collectionId" value="#{collectionId}" />
+        </include>
+    </select>
+
+    <insert id="insertByKeymap" parameterType="com.unified.music.entities.keymap.Keymap">
+        INSERT INTO
+        <include refid="keymapPartTableName" />
+        (
+        <trim suffixOverrides=",">
+            `keymap_id`,
+            `keypad`,
+            `collection_id`,
+            `repeat_limit`,
+        </trim>
+        )
+        <foreach collection="keymapPartList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.keypad != null">
+                        #{item.keypad},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.collection != null">
+                        #{item.collection.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.repeatLimit != null">
+                        #{item.repeatLimit},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <delete id="deleteByKeymapId" parameterType="map">
+        DELETE FROM
+        <include refid="keymapPartTableName" />
+        WHERE
+        <include refid="keymapId">
+            <property name="keymapId" value="#{keymapId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="keymapPartTableName" />
+        WHERE
+        <include refid="keymapPartId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByCollectionId" parameterType="map">
+        DELETE FROM
+        <include refid="keymapPartTableName" />
+        WHERE
+        <include refid="collectionId">
+            <property name="collectionId" value="#{collectionId}" />
+        </include>
+    </delete>
+
+</mapper>

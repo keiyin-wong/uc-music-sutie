@@ -1,0 +1,522 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.AdvertisementMapper">
+
+	<cache 
+		  eviction="lru"
+		  flushInterval="300000"
+		  size="1024"
+		  readOnly="true"/>
+
+    <resultMap id="advertisementResultMap" type="com.unified.music.entities.advertisement.Advertisement">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="file" column="file" />
+        <result property="approvalStatus" column="approvalStatus" typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler" />
+        <result property="submittedBy" column="submittedBy" />
+        <result property="approvedDate" column="approvedDate" />
+        <result property="rejectedDate" column="rejectedDate" />
+        <result property="reviewedBy" column="reviewedBy" />
+        <result property="comment" column="comment" />
+        <result property="enabled" column="enabled" />
+        <result property="startSchedule" column="startSchedule" />
+        <result property="endSchedule" column="endSchedule" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <association property="contentProvider" column="contentProviderId" select="com.unified.music.core.dao.mapper.ContentProviderMapper.getById" />
+        <association property="linkedBundle" column="linkedBundleId" select="com.unified.music.core.dao.mapper.BundleMapper.getById" />
+        <association property="linkedContent" column="linkedContentId" select="com.unified.music.core.dao.mapper.ContentMapper.getById" />
+        <association property="targetLanguage" column="targetLanguageId" select="com.unified.music.core.dao.mapper.LanguageMapper.getById" />
+        <collection property="advertisementServiceList" column="id" select="com.unified.music.core.dao.mapper.AdvertisementServiceMapper.getByAdvertisementId" />
+    </resultMap>
+
+    <sql id="advertisementTableName">
+        `advertisement`
+    </sql>
+
+    <sql id="contentProviderId">
+        <include refid="advertisementTableName" />.`content_provider_id` = #{contentProviderId}
+    </sql>
+
+    <sql id="advertisementColumns">
+        <include refid="advertisementTableName" />.`id` AS `id`,
+        <include refid="advertisementTableName" />.`name` AS `name`,
+        <include refid="advertisementTableName" />.`file` AS `file`,
+        <include refid="advertisementTableName" />.`approval_status` AS `approvalStatus`,
+        <include refid="advertisementTableName" />.`submitted_by` AS `submittedBy`,
+        <include refid="advertisementTableName" />.`approved_date` AS `approvedDate`,
+        <include refid="advertisementTableName" />.`rejected_date` AS `rejectedDate`,
+        <include refid="advertisementTableName" />.`reviewed_by` AS `reviewedBy`,
+        <include refid="advertisementTableName" />.`comment` AS `comment`,
+        <include refid="advertisementTableName" />.`content_provider_id` AS `contentProviderId`,
+        <include refid="advertisementTableName" />.`enabled` AS `enabled`,
+        <include refid="advertisementTableName" />.`linked_bundle_id` AS `linkedBundleId`,
+        <include refid="advertisementTableName" />.`linked_content_id` AS `linkedContentId`,
+        <include refid="advertisementTableName" />.`target_language_id` AS `targetLanguageId`,
+        <include refid="advertisementTableName" />.`start_schedule` AS `startSchedule`,
+        <include refid="advertisementTableName" />.`end_schedule` AS `endSchedule`,
+        <include refid="advertisementTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="advertisementTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="advertisementId">
+        <include refid="advertisementTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="linkedBundleId">
+        <include refid="advertisementTableName" />.`linked_bundle_id` = #{linkedBundleId}
+    </sql>
+
+    <sql id="linkedContentId">
+        <include refid="advertisementTableName" />.`linked_content_id` = #{linkedContentId}
+    </sql>
+
+    <sql id="targetLanguageId">
+        <include refid="advertisementTableName" />.`target_language_id` = #{targetLanguageId}
+    </sql>
+
+    <sql id="nextId">
+        SELECT COALESCE(MAX(`id`) + 1, 1)
+        FROM
+        <include refid="advertisementTableName" />
+    </sql>
+
+    <sql id="advertisementLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getNextId" resultType="long" useCache="false">
+        <include refid="nextId" />
+    </select>
+
+    <select id="getAll" parameterType="map" resultMap="advertisementResultMap" useCache="false">
+        SELECT
+        <include refid="advertisementColumns" />
+        FROM
+        <include refid="advertisementTableName" />
+        <include refid="advertisementLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getRandomValidAds" parameterType="map" resultMap="advertisementResultMap" useCache="true">
+        SELECT
+        	<include refid="advertisementColumns" />
+        FROM advertisement
+        WHERE
+        	approval_status = 1 
+        	AND ( NOW() &gt;= start_schedule AND NOW() &lt;= end_schedule ) 
+        LIMIT #{offset}, 1
+    </select>
+
+    <select id="getByContentProviderId" parameterType="map" resultMap="advertisementResultMap" useCache="false">
+        SELECT
+        <include refid="advertisementColumns" />
+        FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>
+        <include refid="advertisementLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByLinkedBundleId" parameterType="map" resultMap="advertisementResultMap" useCache="false">
+        SELECT
+        <include refid="advertisementColumns" />
+        FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="linkedBundleId">
+            <property name="linkedBundleId" value="#{linkedBundleId}" />
+        </include>
+        <include refid="advertisementLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByLinkedContentId" parameterType="map" resultMap="advertisementResultMap" useCache="false">
+        SELECT
+        <include refid="advertisementColumns" />
+        FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="linkedContentId">
+            <property name="linkedContentId" value="#{linkedContentId}" />
+        </include>
+        <include refid="advertisementLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByLinkedBundleIdAndLinkedContentId" parameterType="map" resultMap="advertisementResultMap" useCache="false">
+        SELECT
+        <include refid="advertisementColumns" />
+        FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="linkedBundleId">
+            <property name="linkedBundleId" value="#{linkedBundleId}" />
+        </include>
+        AND
+        <include refid="linkedContentId">
+            <property name="linkedContentId" value="#{linkedContentId}" />
+        </include>
+        <include refid="advertisementLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByTargetLanguageId" parameterType="map" resultMap="advertisementResultMap" useCache="false">
+        SELECT
+        <include refid="advertisementColumns" />
+        FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="targetLanguageId">
+            <property name="targetLanguageId" value="#{targetLanguageId}" />
+        </include>
+        <include refid="advertisementLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="countAll" resultType="int" useCache="false">
+        SELECT COUNT(id) FROM
+        <include refid="advertisementTableName" />
+    </select>
+    
+    <select id="countAllValid" resultType="int" useCache="false">
+        SELECT COUNT(id) FROM advertisement
+        WHERE 
+        	approval_status = 1 
+        	AND ( NOW() &gt;= start_schedule AND NOW() &lt;= end_schedule );
+    </select>
+
+    <select id="countByLinkedBundleId" parameterType="map" resultType="int" useCache="false">
+        SELECT COUNT(*) FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="linkedBundleId">
+            <property name="linkedBundleId" value="#{linkedBundleId}" />
+        </include>
+    </select>
+
+    <select id="countByContentProviderId" parameterType="map" resultType="int" useCache="false">
+        SELECT COUNT(*) FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}"/>
+        </include>
+    </select>
+
+    <select id="countByLinkedContentId" parameterType="map" resultType="int" useCache="false">
+        SELECT COUNT(*) FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="linkedContentId">
+            <property name="linkedContentId" value="#{linkedContentId}" />
+        </include>
+    </select>
+
+    <select id="countByLinkedBundleIdAndLinkedContentId" parameterType="map" resultType="int" useCache="false">
+        SELECT COUNT(*) FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="linkedBundleId">
+            <property name="linkedBundleId" value="#{linkedBundleId}" />
+        </include>
+        AND
+        <include refid="linkedContentId">
+            <property name="linkedContentId" value="#{linkedContentId}" />
+        </include>
+    </select>
+
+    <select id="countByTargetLanguageId" parameterType="map" resultType="int" useCache="false">
+        SELECT COUNT(*) FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="targetLanguageId">
+            <property name="targetLanguageId" value="#{targetLanguageId}" />
+        </include>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="advertisementResultMap" useCache="false">
+        SELECT
+        <include refid="advertisementColumns" />
+        FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="advertisementId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.advertisement.Advertisement"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="advertisementTableName" />
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            `name`,
+            `content_provider_id`,
+            `file`,
+            `linked_bundle_id`,
+            `linked_content_id`,
+            `target_language_id`,
+            `start_schedule`,
+            `end_schedule`,
+            <if test="submittedBy != null">
+                `submitted_by`,
+            </if>
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="contentProvider != null">
+                    #{contentProvider.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="file != null">
+                    #{file},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="linkedBundle != null">
+                    #{linkedBundle.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="linkedContent != null">
+                    #{linkedContent.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="targetLanguage != null">
+                    #{targetLanguage.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="startSchedule != null">
+                    #{startSchedule},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="endSchedule != null">
+                    #{endSchedule},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <if test="submittedBy != null">
+                #{submittedBy},
+            </if>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.advertisement.Advertisement">
+        UPDATE
+        <include refid="advertisementTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            <choose>
+                <when test="contentProvider != null">
+                    `content_provider_id` = #{contentProvider.id},
+                </when>
+                <otherwise>
+                    `content_provider_id` = null,
+                </otherwise>
+            </choose>
+            <if test="file != null">
+                `file` = #{file},
+            </if>
+            <choose>
+                <when test="linkedBundle != null">
+                    `linked_bundle_id` = #{linkedBundle.id},
+                </when>
+                <otherwise>
+                    `linked_bundle_id` = null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="linkedContent != null">
+                    `linked_content_id` = #{linkedContent.id},
+                </when>
+                <otherwise>
+                    `linked_content_id` = null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="targetLanguage != null">
+                    `target_language_id` = #{targetLanguage.id},
+                </when>
+                <otherwise>
+                    `target_language_id` = null,
+                </otherwise>
+            </choose>
+            <if test="startSchedule != null">
+                `start_schedule` = #{startSchedule},
+            </if>
+            <if test="endSchedule != null">
+                `end_schedule` = #{endSchedule},
+            </if>
+            `approval_status` = 0,
+            `approved_date` = NULL,
+            `rejected_date` = NULL,
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="advertisementId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="unassignBundle" parameterType="com.unified.music.entities.bundle.Bundle">
+        UPDATE
+        <include refid="advertisementTableName" />
+        SET
+        `linked_bundle_id` = null,
+        `record_last_update` = NOW()
+        WHERE `linked_bundle_id` = #{id}
+    </update>
+
+    <update id="unassignContent" parameterType="com.unified.music.entities.content.Content">
+        UPDATE
+        <include refid="advertisementTableName" />
+        SET
+        `linked_content_id` = null,
+        `record_last_update` = NOW()
+        WHERE `linked_content_id` = #{id}
+    </update>
+
+    <update id="approve" parameterType="com.unified.music.entities.advertisement.Advertisement">
+        UPDATE
+        <include refid="advertisementTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="reviewedBy != null">
+                `reviewed_by` = #{reviewedBy},
+            </if>
+            <if test="comment != null">
+                `comment` = #{comment},
+            </if>
+            `approval_status` = 1,
+            `approved_date` = NOW(),
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="advertisementId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="reject" parameterType="com.unified.music.entities.advertisement.Advertisement">
+        UPDATE
+        <include refid="advertisementTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="reviewedBy != null">
+                `reviewed_by` = #{reviewedBy},
+            </if>
+            <if test="comment != null">
+                `comment` = #{comment},
+            </if>
+            `approval_status` = 2,
+            `rejected_date` = NOW(),
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="advertisementId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="enableOrDisable" parameterType="com.unified.music.entities.advertisement.Advertisement">
+        UPDATE
+        <include refid="advertisementTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="enabled != null">
+                `enabled` = #{enabled},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="advertisementId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="advertisementId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByContentProviderId" parameterType="map">
+        DELETE FROM
+        <include refid="advertisementTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>
+    </delete>
+
+</mapper>

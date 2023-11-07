@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.RecordedContentServiceMapper">
+
+    <resultMap id="recordedContentServiceResultMap" type="com.unified.music.entities.recordedcontent.RecordedContentService">
+        <id property="serviceId" column="serviceId" />
+    </resultMap>
+
+    <sql id="recordedContentServiceTableName">
+        `recorded_content_services`
+    </sql>
+
+    <sql id="recordedContentServiceColumns">
+        <include refid="recordedContentServiceTableName" />.`service_id` AS `serviceId`
+    </sql>
+
+    <sql id="recordedContentId">
+        <include refid="recordedContentServiceTableName" />.`recorded_content_id` = #{recordedContentId}
+    </sql>
+
+    <select id="getByRecordedContentId" parameterType="map" resultMap="recordedContentServiceResultMap">
+        SELECT
+        <include refid="recordedContentServiceColumns" />
+        FROM
+        <include refid="recordedContentServiceTableName" />
+        WHERE
+        <include refid="recordedContentId">
+            <property name="recordedContentId" value="#{recordedContentId}" />
+        </include>
+    </select>
+
+    <insert id="insertByRecordedContent" parameterType="com.unified.music.entities.recordedcontent.RecordedContent">
+        INSERT INTO
+        <include refid="recordedContentServiceTableName" />
+        (
+        <trim suffixOverrides=",">
+            `recorded_content_id`,
+            `service_id`,
+        </trim>
+        )
+        <foreach collection="recordedContentServiceList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.serviceId != null">
+                        #{item.serviceId},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <delete id="deleteByRecordedContentId" parameterType="map">
+        DELETE FROM
+        <include refid="recordedContentServiceTableName" />
+        WHERE
+        <include refid="recordedContentId">
+            <property name="recordedContentId" value="#{recordedContentId}" />
+        </include>
+    </delete>
+
+</mapper>

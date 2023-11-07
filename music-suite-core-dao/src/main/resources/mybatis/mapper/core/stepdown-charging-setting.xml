@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.StepdownChargingSettingMapper">
+
+	<!-- 
+	/*
+	CREATE TABLE `stepdown_charging_setting` (
+	  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+	  `price_id` int(11) NOT NULL,
+	  `action_code` int(11) DEFAULT NULL,
+	  `next_step_threshold` int(11) DEFAULT NULL COMMENT 'By day. For renewal, day from expiry. For download, 0 for immediate stepdown.',
+	  `next_step_sequence` int(11) DEFAULT NULL COMMENT 'Sort by sequence when threshold is same',
+	  `next_step_price_id` int(11) DEFAULT NULL,
+	  `next_step_duration` int(11) DEFAULT NULL,
+	  `next_step_duration_unit` varchar(10) DEFAULT 'DAY' COMMENT 'DAY, WEEK, MONTH, YEAR',
+	  `record_create_date` datetime DEFAULT NULL,
+	  `record_last_update` datetime DEFAULT NULL,
+	  PRIMARY KEY (`id`),
+	  KEY `idx_action_code_price_id` (`action_code`,`price_id`)
+	) ENGINE=InnoDB;	
+	*/
+	
+	private int id;
+	private int priceId;
+	private int actionCode;
+	private int nextStepThreshold;
+	private int nextStepSequence;
+	private int nextStepPriceId;
+	private int nextStepDurationId;
+	private String nextStepDurationUnit;
+	private Date recordCreateDate;
+	private Date recordLastUpdate;
+	
+	 -->
+
+    <select id="getAllByActionCodePriceIdAndMaxThreshold" parameterType="map" resultType="com.unified.music.entities.stepdownchargingsetting.StepdownChargingSetting">
+        SELECT
+        	`id` AS id,
+			`price_id` AS priceId,
+			`action_code` AS actionCode,
+			`next_step_threshold` AS nextStepThreshold,
+			`next_step_sequence` AS nextStepSequence,
+			`next_step_price_id` AS nextStepPriceId,
+			`next_step_duration` AS nextStepDuration,
+			`next_step_duration_unit` AS nextStepDurationUnit,
+			`record_create_date` AS recordCreateDate,
+			`record_last_update` AS recordLastUpdate
+        FROM stepdown_charging_setting
+        WHERE 
+        	action_code = #{actionCode}
+        	AND price_id = #{priceId}
+        	AND next_step_threshold &lt;= #{threshold}
+        ORDER by next_step_threshold, next_step_sequence;
+    </select>
+    
+    <select id="getClosestByActionCodePriceIdAndMaxThreshold" parameterType="map" resultType="com.unified.music.entities.stepdownchargingsetting.StepdownChargingSetting">
+        SELECT
+        	`id` AS id,
+			`price_id` AS priceId,
+			`action_code` AS actionCode,
+			`next_step_threshold` AS nextStepThreshold,
+			`next_step_sequence` AS nextStepSequence,
+			`next_step_price_id` AS nextStepPriceId,
+			`next_step_duration` AS nextStepDuration,
+			`next_step_duration_unit` AS nextStepDurationUnit,
+			`record_create_date` AS recordCreateDate,
+			`record_last_update` AS recordLastUpdate
+        FROM stepdown_charging_setting
+        WHERE 
+        	action_code = #{actionCode}
+        	AND price_id = #{priceId}
+        	AND next_step_threshold &lt;= #{threshold}
+        ORDER by next_step_threshold DESC, next_step_sequence 
+        LIMIT 1;
+    </select>
+
+</mapper>

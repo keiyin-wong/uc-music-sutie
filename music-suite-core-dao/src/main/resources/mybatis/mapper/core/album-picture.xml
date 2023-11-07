@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.AlbumPictureMapper">
+
+    <sql id="albumPictureTableName">
+        `album_pictures`
+    </sql>
+
+    <sql id="albumPictureColumns">
+        <include refid="albumPictureTableName" />.`id` AS `id`,
+        <include refid="albumPictureTableName" />.`picture_type` AS `pictureType`,
+        <include refid="albumPictureTableName" />.`picture_file` AS `pictureFile`,
+        <include refid="albumPictureTableName" />.`picture_file_width` AS `pictureFileWidth`,
+        <include refid="albumPictureTableName" />.`picture_file_height` AS `pictureFileHeight`,
+        <include refid="albumPictureTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="albumPictureTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="albumPictureId">
+        <include refid="albumPictureTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="albumPicturePictureType">
+        <include refid="albumPictureTableName" />.`picture_type` = #{pictureType.value}
+    </sql>
+
+    <sql id="albumId">
+        <include refid="albumPictureTableName" />.`album_id` = #{albumId}
+    </sql>
+
+    <select id="getByAlbumId" parameterType="map" resultMap="com.unified.music.core.dao.mapper.PictureMapper.pictureResultMap">
+        SELECT
+        <include refid="albumPictureColumns" />
+        FROM
+        <include refid="albumPictureTableName" />
+        WHERE
+        <include refid="albumId">
+            <property name="albumId" value="#{id}" />
+        </include>
+    </select>
+
+    <insert id="insertByAlbum" parameterType="com.unified.music.entities.album.Album">
+        INSERT INTO
+        <include refid="albumPictureTableName" />
+        (
+        <trim suffixOverrides=",">
+            `album_id`,
+            `picture_type`,
+            `picture_file`,
+            `picture_file_width`,
+            `picture_file_height`,
+        </trim>
+        )
+        <foreach collection="pictureList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pictureType != null">
+                        #{item.pictureType.value},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pictureFile != null">
+                        #{item.pictureFile},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pictureFileWidth != null">
+                        #{item.pictureFileWidth},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.pictureFileHeight != null">
+                        #{item.pictureFileHeight},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <delete id="deleteByAlbumId" parameterType="map">
+        DELETE FROM
+        <include refid="albumPictureTableName" />
+        WHERE
+        <include refid="albumId">
+            <property name="albumId" value="#{albumId}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByAlbumIdAndPictureType" parameterType="map">
+        DELETE FROM
+        <include refid="albumPictureTableName" />
+        WHERE
+        <include refid="albumId">
+            <property name="albumId" value="#{albumId}" />
+        </include>
+        AND
+        <include refid="albumPicturePictureType">
+            <property name="pictureType" value="#{pictureType}" />
+        </include>
+    </delete>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="albumPictureTableName" />
+        WHERE
+        <include refid="albumPictureId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>

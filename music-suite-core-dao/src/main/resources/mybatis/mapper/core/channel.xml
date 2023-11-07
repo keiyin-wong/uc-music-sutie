@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ChannelMapper">
+
+	<cache 
+		  eviction="lru"
+		  flushInterval="1800000"
+		  size="1000"
+		  readOnly="true"/>
+
+    <resultMap id="channelResultMap" type="com.unified.music.entities.channel.Channel">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="code" column="code" />
+        <result property="description" column="description" />
+        <result property="enabled" column="enabled" />
+        <result property="show" column="show" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <association property="parentChannel" column="parentChannelId" select="getById" />
+    </resultMap>
+
+    <sql id="channelTableName">
+        `channel`
+    </sql>
+
+    <sql id="channelColumns">
+        <include refid="channelTableName" />.`id` AS `id`,
+        <include refid="channelTableName" />.`name` AS `name`,
+        <include refid="channelTableName" />.`code` AS `code`,
+        <include refid="channelTableName" />.`description` AS `description`,
+        <include refid="channelTableName" />.`enabled` AS `enabled`,
+        <include refid="channelTableName" />.`show` AS `show`,
+        <include refid="channelTableName" />.`parent_channel_id` AS `parentChannelId`,
+        <include refid="channelTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="channelTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="channelId">
+        <include refid="channelTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="parentChannelId">
+        <include refid="channelTableName" />.`parent_channel_id` = #{parentChannelId}
+    </sql>
+
+    <sql id="channelCode">
+        <include refid="channelTableName" />.`code` = #{code}
+    </sql>
+
+    <sql id="channelLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getAll" parameterType="map" resultMap="channelResultMap" useCache="false">
+        SELECT
+        <include refid="channelColumns" />
+        FROM
+        <include refid="channelTableName" />
+        <include refid="channelLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getFiltered" parameterType="map" resultMap="channelResultMap">
+        SELECT
+        <include refid="channelColumns" />
+        FROM
+        <include refid="channelTableName" />
+        <where>
+        	<trim suffixOverrides=",">
+        		<if test="showOnly != null">
+        			<if test="showOnly == true">
+        				`show` = 1,
+        			</if>
+        			<if test="showOnly == false">
+        				`show` = 0,
+        			</if>
+        		</if>
+        	</trim>
+        </where>
+        <include refid="channelLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByParentChannelId" parameterType="map" resultMap="channelResultMap" useCache="false">
+        SELECT
+        <include refid="channelColumns" />
+        FROM
+        <include refid="channelTableName" />
+        WHERE
+        <include refid="parentChannelId">
+            <property name="parentChannelId" value="#{parentChannelId}" />
+        </include>
+        <include refid="channelLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="countAll" resultType="int" useCache="false">
+        SELECT COUNT(*) FROM
+        <include refid="channelTableName" />
+    </select>
+    
+	<select id="countFiltered" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="channelTableName" />
+        <where>
+        	<trim suffixOverrides=",">
+        		<if test="showOnly != null">
+        			<if test="showOnly == true">
+        				`show` = 1,
+        			</if>
+        			<if test="showOnly == false">
+        				`show` = 0,
+        			</if>
+        		</if>
+        	</trim>
+        </where>
+    </select>
+
+    <select id="countByParentChannelId" parameterType="map" resultType="int" useCache="false">
+        SELECT COUNT(*) FROM
+        <include refid="channelTableName" />
+        WHERE
+        <include refid="parentChannelId">
+            <property name="parentChannelId" value="#{parentChannelId}" />
+        </include>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="channelResultMap" useCache="false">
+        SELECT
+        <include refid="channelColumns" />
+        FROM
+        <include refid="channelTableName" />
+        WHERE
+        <include refid="channelId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+    
+    <select id="getByIdWithCache" parameterType="map" resultMap="channelResultMap" useCache="true">
+        SELECT
+        <include refid="channelColumns" />
+        FROM
+        <include refid="channelTableName" />
+        WHERE
+        <include refid="channelId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getByCode" parameterType="map" resultMap="channelResultMap" useCache="false">
+        SELECT
+        <include refid="channelColumns" />
+        FROM
+        <include refid="channelTableName" />
+        WHERE
+        <include refid="channelCode">
+            <property name="code" value="#{code}" />
+        </include>
+    </select>
+    
+    <select id="getByCodeWithCache" parameterType="map" resultMap="channelResultMap" useCache="true">
+        SELECT
+        <include refid="channelColumns" />
+        FROM
+        <include refid="channelTableName" />
+        WHERE
+        <include refid="channelCode">
+            <property name="code" value="#{code}" />
+        </include>
+    </select>
+    
+    <select id="getByName" parameterType="map" resultMap="channelResultMap">
+    	SELECT
+    	<include refid="channelColumns" />
+    	FROM
+    	<include refid="channelTableName" />
+    	WHERE
+    	`name` = #{name}
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.channel.Channel"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="channelTableName" />
+        (
+        <trim suffixOverrides=",">
+            `name`,
+            `code`,
+            `description`,
+            `parent_channel_id`,
+            `show`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="code != null">
+                    #{code},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="description != null">
+                    #{description},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="parentChannel != null">
+                    #{parentChannel.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="show != null">
+                    #{show},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.channel.Channel">
+        UPDATE
+        <include refid="channelTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            `description` = #{description},
+            <choose>
+                <when test="parentChannel != null">
+                    `parent_channel_id` = #{parentChannel.id},
+                </when>
+                <otherwise>
+                    `parent_channel_id` = null,
+                </otherwise>
+            </choose>
+            <if test="show != null">
+                `show` = #{show},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="channelId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="enableOrDisable" parameterType="com.unified.music.entities.channel.Channel">
+        UPDATE
+        <include refid="channelTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="enabled != null">
+                `enabled` = #{enabled},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="channelId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+</mapper>

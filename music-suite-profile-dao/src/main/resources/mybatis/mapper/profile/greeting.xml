@@ -1,0 +1,591 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.profile.dao.mapper.GreetingMapper">
+
+    <resultMap id="greetingResultMap" type="com.unified.music.entities.greeting.Greeting">
+        <id property="id" column="id" />
+        <id property="profileMsisdn" column="profileMsisdn" />
+        <id property="transactionId" column="transactionId" />
+        <id property="serviceId" column="serviceId" />
+        <result property="file" column="file" />
+        <result property="approvalStatus" column="approvalStatus" typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler" />
+        <result property="reviewedBy" column="reviewedBy" />
+        <result property="approvedDate" column="approvedDate" />
+        <result property="rejectedDate" column="rejectedDate" />
+        <result property="rejectedReason" column="rejectedReason" />
+        <result property="downloadChannelId" column="downloadChannelId" />
+        <result property="downloadPrice.id" column="downloadPriceId" />
+        <result property="errorCode" column="errorCode" />
+        <result property="errorDescription" column="errorDescription" />
+        <result property="defaultUponApproval" column="defaultUponApproval" />
+        <result property="enabled" column="enabled" />
+        <result property="activationStatus" column="activationStatus" typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler" />
+        <result property="renewable" column="renewable" />
+        <result property="renewalPrice.id" column="renewalPriceId" />
+        <result property="dayLifecycle" column="dayLifecycle" />
+        <result property="reminderDate" column="reminderDate" />
+        <result property="expiryDate" column="expiryDate" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <collection property="renewalList" column="id" select="com.unified.music.profile.dao.mapper.GreetingRenewalMapper.getByGreetingId" />
+    </resultMap>
+
+
+    <sql id="greetingColumns">
+        `greeting`.`id` AS `id`,
+        `greeting`.`profile_msisdn` AS `profileMsisdn`,
+        `greeting`.`transaction_id` AS `transactionId`,
+        `greeting`.`service_id` AS `serviceId`,
+        `greeting`.`file` AS `file`,
+        `greeting`.`approval_status` AS `approvalStatusValue`,
+        `greeting`.`reviewed_by` AS `reviewedBy`,
+        `greeting`.`approved_date` AS `approvedDate`,
+        `greeting`.`rejected_date` AS `rejectedDate`,
+        `greeting`.`rejected_reason` AS `rejectedReason`,
+        `greeting`.`download_channel_id` AS `downloadChannelId`,
+        `greeting`.`download_price_id` AS `downloadPriceId`,
+        `greeting`.`download_error_code` AS `errorCode`,
+        `greeting`.`download_error_description` AS `errorDescription`,
+        `greeting`.`default_upon_approval` AS `defaultUponApproval`,
+        `greeting`.`enabled` AS `enabled`,
+        `greeting`.`activation_status` AS `activationStatus`,
+        `greeting`.`renewable` AS `renewable`,
+        `greeting`.`renewal_price_id` AS `renewalPriceId`,
+        `greeting`.`day_lifecycle` AS `dayLifecycle`,
+        `greeting`.`reminder_date` AS `reminderDate`,
+        `greeting`.`expiry_date` AS `expiryDate`,
+        `greeting`.`record_create_date` AS `recordCreateDate`,
+        `greeting`.`record_last_update` AS `recordLastUpdate`
+    </sql>
+    
+    <sql id="limitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+    
+    <select id="getFiltered" parameterType="map" resultMap="greetingResultMap">
+        SELECT
+        <include refid="greetingColumns" />
+        FROM `greeting`
+        <where>
+	        <trim suffixOverrides="AND">
+	        	<if test="startDate != null">
+					`greeting`.`record_create_date` &gt;= #{startDate, jdbcType=DATE} AND 
+	        	</if>
+	        	<if test="endDate != null">
+	        		#{endDate, jdbcType=DATE} &gt;= `greeting`.`record_create_date` AND
+	        	</if>
+				<if test="serviceId != null">
+	        		`greeting`.`service_id` = #{serviceId} AND
+	        	</if>
+	        	<if test="approvalStatus != null">
+	        		`greeting`.approval_status = #{approvalStatus.value} AND
+	        	</if>
+	        	<if test="keyword != null">
+		        		(
+		        		`greeting`.`id` = #{keyword, jdbcType=INTEGER} OR
+		        		<if test="msisdn == null">
+		        			`greeting`.`profile_msisdn` LIKE CONCAT('%',#{keyword},'%') OR 
+		        		</if>
+		        		`greeting`.`file` LIKE CONCAT('%',#{keyword},'%') OR 
+		        		`greeting`.`record_create_date` LIKE CONCAT('%',#{keyword},'%') OR
+		       			`greeting`.`day_lifecycle` LIKE CONCAT('%',#{keyword},'%') OR
+		        		`greeting`.reviewed_by LIKE CONCAT('%',#{keyword},'%') OR
+		        		`greeting`.`expiry_date` LIKE CONCAT('%',#{keyword},'%')
+		        		)
+		        		AND
+	        	</if>
+				<if test="msisdn != null">
+		        		`greeting`.profile_msisdn = #{msisdn} AND
+	        	</if>
+     		</trim>
+		</where>
+		<if test="sortByAscOrder != null">
+			ORDER BY greeting.`record_create_date`
+			<if test="sortByAscOrder == true">
+				ASC
+			</if>
+			<if test="sortByAscOrder == false">
+				DESC
+			</if>
+		</if>
+		<include refid="limitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="countFiltered" parameterType="map" resultType="int">
+    	SELECT 
+    	COUNT(DISTINCT(`greeting`.`id`))
+        FROM `greeting`
+        <where>
+        	<trim suffixOverrides="AND">
+        		<if test="startDate != null">
+					`greeting`.`record_create_date` &gt;= #{startDate, jdbcType=DATE} AND 
+	        	</if>
+	        	<if test="endDate != null">
+	        		#{endDate, jdbcType=DATE} &gt;= `greeting`.`record_create_date` AND
+	        	</if>
+				<if test="serviceId != null">
+	        		`greeting`.`service_id` = #{serviceId} AND
+	        	</if>
+	        	<if test="approvalStatus != null">
+	        		`greeting`.approval_status = #{approvalStatus.value} AND
+	        	</if>
+	        	<if test="keyword != null">
+		        		(
+		        		`greeting`.`id` = #{keyword, jdbcType=INTEGER} OR
+		        		<if test="msisdn == null">
+		        			`greeting`.`profile_msisdn` LIKE CONCAT('%',#{keyword},'%') OR 
+		        		</if>
+		        		`greeting`.`file` LIKE CONCAT('%',#{keyword},'%') OR
+		        		`greeting`.`record_create_date` LIKE CONCAT('%',#{keyword},'%') OR
+		       			`greeting`.`day_lifecycle` LIKE CONCAT('%',#{keyword},'%') OR
+		        		`greeting`.reviewed_by LIKE CONCAT('%',#{keyword},'%') OR
+		        		`greeting`.`expiry_date` LIKE CONCAT('%',#{keyword},'%')
+		        		)
+		        		AND
+	        	</if>
+				<if test="msisdn != null">
+		        		`greeting`.profile_msisdn = #{msisdn} AND
+	        	</if>
+        	</trim>
+        </where>
+    </select>
+    
+    <select id="getAllByProfileMsisdnServiceIdOrApprovalStatus" parameterType="map" resultMap="greetingResultMap">
+    	SELECT
+    	<include refid="greetingColumns" />
+    	FROM `greeting`
+    	<where>
+    		<trim suffixOverrides="AND">
+	        	<if test="profileMsisdn != null">
+	        		`greeting`.`profile_msisdn` = #{profileMsisdn} AND
+	        	</if>
+				<if test="serviceId != null">
+	        		`greeting`.`service_id` = #{serviceId} AND
+	        	</if>
+	        	<if test="approvalStatus != null">
+	        		`greeting`.approval_status = #{approvalStatus.value} AND
+	        	</if>
+	        </trim>
+    	</where>
+    </select>
+    
+    <select id="getLatestByProfileMsisdnServiceIdOrApprovalStatus" parameterType="map" resultMap="greetingResultMap">
+    	SELECT
+    	<include refid="greetingColumns" />
+    	FROM `greeting`
+    	<where>
+    		<trim suffixOverrides="AND">
+	        	<if test="profileMsisdn != null">
+	        		`greeting`.`profile_msisdn` = #{profileMsisdn} AND
+	        	</if>
+				<if test="serviceId != null">
+	        		`greeting`.`service_id` = #{serviceId} AND
+	        	</if>
+	        	<if test="approvalStatus != null">
+	        		`greeting`.approval_status = #{approvalStatus.value} AND
+	        	</if>
+	        </trim>
+    	</where>
+    	<choose>
+	        <when test="approvalStatus.value == 0">
+	            ORDER BY record_create_date DESC LIMIT 1
+	        </when>
+	        <when test="approvalStatus.value == 1">
+	        	ORDER BY approved_date DESC LIMIT 1
+	        </when>
+	        <when test="approvalStatus.value == 2">
+	        	ORDER BY rejected_date DESC LIMIT 1
+	        </when>
+      	</choose>
+    </select>
+    
+    <select id="getOldestByProfileMsisdnServiceIdOrApprovalStatus" parameterType="map" resultMap="greetingResultMap">
+    	SELECT
+    	<include refid="greetingColumns" />
+    	FROM `greeting`
+    	<where>
+    		<trim suffixOverrides="AND">
+	        	<if test="profileMsisdn != null">
+	        		`greeting`.`profile_msisdn` = #{profileMsisdn} AND
+	        	</if>
+				<if test="serviceId != null">
+	        		`greeting`.`service_id` = #{serviceId} AND
+	        	</if>
+	        	<if test="approvalStatus != null">
+	        		`greeting`.approval_status = #{approvalStatus.value} AND
+	        	</if>
+	        </trim>
+    	</where>
+    	<choose>
+	        <when test="approvalStatus.value == 0">
+	            ORDER BY record_create_date ASC LIMIT 1
+	        </when>
+	        <when test="approvalStatus.value == 1">
+	        	ORDER BY approved_date ASC LIMIT 1
+	        </when>
+	        <when test="approvalStatus.value == 2">
+	        	ORDER BY rejected_date ASC LIMIT 1
+	        </when>
+     	</choose>
+    </select>
+    
+    <select id="getByProfileMsisdnServiceIdAndApprovalStatus" parameterType="map" resultMap="greetingResultMap">
+        SELECT
+        <include refid="greetingColumns" />
+        FROM `greeting`
+        WHERE
+			`greeting`.`profile_msisdn` = #{profileMsisdn} 
+			AND `greeting`.`service_id` = #{serviceId}
+			AND `greeting`.approval_status = #{approvalStatus};
+    </select>
+    
+    <select id="getActiveOnlyByProfileMsisdnServiceId" parameterType="map" resultMap="greetingResultMap">
+        SELECT
+        <include refid="greetingColumns" />
+        FROM `greeting`
+        WHERE
+			`greeting`.`profile_msisdn` = #{profileMsisdn} 
+			AND `greeting`.`service_id` = #{serviceId}
+			AND `greeting`.approval_status = 1
+			AND `greeting`.activation_status = 1;
+    </select>
+    
+    <select id="getByTransactionId" parameterType="map" resultMap="greetingResultMap">
+        SELECT
+        <include refid="greetingColumns" />
+        FROM `greeting`
+        WHERE
+        	`transaction_id` = #{transactionId}
+    </select>
+    
+    <select id="getById" parameterType="map" resultMap="greetingResultMap">
+        SELECT
+        <include refid="greetingColumns" />
+        FROM `greeting`
+        WHERE
+			`greeting`.`id` = #{id}
+    </select>
+    
+    <select id="countAll" parameterType="map" resultType="int">
+    	SELECT COUNT(DISTINCT(`greeting`.`id`))
+        FROM
+        `greeting`
+    </select>
+    
+    <select id="countFilteredForAPI" parameterType="map" resultType="int">
+    	SELECT 
+    	COUNT(DISTINCT(`greeting`.`id`))
+        FROM `greeting`
+        <where>
+        	<trim suffixOverrides="AND">
+        		<if test="profileMsisdn != null">
+	        		`greeting`.`profile_msisdn` = #{profileMsisdn} AND
+	        	</if>
+				<if test="serviceId != null">
+	        		`greeting`.`service_id` = #{serviceId} AND
+	        	</if>
+	        	<if test="approvalStatus != null">
+	        		`greeting`.approval_status = #{approvalStatus.value} AND
+	        	</if>
+        	</trim>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.greeting.Greeting" useGeneratedKeys="true" keyProperty="id">
+    	INSERT INTO
+        `greeting`
+        (
+        <trim suffixOverrides=",">
+            `profile_msisdn`,
+            `transaction_id`,
+            `service_id`,
+            `file`,
+            `approval_status`,
+           	`reviewed_by`,
+            `approved_date`,
+            `download_channel_id`,
+            `download_price_id`,
+            `download_error_code`,
+            `download_error_description`,
+            `default_upon_approval`,
+        	`enabled`,
+        	`activation_status`,
+        	`renewable`,
+       		`renewal_price_id`,
+        	`day_lifecycle`,
+        	`reminder_date`,
+       		`expiry_date`,
+       		<if test="recordCreateDate != null">
+       			`record_create_date`,
+       		</if>
+       		<if test="recordLastUpdate != null">
+       			`record_last_update`,
+       		</if>
+   		</trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            #{profileMsisdn},
+            #{transactionId},
+			#{serviceId},
+            #{file},
+            #{approvalStatus.value},
+           	#{reviewedBy},          
+            #{approvedDate},
+            #{downloadChannelId},
+            #{downloadPrice.id},
+            #{errorCode.value},
+            #{errorDescription},
+            #{defaultUponApproval},
+            #{enabled},
+            #{activationStatus.value},
+            #{renewable},
+            #{renewalPrice.id},
+            #{dayLifecycle},
+            #{reminderDate},
+            #{expiryDate},
+            <if test="recordCreateDate != null">
+            	#{recordCreateDate},
+       		</if>
+       		<if test="recordLastUpdate != null">
+   			    #{recordLastUpdate},
+       		</if>
+        </trim>
+        )
+    </insert>
+    
+	<update id="updateMsisdn" parameterType="com.unified.music.entities.greeting.Greeting">
+        UPDATE
+        `greeting`
+        SET
+        <trim suffixOverrides=",">
+            `profile_msisdn` = #{profileMsisdn},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        	`greeting`.`id` = #{id}
+    </update>
+
+    <update id="approve" parameterType="com.unified.music.entities.greeting.Greeting">
+        UPDATE
+        `greeting`
+        SET
+        <trim suffixOverrides=",">
+            `approval_status` = 1,
+            `reviewed_by` = #{reviewedBy},
+            `approved_date` = NOW(),
+			`reminder_date` = #{reminderDate},
+            `expiry_date` = #{expiryDate},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        	`greeting`.`id` = #{id}
+    </update>
+
+    <update id="reject" parameterType="com.unified.music.entities.greeting.Greeting">
+        UPDATE
+        `greeting`
+        SET
+        <trim suffixOverrides=",">
+            `approval_status` = 2,
+            `reviewed_by` = #{reviewedBy},
+            `rejected_date` = NOW(),
+            `rejected_reason` = #{rejectedReason},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        	`greeting`.`id` = #{id}
+    </update>
+    
+    <update id="updateChargingFailedStatusById" parameterType="map">
+        UPDATE
+        `greeting`
+        SET
+        <trim suffixOverrides=",">
+        	`activation_status` = 0,
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        	`greeting`.`id` = #{id}
+    </update>
+
+    <update id="enableOrDisable" parameterType="com.unified.music.entities.greeting.Greeting">
+        UPDATE `greeting`
+        SET
+            `enabled` = #{enabled},            
+            `record_last_update` = NOW()        
+        WHERE
+        	`greeting`.`id` = #{id}
+    </update>
+    
+    <update id="deactivate" parameterType="com.unified.music.entities.greeting.Greeting">
+        UPDATE `greeting`
+        SET
+            `activation_status` = 0,            
+            `record_last_update` = NOW()        
+        WHERE
+        	`greeting`.`id` = #{id}     
+    </update>
+    
+    <update id="activate" parameterType="com.unified.music.entities.greeting.Greeting">
+        UPDATE `greeting`
+        SET
+            `activation_status` = 1,            
+            `record_last_update` = NOW()        
+        WHERE
+        	`greeting`.`id` = #{id}     
+    </update>
+    
+    <update id="suspend" parameterType="com.unified.music.entities.greeting.Greeting">
+        UPDATE `greeting`
+        SET
+            `activation_status` = 2,            
+            `record_last_update` = NOW()        
+        WHERE
+        	`greeting`.`id` = #{id}      
+    </update>
+    
+
+    
+    <update id="callbackUpdate" parameterType="com.unified.music.entities.greeting.Greeting">
+        UPDATE `greeting`
+        SET
+        <trim suffixOverrides=",">
+            `download_error_code` = #{errorCode.value},
+            `download_error_description` = #{errorDescription},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        	`greeting`.`id` = #{id}
+    </update>
+    
+    <update id="refreshForStepdown" parameterType="com.unified.music.entities.greeting.Greeting">
+        UPDATE `greeting`
+        SET
+        <trim suffixOverrides=",">
+        	`transaction_id` = #{transactionId},
+        	`download_price_id` = #{downloadPrice.id},
+            `download_error_code` = NULL,
+            `download_error_description` = NULL,
+            `reminder_date` = #{reminderDate},
+            `expiry_date` = #{expiryDate},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        	`greeting`.`id` = #{id}
+    </update>
+    
+    <update id="updateRenewalInfoInGreeting" parameterType="com.unified.music.entities.greeting.Greeting">
+        UPDATE `greeting`
+        SET
+        <trim suffixOverrides=",">
+            <if test="renewable != null">
+                `renewable` = #{renewable},
+            </if>
+            <if test="renewalPrice.id != null">
+                `renewal_price_id` = #{renewalPrice.id},
+            </if>
+            <if test="reminderDate != null">
+                `reminder_date` = #{reminderDate},
+            </if>
+            `day_lifecycle` = #{dayLifecycle},
+            `expiry_date` = #{expiryDate},
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        	`greeting`.`id` = #{id}
+    </update>
+    
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM `greeting`
+        WHERE
+        	`greeting`.`id` = #{id}
+    </delete>
+    
+    <delete id="deleteByProfileMsisdnAndServiceId" parameterType="map">
+        DELETE FROM `greeting`
+        WHERE
+        	`greeting`.`profile_msisdn` = #{profileMsisdn} AND
+        	`greeting`.`service_id` = #{serviceId}
+    </delete>
+    
+    <!-- greeting_archived table operations -->
+    <insert id="archive" parameterType="com.unified.music.entities.greeting.Greeting">
+        INSERT INTO
+        `greeting_archived`
+        (
+        <trim suffixOverrides=",">
+            `profile_msisdn`,
+            `transaction_id`,
+            `service_id`,
+            `file`,
+            `approval_status`,
+            `reviewed_by`,
+            `approved_date`,
+            `rejected_date`,
+            `rejected_reason`,
+            `download_channel_id`,
+            `download_price_id`,
+            `download_error_code`,
+            `download_error_description`,
+            `default_upon_approval`,
+        	`enabled`,
+        	`activation_status`,
+        	`renewable`,
+       		`renewal_price_id`,
+        	`day_lifecycle`,
+        	`reminder_date`,
+       		`expiry_date`,
+       		<if test="recordCreateDate != null">
+       			`record_create_date`,
+       		</if>
+       		<if test="recordLastUpdate != null">
+       			`record_last_update`,
+       		</if>
+   		</trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            #{profileMsisdn},
+            #{transactionId},
+			#{serviceId},
+            #{file},
+            #{approvalStatus.value},
+           	#{reviewedBy},
+            #{approvedDate},
+            #{rejectedDate},
+            #{rejectedReason},
+            #{downloadChannelId},
+            #{downloadPrice.id},
+            #{errorCode.value},
+            #{errorDescription},
+            #{defaultUponApproval},
+            #{enabled},
+            #{activationStatus.value},
+            #{renewable},
+            #{renewalPrice.id},
+            #{dayLifecycle},
+            #{reminderDate},
+            #{expiryDate},
+            <if test="recordCreateDate != null">
+            	#{recordCreateDate},
+       		</if>
+       		<if test="recordLastUpdate != null">
+   			    #{recordLastUpdate},
+       		</if>
+        </trim>
+        )
+    </insert>
+
+
+</mapper>

@@ -1,0 +1,1997 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ContentMapper">
+
+ 	<cache 
+		  eviction="lru"
+		  flushInterval="300000"
+		  size="10000"
+		  readOnly="true"/>
+
+    <resultMap id="contentResultMap" type="com.unified.music.entities.content.Content">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="prompt.promptFile" column="promptFile" />
+        <result property="version" column="version"/>
+        <result property="approvalStatus" column="approvalStatus" typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler" />
+        <result property="submittedBy" column="submittedBy" />
+        <result property="approvedDate" column="approvedDate" />
+        <result property="rejectedDate" column="rejectedDate" />
+        <result property="reviewedBy" column="reviewedBy" />
+        <result property="comment" column="comment" />
+        <result property="description" column="description" />
+        <result property="recommended" column="recommended" />
+        <result property="releaseDate" column="releaseDate" />
+        <result property="deactivationDate" column="deactivationDate" />
+        <result property="displayPosition" column="displayPosition" />
+        <result property="show" column="show" />
+        <result property="isrcCode" column="isrcCode" />
+        <result property="downloadCounter" column="downloadCounter"/>
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <result property="approvedBy" column="approvedBy" />
+        <result property="lastModifiedBy" column="lastModifiedBy" />
+        <result property="createdBy" column="createdBy" />
+        <result property="rejectedReason" column="rejectedReason" />
+        <result property="editedContent" column="editedContent" />
+        <result property="recordLabelId" column="recordLabelId" />
+        <result property="contentProviderId" column="contentProviderId" />
+        <association property="language" column="languageId" select="com.unified.music.core.dao.mapper.LanguageMapper.getById" />
+        <association property="recordLabel" column="recordLabelId" select="com.unified.music.core.dao.mapper.RecordLabelMapper.getById" />
+        <association property="contentProvider" column="contentProviderId" select="com.unified.music.core.dao.mapper.ContentProviderMapper.getById" />
+        <collection property="contentPlaybackList" column="id" select="com.unified.music.core.dao.mapper.ContentPlaybackMapper.getByContentId" />
+        <collection property="contentStreamList" column="id" select="com.unified.music.core.dao.mapper.ContentStreamMapper.getByContentId" />
+        <collection property="contentPreviewList" column="id" select="com.unified.music.core.dao.mapper.ContentPreviewMapper.getByContentId" />
+        <collection property="contentArtistList" column="id" select="com.unified.music.core.dao.mapper.ContentArtistMapper.getByContentId" />
+        <collection property="contentAlbumList" column="id" select="com.unified.music.core.dao.mapper.ContentAlbumMapper.getByContentId" />
+        <collection property="contentGenreList" column="id" select="com.unified.music.core.dao.mapper.ContentGenreMapper.getByContentId" />
+        <collection property="contentTagList" column="id" select="com.unified.music.core.dao.mapper.ContentTagMapper.getByContentId" />
+        <collection property="contentServiceList" column="id" select="com.unified.music.core.dao.mapper.ContentServiceMapper.getByContentId" />
+        <collection property="translationList" column="id" select="com.unified.music.core.dao.mapper.ContentTranslationMapper.getByContentId" />
+    </resultMap>
+    
+    <resultMap id="flatContentResultMap" type="com.unified.music.entities.content.FlatContent">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="description" column="description" />
+        <result property="displayPosition" column="displayPosition" />
+        <result property="downloadCounter" column="downloadCounter"/>
+        <result property="downloadPrice" column="downloadPrice"/>
+        <result property="charged" column="charged"/>
+        <result property="renewable" column="renewable"/>
+        <result property="dayLifecycle" column="dayLifecycle"/>
+        <collection property="contentPlaybackList" column="id" select="com.unified.music.core.dao.mapper.ContentPlaybackMapper.getByContentId" />
+        <collection property="contentTranslation" column="id" select="com.unified.music.core.dao.mapper.ContentTranslationMapper.getAvailableContentNameByContentId" />
+    	<collection property="artist" column="id" select="com.unified.music.core.dao.mapper.ArtistMapper.getFlattenArtistByContentId" />
+    	<collection property="album" column="id" select="com.unified.music.core.dao.mapper.AlbumMapper.getFlattenAlbumByContentId" />
+    </resultMap>
+    
+    
+    <resultMap id="contentResultMapForPlayback" type="com.unified.music.entities.content.Content">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="prompt.promptFile" column="promptFile" />
+        <result property="version" column="version"/>      
+        
+        <collection property="contentPlaybackList" column="id" select="com.unified.music.core.dao.mapper.ContentPlaybackMapper.getByContentIdForPlayback" />
+        <collection property="contentStreamList" column="id" select="com.unified.music.core.dao.mapper.ContentStreamMapper.getByContentId" />
+    </resultMap>
+
+    <sql id="contentTableName">
+        `content`
+    </sql>
+    
+    <sql id="contentTranslationsTableName">
+    	`content_translations`
+    </sql>
+
+    <sql id="contentOrderByDisplayPosition">
+        ORDER BY -<include refid="contentTableName" />.`display_position` DESC
+    </sql>
+
+    <sql id="contentOrderByApprovedDateRejectedDate">
+        ORDER BY
+        <include refid="contentTableName" />.`approved_date` DESC,
+        <include refid="contentTableName" />.`rejected_date`
+    </sql>
+
+    <sql id="contentColumns">
+        <include refid="contentTableName" />.`id` AS `id`,
+        <include refid="contentTableName" />.`name` AS `name`,
+        <include refid="contentTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="contentTableName" />.`version` AS `version`,
+        <include refid="contentTableName" />.`approval_status` AS `approvalStatusValue`,
+        <include refid="contentTableName" />.`submitted_by` AS `submittedBy`,
+        <include refid="contentTableName" />.`approved_date` AS `approvedDate`,
+        <include refid="contentTableName" />.`rejected_date` AS `rejectedDate`,
+        <include refid="contentTableName" />.`reviewed_by` AS `reviewedBy`,
+        <include refid="contentTableName" />.`comment` AS `comment`,
+        <include refid="contentTableName" />.`description` AS `description`,
+        <include refid="contentTableName" />.`recommended` AS `recommended`,
+        <include refid="contentTableName" />.`release_date` AS `releaseDate`,
+        <include refid="contentTableName" />.`deactivation_date` AS `deactivationDate`,
+        <include refid="contentTableName" />.`display_position` AS `displayPosition`,
+        <include refid="contentTableName" />.`show` AS `show`,
+        <include refid="contentTableName" />.`isrc_code` AS `isrcCode`,
+        <include refid="contentTableName" />.`content_provider_id` AS `contentProviderId`,
+        <include refid="contentTableName" />.`record_label_id` AS `recordLabelId`,
+        <include refid="contentTableName" />.`download_counter` AS `downloadCounter`,
+        <include refid="contentTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="contentTableName" />.`record_last_update` AS `recordLastUpdate`,
+        <include refid="contentTableName" />.`language_id` AS `languageId`,
+        <include refid="contentTableName" />.`rejected_reason` AS `rejectedReason`,
+        <include refid="contentTableName" />.`approved_by` AS `approvedBy`,
+        <include refid="contentTableName" />.`last_modified_by` AS `lastModifiedBy`,
+        <include refid="contentTableName" />.`created_by` AS `createdBy`,
+        <include refid="contentTableName" />.`edited_content` AS `editedContent`
+    </sql>
+    
+    <sql id="contentColumnsForPlayback">
+        <include refid="contentTableName" />.`id` AS `id`,
+        <include refid="contentTableName" />.`name` AS `name`,
+        <include refid="contentTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="contentTableName" />.`version` AS `version`
+    </sql>
+    
+    <sql id="contentColumnsFiltered">
+        DISTINCT(<include refid="contentTableName" />.`id`) AS `id`,
+        <include refid="contentTableName" />.`name` AS `name`,
+        <include refid="contentTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="contentTableName" />.`version` AS `version`,
+        <include refid="contentTableName" />.`approval_status` AS `approvalStatusValue`,
+        <include refid="contentTableName" />.`submitted_by` AS `submittedBy`,
+        <include refid="contentTableName" />.`approved_date` AS `approvedDate`,
+        <include refid="contentTableName" />.`rejected_date` AS `rejectedDate`,
+        <include refid="contentTableName" />.`reviewed_by` AS `reviewedBy`,
+        <include refid="contentTableName" />.`comment` AS `comment`,
+        <include refid="contentTableName" />.`description` AS `description`,
+        <include refid="contentTableName" />.`recommended` AS `recommended`,
+        <include refid="contentTableName" />.`release_date` AS `releaseDate`,
+        <include refid="contentTableName" />.`deactivation_date` AS `deactivationDate`,
+        <include refid="contentTableName" />.`display_position` AS `displayPosition`,
+        <include refid="contentTableName" />.`show` AS `show` ,
+        <include refid="contentTableName" />.`isrc_code` AS `isrcCode`,
+        <include refid="contentTableName" />.`content_provider_id` AS `contentProviderId`,
+        <include refid="contentTableName" />.`record_label_id` AS `recordLabelId`,
+        <include refid="contentTableName" />.`download_counter` AS `downloadCounter`,
+        <include refid="contentTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="contentTableName" />.`record_last_update` AS `recordLastUpdate`,
+        <include refid="contentTableName" />.`language_id` AS `languageId`,
+        <include refid="contentTableName" />.`rejected_reason` AS `rejectedReason`,
+        <include refid="contentTableName" />.`approved_by` AS `approvedBy`,
+        <include refid="contentTableName" />.`last_modified_by` AS `lastModifiedBy`,
+        <include refid="contentTableName" />.`created_by` AS `createdBy`,
+        <include refid="contentTableName" />.`edited_content` AS `editedContent`
+    </sql>
+
+    <sql id="contentId">
+        <include refid="contentTableName" />.`id` = #{id}
+    </sql>
+    
+    <sql id="contentVersion">
+    	<include refid="contentTableName" />.`version` = #{version}
+    </sql>
+
+    <sql id="contentName">
+        <include refid="contentTableName" />.`name` = #{name}
+    </sql>
+
+    <sql id="contentProviderId">
+        <include refid="contentTableName" />.`content_provider_id` = #{contentProviderId}
+    </sql>
+    
+    <sql id="recordLabelId">
+        <include refid="contentTableName" />.`record_label_id` = #{recordLabelId}
+    </sql>
+    
+    <sql id="downloadCounter">
+        <include refid="contentTableName" />.`download_counter` = #{downloadCounter}
+    </sql>
+
+    <sql id="nextId">
+   	<!-- Check range first  -->
+		SELECT IFNULL((SELECT t1.id + 1
+				FROM content t1
+				WHERE NOT EXISTS (
+				    SELECT *
+				    FROM content t2
+				    WHERE t2.id = t1.id + 1
+				)
+				AND id BETWEEN 
+				
+					<choose>
+			            <when test="contentIdMin != null">
+			            	#{contentIdMin} AND #{contentIdMax}
+			            </when>
+			            <otherwise>
+			                (SELECT content_id_min FROM `content_provider` WHERE id = #{contentProvider.id}) AND 
+							(SELECT content_id_max FROM `content_provider` WHERE id = #{contentProvider.id})
+			            </otherwise>
+			        </choose>
+				ORDER BY id
+				LIMIT 1), 
+				
+	<!-- Get min range value if not found  -->
+		(SELECT IFNULL((SELECT content_id_min FROM `content_provider` WHERE id = #{contentProvider.id}),
+		
+	<!-- Default using system para starting ID  -->
+		(SELECT IFNULL((SELECT t1.id + 1
+				FROM content t1
+				WHERE NOT EXISTS (
+				    SELECT *
+				    FROM content t2
+				    WHERE t2.id = t1.id + 1
+				)
+				AND id &gt;= (SELECT `value` FROM `system_parameter` WHERE `name` = 'CONTENT_STARTING_ID')
+				AND (
+				SELECT COUNT(*) FROM
+				`content_provider` cp
+				LEFT JOIN `content_provider_additional_id_range` cpair
+					ON cp.id = cpair.content_provider_id
+				WHERE 
+				((t1.id + 1 &lt;= cp.content_id_min AND t1.id + 1 &gt;= cp.content_id_max)
+				OR (t1.id + 1 &gt;= cp.content_id_min AND t1.id + 1 &lt;= cp.content_id_max)
+				OR (t1.id + 1 &lt;= cp.content_id_min AND t1.id + 1 &gt;= cp.content_id_min AND t1.id + 1 &lt;= cp. content_id_max)
+				OR (t1.id + 1 &gt;= cp.content_id_min AND t1.id + 1 &lt;= cp. content_id_max AND t1.id + 1 &lt;= cp. content_id_max)
+				OR (t1.id + 1 &lt;= cpair.content_id_min AND t1.id + 1 &gt;= cpair.content_id_max)
+				OR (t1.id + 1 &gt;= cpair.content_id_min AND t1.id + 1 &lt;= cpair.content_id_max)
+				OR (t1.id + 1 &lt;= cpair.content_id_min AND t1.id + 1 &gt;= cpair.content_id_min AND t1.id + 1 &lt;= cpair. content_id_max)
+				OR (t1.id + 1 &gt;= cpair.content_id_min AND t1.id + 1 &lt;= cpair. content_id_max AND t1.id + 1 &gt;= cpair. content_id_max))
+				) = 0
+				ORDER BY id
+				LIMIT 1), (SELECT `value` FROM `system_parameter` WHERE `name` = 'CONTENT_STARTING_ID')) AS id) ))) AS id
+    </sql>
+
+    <sql id="contentLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+    
+    <sql id="languageId">
+        <include refid="contentTableName" />.`language_id` = #{languageId}
+    </sql>
+    
+    <sql id="approvedBy">
+        <include refid="contentTableName" />.`approved_by` = #{approvedBy}
+    </sql>
+    
+    <sql id="lastModifiedBy">
+        <include refid="contentTableName" />.`last_modified_by` = #{lastModifiedBy}
+    </sql>
+    
+    <sql id="createdBy">
+        <include refid="contentTableName" />.`created_by` = #{createdBy}
+    </sql>
+
+    <select id="getNextId" resultType="long">
+        <include refid="nextId" />
+    </select>
+    
+    <select id="getNewNextId" resultType="java.lang.Long">
+        SELECT t1.id + 1
+			FROM content t1
+			WHERE NOT EXISTS (
+			    SELECT *
+			    FROM content t2
+			    WHERE t2.id = t1.id + 1
+			)
+			AND id BETWEEN #{contentIdMin} AND #{contentIdMax}
+			ORDER BY id
+			LIMIT 1
+    </select>
+
+    <select id="getAll" parameterType="map" resultMap="contentResultMap" useCache="false">
+        SELECT
+        <include refid="contentColumns" />
+        FROM
+        <include refid="contentTableName" />
+        <where>
+        	<trim suffixOverrides="AND">
+        		<if test="publishedContentOnly == true">
+        			content.`approval_status` = 1 and content.show = 1 AND
+        		</if>
+        		<if test="recommendedOnly == true">
+        			content.`recommended` = 1 AND
+        		</if>
+        		<if test="offShelfOnly == true">
+        			content.`show` = 0 and content.deactivation_date IS NOT NULL AND
+        		</if>
+        		<if test="contentProviderId != null">
+        			content.content_provider_id = #{contentProviderId}
+        		</if>
+        	</trim>
+        </where>
+        <include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getByRecordLabelId" parameterType="map" resultMap="contentResultMap" useCache="false">
+        SELECT
+        <include refid="contentColumns" />
+        FROM
+        <include refid="contentTableName" />
+        WHERE
+        <include refid="recordLabelId">
+            <property name="recordLabelId" value="#{recordLabelId}" />
+        </include>
+        <include refid="contentOrderByDisplayPosition" />
+        <include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getByLanguageId" parameterType="map" resultMap="contentResultMap" useCache="false">
+        SELECT
+        <include refid="contentColumns" />
+        FROM
+        <include refid="contentTableName" />
+        WHERE
+        <include refid="languageId">
+            <property name="languageId" value="#{languageId}" />
+        </include>
+        <include refid="contentOrderByDisplayPosition" />
+        <include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getOrderedByApprovedDate" parameterType="map" resultMap="contentResultMap" useCache="false">
+        SELECT
+        <include refid="contentColumns" />
+        FROM
+        <include refid="contentTableName" />
+        <where>
+        	<if test="contentProviderId != null">
+   				content.content_provider_id = #{contentProviderId}
+   			</if>
+        </where>
+        <include refid="contentOrderByApprovedDateRejectedDate" />
+        <include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getFiltered" parameterType="map" resultMap="contentResultMap" useCache="false">
+        SELECT
+        	<include refid="contentColumnsFiltered" />
+        	<if test="realTimeSearch == true and keyword != null">
+	        	,
+	        	MATCH(content.name) AGAINST (#{keyword} IN NATURAL LANGUAGE MODE) AS contentScore,
+	            MATCH(artist.name) AGAINST (#{keyword} IN NATURAL LANGUAGE MODE) AS artistScore
+            </if>
+        FROM
+        <if test="keyword != null and realTimeSearch != true">
+        	(SELECT id FROM sphinx_content WHERE `query`=CONCAT("*", #{keyword}, "*;mode=any;limit=20000000") ) AS sc 
+        	LEFT JOIN content ON (content.id = sc.id % 10000000 AND content.version = ((sc.id - content.id) / 10000000)) <!-- reverse of sphinx primary key calculation -->
+        </if>
+        <if test="keyword == null or realTimeSearch == true">
+        	content
+        </if>
+        LEFT JOIN content_services ON content.id = content_services.content_id
+        LEFT JOIN content_artists ON content.id = content_artists.content_id
+        LEFT JOIN artist ON content_artists.artist_id = artist.id
+        <if test="realTimeSearch == true and keyword != null">
+        	LEFT JOIN content_translations ct ON content.id = ct.content_id
+        </if>
+        <where>
+	        <trim suffixOverrides="AND">
+	           <if test="approvalStatus != null">
+	               content.`approval_status` = #{approvalStatus.value} AND
+	           </if>
+	           <if test="publishedContentOnly == true">
+        			content.`approval_status` = 1 and content.`show` = 1 AND
+        		</if>
+        		<if test="recommendedOnly == true">
+        			content.`recommended` = 1 AND
+        		</if>
+        		<if test="offShelfOnly == true">
+        			content.`show` = 0 and content.deactivation_date IS NOT NULL AND
+        		</if>
+        		<if test="contentIdsToExclude != null">
+        			content.`id` NOT IN 
+	    			<foreach collection="contentIdsToExclude" item="item" index="index" open="(" separator="," close=")">
+	    				#{item}
+	    			</foreach>
+        			AND
+        		</if>
+        		<include refid="contentTableName" />.`approval_status` NOT IN(
+        		<if test="approvalStatus == null">
+        			'3', '4',
+        		</if>
+        		<if test="contentProviderId == null">
+        			-1,
+        		</if>
+        		'5','6','7') AND
+	           <if test="serviceIds != null">
+                	content_services.`service_id` IN
+                 	<foreach collection="serviceIds" item="item" index="index" open="(" separator="," close=")">
+                    	#{item}
+                    </foreach>
+                    AND
+               </if>
+               <if test="realTimeSearch == true and keyword != null">
+               		( content.id = #{keyword, jdbcType=INTEGER} OR
+               		  MATCH(content.name) AGAINST (#{keyword} IN NATURAL LANGUAGE MODE) OR
+               		  MATCH(artist.name) AGAINST (#{keyword} IN NATURAL LANGUAGE MODE) OR
+               		  content.created_by LIKE CONCAT('%',#{keyword},'%') OR
+               		  content.last_modified_by LIKE CONCAT('%',#{keyword},'%') OR
+               		  content.approved_by LIKE CONCAT('%',#{keyword},'%') OR
+               		  ct.name_hex LIKE CONCAT('%',HEX(#{keyword}),'%')
+               		) AND
+               </if>
+               <if test="recordLabelId != null">
+               		content.record_label_id = #{recordLabelId} AND
+               </if>
+               <if test="contentProviderId != null">
+               		content.content_provider_id = #{contentProviderId}
+               </if>
+           </trim>
+        </where>
+        <if test="realTimeSearch == true and keyword != null">
+			ORDER BY 
+				contentScore DESC, artistScore DESC
+         </if>
+        <include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByContentProviderId" parameterType="map" resultMap="contentResultMap" useCache="false">
+        SELECT
+        <include refid="contentColumns" />
+        FROM
+        <include refid="contentTableName" />
+        WHERE       
+        	`content`.`content_provider_id` = #{contentProviderId}
+        <include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByAlbumId" parameterType="map" resultMap="contentResultMap" useCache="false">
+        WITH content AS (
+		  SELECT c.*, ROW_NUMBER() OVER (PARTITION BY id ORDER BY IF(approval_status = 1, 99999, `version`) DESC) AS rn
+		  FROM content c
+		)        
+        SELECT
+        	<include refid="contentColumnsFiltered" />
+        FROM content INNER JOIN content_albums
+        ON (content.`id` = content_albums.`content_id` AND content.rn = 1)
+        <where>
+        	<trim suffixOverrides="AND">
+        		<include refid="com.unified.music.core.dao.mapper.ContentAlbumMapper.contentAlbumTableName"/>.`album_id` = #{albumId} AND
+        		<if test="publishedContentOnly == true">
+        			content.`approval_status` = 1 and content.show = 1 AND
+        		</if>
+        		<if test="recommendedOnly == true">
+        			content.`recommended` = 1 AND
+        		</if>
+        		<if test="offShelfOnly == true">
+        			content.`show` = 0 and content.deactivation_date IS NOT NULL
+        		</if>
+        	</trim>
+        </where>
+        <if test="orderByDisplayPosition != null and orderByDisplayPosition == true">
+        	ORDER BY CASE WHEN 
+	        <include refid="com.unified.music.core.dao.mapper.ContentAlbumMapper.contentAlbumTableName"/>.`display_position` IS NULL THEN 1 ELSE 0 END, 
+	        <include refid="com.unified.music.core.dao.mapper.ContentAlbumMapper.contentAlbumTableName"/>.`display_position`
+        </if>
+        <include refid="contentLimitAndOffset">
+        	<property name="limit" value="#{limit}"/>
+        	<property name="offset" value="#{offset}"/>
+        </include>
+    </select>
+    
+    <select id="getByAlbumIdForPlayback" parameterType="map" resultMap="contentResultMapForPlayback" useCache="true">
+        WITH content AS (
+		  SELECT 
+		  	c.`id`, c.`name`, c.`prompt_file`, c.`version`, 
+		  	ROW_NUMBER() OVER (PARTITION BY id ORDER BY IF(approval_status = 1, 99999, `version`) DESC) AS rn
+		  FROM content c INNER JOIN content_albums ca ON (c.`id` = ca.`content_id` AND ca.`album_id` = #{albumId})		  
+		  <if test="publishedContentOnly == true">
+      			WHERE c.`approval_status` = 1
+      	  </if>		  
+		)        
+        SELECT
+        	<include refid="contentColumnsForPlayback" />
+        FROM content 
+		WHERE content.rn = 1
+        <include refid="contentLimitAndOffset">
+        	<property name="limit" value="#{limit}"/>
+        	<property name="offset" value="#{offset}"/>
+        </include>
+    </select>
+
+    <select id="getByArtistId" parameterType="map" resultMap="contentResultMap" useCache="false">
+    	WITH content AS (
+		  SELECT c.*, ROW_NUMBER() OVER (PARTITION BY id ORDER BY IF(approval_status = 1, 99999, `version`) DESC) AS rn
+		  FROM content c
+		) 
+        SELECT
+        <include refid="contentColumnsFiltered" />
+        FROM content INNER JOIN content_artists ON (content.`id` = content_artists.`content_id` AND content.rn =1)
+        <where>
+        	<trim suffixOverrides="AND">
+        		<include refid="com.unified.music.core.dao.mapper.ContentArtistMapper.contentArtistTableName" />.`artist_id` = #{artistId} AND
+        		<if test="publishedContentOnly == true">
+        			content.`approval_status` = 1 and content.show = 1 AND
+        		</if>
+        		<if test="recommendedOnly == true">
+        			content.`recommended` = 1 AND
+        		</if>
+        		<if test="offShelfOnly == true">
+        			content.`show` = 0 and content.deactivation_date IS NOT NULL
+        		</if>
+        	</trim>
+        </where>
+        <if test="orderByDisplayPosition != null and orderByDisplayPosition == true">
+        	ORDER BY CASE WHEN 
+	        <include refid="com.unified.music.core.dao.mapper.ContentArtistMapper.contentArtistTableName"/>.`display_position` IS NULL THEN 1 ELSE 0 END, 
+	        <include refid="com.unified.music.core.dao.mapper.ContentArtistMapper.contentArtistTableName"/>.`display_position`
+        </if>
+        <include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByGenreId" parameterType="map" resultMap="contentResultMap" useCache="false">
+        SELECT
+        <include refid="contentColumns" />
+        FROM
+        <include refid="contentTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.ContentGenreMapper.contentGenreTableName" />
+        ON
+        <include refid="contentTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.ContentGenreMapper.contentGenreTableName" />.`content_id`
+        <where>
+        	<trim suffixOverrides="AND">
+        		<include refid="com.unified.music.core.dao.mapper.ContentGenreMapper.contentGenreTableName" />.`genre_id` = #{genreId}
+        		<if test="publishedContentOnly == true">
+        			AND content.`approval_status` = 1 and content.show = 1
+        		</if>
+        		<if test="recommendedOnly == true">
+        			AND content.`recommended` = 1
+        		</if>
+        		<if test="offShelfOnly == true">
+        			AND content.`show` = 0 and content.deactivation_date IS NOT NULL
+        		</if>
+        		<if test="languageId != null">
+        			AND <include refid="contentTableName" />.`language_id` = #{languageId}
+        		</if>
+        	</trim>
+        </where>
+        <include refid="contentOrderByDisplayPosition" />
+        <include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    
+    <select id="getFlattenContentByGenreId" parameterType="map" resultMap="flatContentResultMap" useCache="false">
+        WITH content AS (
+		  SELECT c.*, ROW_NUMBER() OVER (PARTITION BY id ORDER BY IF(approval_status = 1, 99999, `version`) DESC) AS rn
+		  FROM content c
+		)        
+		SELECT
+			content.id, content.name, price.value AS downloadPrice, content.description, download_counter AS downloadCounter, display_position AS displayPosition,
+			content_services.charged, content_services.renewable, content_services.day_lifecycle AS dayLifecycle
+		FROM content LEFT JOIN content_genres
+		ON (content.`id` = content_genres.`content_id` AND content.rn = 1)
+		LEFT JOIN content_services ON content_services.content_id = content.id AND content_services.service_id = #{serviceId}
+		LEFT JOIN price ON price.id = content_services.download_price_id
+        <where>
+        	<trim suffixOverrides="AND">
+        		<include refid="com.unified.music.core.dao.mapper.ContentGenreMapper.contentGenreTableName" />.`genre_id` = #{genreId}
+        		AND content.rn = 1
+        		<if test="publishedContentOnly == true">
+        			AND content.`approval_status` = 1 and content.show = 1
+        		</if>
+        		<if test="recommendedOnly == true">
+        			AND content.`recommended` = 1
+        		</if>
+        		<if test="offShelfOnly == true">
+        			AND content.`show` = 0 and content.deactivation_date IS NOT NULL
+        		</if>
+        		<if test="languageId != null">
+        			AND <include refid="contentTableName" />.`language_id` = #{languageId}
+        		</if>
+        	</trim>
+        </where>
+        <include refid="contentOrderByDisplayPosition" />
+        <include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getFlattenContentByAlbumId" parameterType="map" resultMap="flatContentResultMap" useCache="false">
+         WITH content AS (
+		  SELECT c.*, ROW_NUMBER() OVER (PARTITION BY id ORDER BY IF(approval_status = 1, 99999, `version`) DESC) AS rn
+		  FROM content c
+		)        
+		SELECT
+			content.id, content.name, price.value AS downloadPrice, content.description, download_counter AS downloadCounter, content.display_position AS displayPosition,
+			content_services.charged, content_services.renewable, content_services.day_lifecycle AS dayLifecycle
+		FROM content 
+		LEFT JOIN content_albums ON (content.`id` = content_albums.`content_id` AND content.rn = 1)
+		LEFT JOIN content_services ON content_services.content_id = content.id AND content_services.service_id = #{serviceId}
+		LEFT JOIN price ON price.id = content_services.download_price_id
+        <where>
+        	<trim suffixOverrides="AND">
+        		<include refid="com.unified.music.core.dao.mapper.ContentAlbumMapper.contentAlbumTableName" />.`album_id` = #{albumId}
+        		AND content.rn = 1
+        		<if test="publishedContentOnly == true">
+        			AND content.`approval_status` = 1 and content.show = 1
+        		</if>
+        		<if test="recommendedOnly == true">
+        			AND content.`recommended` = 1
+        		</if>
+        		<if test="offShelfOnly == true">
+        			AND content.`show` = 0 and content.deactivation_date IS NOT NULL
+        		</if>
+        		<if test="languageId != null">
+        			AND <include refid="contentTableName" />.`language_id` = #{languageId}
+        		</if>
+        	</trim>
+        </where>
+        <include refid="contentOrderByDisplayPosition" />
+        <include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByTagId" parameterType="map" resultMap="contentResultMap" useCache="false">
+        SELECT
+        <include refid="contentColumns" />
+        FROM
+        <include refid="contentTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.ContentTagMapper.contentTagTableName" />
+        ON
+        <include refid="contentTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.ContentTagMapper.contentTagTableName" />.`content_id`
+        WHERE
+        <include refid="com.unified.music.core.dao.mapper.ContentTagMapper.contentTagTableName" />.`tag_id` = #{tagId}
+        <include refid="contentOrderByDisplayPosition" />
+        <include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getByServiceIds" parameterType="map" resultMap="contentResultMap" useCache="false">
+        SELECT 
+        <include refid="contentColumnsFiltered" />
+		FROM content_services 
+		INNER JOIN content ON content.id=content_services.content_id
+		WHERE content.approval_status = 1
+		AND content_services.service_id 
+		IN
+		<foreach collection="serviceIds" item="item" index="index" 
+             open="(" separator="," close=")">
+        #{item}
+    	</foreach>
+		<include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getByListOfIds" parameterType="map" resultMap="contentResultMap">
+    	SELECT 
+        <include refid="contentColumnsFiltered" />
+        FROM
+        content
+        where
+        content.approval_status = 1
+        and id IN
+        <foreach collection="contentIds" item="item" index="index" open="(" separator="," close=")">
+        	#{item}
+        </foreach>
+    </select>
+    
+    <select id="getContentForDuplicateCheckByContentName" parameterType="map" resultType="com.unified.music.entities.content.ContentForDuplicateCheck">
+    	SELECT 
+			c.id AS contentId, 
+			c.name AS contentName, 
+			GROUP_CONCAT(DISTINCT(a.name) SEPARATOR '|' ) AS albumName,  
+			GROUP_CONCAT(DISTINCT(ar.name) SEPARATOR '|' ) AS artistName
+		FROM content c
+		LEFT JOIN content_albums ca ON (c.id = ca.content_id)
+		LEFT JOIN album a ON (ca.album_id = a.id)
+		LEFT JOIN `content_artists` car ON (c.id = car.content_id)
+		LEFT JOIN  artist ar ON (car.artist_id = ar.id)
+		WHERE c.approval_status = 1 AND c.name= #{name}
+		GROUP BY c.id;
+    </select>
+    
+    <select id="getContentsByKeyword" parameterType="map" resultMap="contentResultMap" useCache="false">
+    	SELECT
+    	<include refid="contentColumns" />
+    	FROM
+    	<include refid="contentTableName" />
+    	LEFT JOIN <include refid="contentTranslationsTableName" /> ON <include refid="contentTranslationsTableName" />.`content_id` = <include refid="contentTableName" />.`id`
+    	<where>
+    		<trim suffixOverrides="AND">
+	    		<if test="keyword != null">
+	    			(
+	    			<include refid="contentTableName" />.`name` LIKE CONCAT('%',#{keyword},'%') OR
+	    			UNHEX(<include refid="contentTranslationsTableName" />.`name_hex`) LIKE CONCAT('%',#{keyword},'%')
+	    			) AND
+	    		</if>
+	    		<if test="publishedContentOnly == true">
+	    			content.`approval_status` = 1 AND content.show = 1 AND
+	    		</if>
+	    		<if test="languageId != null">
+	    			<include refid="contentTableName" />.`language_id` = #{languageId} AND
+	    		</if>
+    		</trim>
+    	</where>
+    	<include refid="contentLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="countContentsByKeyword" parameterType="map" resultType="int" useCache="false">
+    	SELECT COUNT(content.id) 
+    	FROM
+    	<if test="keyword != null">
+        	(SELECT id FROM sphinx_content WHERE `query`=CONCAT("*", #{keyword}, "*;mode=any;limit=20000000") ) AS sc 
+        	LEFT JOIN content ON (content.id = sc.id % 10000000 AND content.version = ((sc.id - content.id) / 10000000)) <!-- reverse of sphinx primary key calculation -->
+        </if>
+        <if test="keyword == null">
+        	content
+        </if>
+    	LEFT JOIN <include refid="contentTranslationsTableName" /> ON <include refid="contentTranslationsTableName" />.`content_id` = <include refid="contentTableName" />.`id`
+    	<where>
+    		<trim suffixOverrides="AND">
+    			<include refid="contentTableName" />.`show` = 1 AND
+    			<if test="publishedContentOnly == true">
+    				content.`approval_status` = 1 and content.show = 1
+    			</if>
+    			<if test="languageId != null">
+    				<include refid="contentTableName" />.`language_id` = #{languageId}
+    			</if>
+    		</trim>
+    	</where>
+    </select>
+
+    <select id="countAll" parameterType="int" resultType="int" useCache="false">
+        SELECT COUNT(*) FROM
+        <include refid="contentTableName" />
+        <where>
+        	<trim suffixOverrides="AND">
+    			<if test="publishedContentOnly == true">
+    				content.`approval_status` = 1 AND content.show = 1 AND
+    			</if>
+    			<if test="recommendedOnly == true">
+        			content.`recommended` = 1 AND
+        		</if>
+        		<if test="offShelfOnly == true">
+        			content.`show` = 0 and content.deactivation_date IS NOT NULL AND
+        		</if>
+    			<if test="contentProviderId != null">
+    				content.content_provider_id = #{contentProviderId}
+    			</if>
+    		</trim>
+    	</where>
+    </select>
+    
+     <select id="countByRecordLabelId" parameterType="map" resultType="int" useCache="false">
+        SELECT COUNT(*) FROM
+        <include refid="contentTableName" />
+        WHERE
+        <include refid="recordLabelId">
+            <property name="recordLabelId" value="#{recordLabelId}" />
+        </include>
+    </select>
+    
+    <select id="countByLanguagelId" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="contentTableName" />
+        WHERE
+        <include refid="languageId">
+            <property name="languageId" value="#{languageId}" />
+        </include>
+    </select>
+    
+    <select id="countByUnusedApprovalStatuses" parameterType="map" resultType="int" useCache="false">
+    	SELECT 
+		COUNT(content.id)
+		FROM
+		content
+		<where>
+			<trim suffixOverrides="AND">
+				<if test="contentProviderId != null">
+					content.content_provider_id = #{contentProviderId} AND
+				</if>
+				content.approval_status = #{approvalStatus} AND
+			</trim>
+		</where>
+    </select>
+
+    <select id="countFiltered" parameterType="map" resultType="int" useCache="false">
+        SELECT COUNT(DISTINCT(<include refid="contentTableName" />.`id`)) FROM
+        <if test="keyword != null and realTimeSearch != true">
+        	(SELECT id FROM sphinx_content WHERE `query`=CONCAT("*", #{keyword}, "*;mode=any;limit=20000000") ) AS sc 
+        	LEFT JOIN content ON (content.id = sc.id % 10000000 AND content.version = ((sc.id - content.id) / 10000000)) <!-- reverse of sphinx primary key calculation -->
+        </if>
+        <if test="keyword == null or realTimeSearch == true">
+        	content
+        </if>        
+        LEFT JOIN content_services ON content.id = content_services.content_id
+        LEFT JOIN content_artists ON content.id = content_artists.content_id
+        LEFT JOIN artist ON content_artists.artist_id = artist.id
+        <if test="realTimeSearch == true and keyword != null">
+        	LEFT JOIN content_translations ct ON content.id = ct.content_id
+       	</if>
+        <where>
+	        <trim suffixOverrides="AND">
+	            <if test="approvalStatus != null">
+	                content.`approval_status` = #{approvalStatus.value} AND
+	            </if>
+	            
+	            <if test="publishedContentOnly == true">
+        			content.`approval_status` = 1 and content.show = 1 AND
+        		</if>
+        		<if test="recommendedOnly == true">
+        			content.`recommended` = 1 AND
+        		</if>
+        		<if test="offShelfOnly == true">
+        			content.`show` = 0 and content.deactivation_date IS NOT NULL AND
+        		</if>
+        		<if test="contentIdsToExclude != null">
+        			content.`id` NOT IN 
+        			<foreach collection="contentIdsToExclude" item="item" index="index" open="(" separator="," close=")">
+	    				#{item}
+	    			</foreach>
+        			AND
+        		</if>
+        		<include refid="contentTableName" />.`approval_status` NOT IN(
+        		<if test="approvalStatus == null">
+        			'4',
+        		</if>
+        		<if test="contentProviderId == null">
+        			-1,
+        		</if>
+        		'5','6','7') AND
+        		<if test="serviceIds != null">
+                	content_services.`service_id` IN
+                 	<foreach collection="serviceIds" item="item" index="index" open="(" separator="," close=")">
+                    	#{item}
+                    </foreach>
+               </if>
+        		<if test="realTimeSearch == true and keyword != null">
+               		( content.id = #{keyword, jdbcType=INTEGER} OR
+               		  MATCH(content.name) AGAINST (#{keyword} IN NATURAL LANGUAGE MODE) OR
+               		  MATCH(artist.name) AGAINST (#{keyword} IN NATURAL LANGUAGE MODE) OR
+               	      content.created_by LIKE CONCAT('%',#{keyword},'%') OR
+               		  content.last_modified_by LIKE CONCAT('%',#{keyword},'%') OR
+               		  content.approved_by LIKE CONCAT('%',#{keyword},'%') OR
+               		  ct.name_hex LIKE CONCAT('%',HEX(#{keyword}),'%')
+               		) AND
+               </if>
+               <if test="recordLabelId != null">
+               		content.record_label_id = #{recordLabelId} AND
+               </if>
+               <if test="contentProviderId != null">
+               		content.content_provider_id = #{contentProviderId}
+               </if>             
+            </trim>
+        </where>
+    </select>
+
+    <select id="countByContentProviderId" parameterType="map" resultType="int" useCache="false">
+        SELECT COUNT(*) FROM
+        <include refid="contentTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>
+    </select>
+
+    <select id="countByAlbumId" parameterType="map" resultType="int" useCache="false">
+        WITH content AS (
+		  SELECT c.*, ROW_NUMBER() OVER (PARTITION BY id ORDER BY IF(approval_status = 1, 99999, `version`) DESC) AS rn
+		  FROM content c
+		) 
+        SELECT COUNT(*)
+        FROM
+        <include refid="contentTableName"/>
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.ContentAlbumMapper.contentAlbumTableName"/>
+        ON
+        <include refid="contentTableName"/>.`id`
+        = <include refid="com.unified.music.core.dao.mapper.ContentAlbumMapper.contentAlbumTableName"/>.`content_id`
+        AND content.rn = 1
+        <where>
+        	<trim suffixOverrides="AND">
+        		<include refid="com.unified.music.core.dao.mapper.ContentAlbumMapper.contentAlbumTableName"/>.`album_id` = #{albumId} AND
+        		<if test="publishedContentOnly == true">
+        			content.`approval_status` = 1 AND content.show = 1 AND
+        		</if>
+        		<if test="recommendedOnly == true">
+        			content.`recommended` = 1 AND
+        		</if>
+        		<if test="offShelfOnly == true">
+        			content.`show` = 0 and content.deactivation_date IS NOT NULL
+        		</if>
+        	</trim>
+        </where>
+    </select>
+
+    <select id="countByArtistId" parameterType="map" resultType="int" useCache="false">
+    	WITH content AS (
+		  SELECT c.*, ROW_NUMBER() OVER (PARTITION BY id ORDER BY IF(approval_status = 1, 99999, `version`) DESC) AS rn
+		  FROM content c
+		) 
+        SELECT COUNT(*)
+        FROM
+        <include refid="contentTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.ContentArtistMapper.contentArtistTableName" />
+        ON
+        <include refid="contentTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.ContentArtistMapper.contentArtistTableName" />.`content_id`
+        AND content.rn = 1
+        <where>
+        	<trim suffixOverrides="AND">
+        		<include refid="com.unified.music.core.dao.mapper.ContentArtistMapper.contentArtistTableName" />.`artist_id` = #{artistId} AND
+        		<if test="publishedContentOnly == true">
+        			content.`approval_status` = 1 AND content.show = 1 AND
+        		</if>
+        		<if test="recommendedOnly == true">
+        			content.`recommended` = 1 AND
+        		</if>
+        		<if test="offShelfOnly == true">
+        			content.`show` = 0 and content.deactivation_date IS NOT NULL
+        		</if>
+        	</trim>
+        </where>
+    </select>
+
+    <select id="countByGenreId" parameterType="map" resultType="int" useCache="false" >
+        SELECT COUNT(*)
+        FROM
+        <include refid="contentTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.ContentGenreMapper.contentGenreTableName" />
+        ON
+        <include refid="contentTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.ContentGenreMapper.contentGenreTableName" />.`content_id`
+        <where>
+        	<trim suffixOverrides="AND">
+        		<include refid="com.unified.music.core.dao.mapper.ContentGenreMapper.contentGenreTableName" />.`genre_id` = #{genreId}
+        		<if test="publishedContentOnly == true">
+        			AND content.`approval_status` = 1 AND content.show = 1
+        		</if>
+        		<if test="recommendedOnly == true">
+        			AND content.`recommended` = 1
+        		</if>
+        		<if test="offShelfOnly == true">
+        			AND content.`show` = 0 and content.deactivation_date IS NOT NULL
+        		</if>
+        		
+        		<if test="languageId != null">
+        			AND <include refid="contentTableName" />.`language_id` = #{languageId}
+        		</if>
+        	</trim>
+        </where>
+    </select>
+
+    <select id="countByTagId" parameterType="map" resultType="int" useCache="false">
+        SELECT
+        <include refid="contentColumns" />
+        FROM
+        <include refid="contentTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.ContentTagMapper.contentTagTableName" />
+        ON
+        <include refid="contentTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.ContentTagMapper.contentTagTableName" />.`content_id`
+        WHERE
+        <include refid="com.unified.music.core.dao.mapper.ContentTagMapper.contentTagTableName" />.`tag_id` = #{tagId}
+    </select>
+    
+    <select id="countByServiceId" parameterType="map" resultType="int" useCache="false">
+        SELECT COUNT(DISTINCT(content.id))
+        FROM
+        <include refid="contentTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.ContentServiceMapper.contentServiceTableName" />
+        ON
+        <include refid="contentTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.ContentServiceMapper.contentServiceTableName" />.`content_id`
+        WHERE
+        <include refid="contentTableName" />.`approval_status` = 1
+        AND
+        <include refid="com.unified.music.core.dao.mapper.ContentServiceMapper.contentServiceTableName" />.`service_id` 
+        IN
+        <foreach collection="serviceId" item="item" index="index" 
+             open="(" separator="," close=")">
+         #{item}
+    	</foreach>
+    </select>
+    
+    <select id="countEditedContent" parameterType="map" resultType="int" useCache="false">
+    	SELECT COUNT(*)
+    	FROM
+    	<include refid="contentTableName"/>
+    	WHERE 
+    	<include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+    	AND `approval_status` = 4
+    </select>
+    
+    <select id="countContent" parameterType="map" resultType="int" useCache="false">
+    	SELECT COUNT(*)
+    	FROM
+    	<include refid="contentTableName"/>
+    	WHERE 
+    	<include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="contentResultMap" useCache="false">
+        SELECT
+        <include refid="contentColumns" />
+        FROM
+        <include refid="contentTableName" />
+        WHERE
+        	approval_status IN (-1,0,1,2,3,6) AND 
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+        ORDER BY version DESC
+        LIMIT 1
+    </select>
+    
+    <select id="getFlattenContentById" parameterType="map" resultMap="flatContentResultMap" useCache="false">
+		SELECT
+			content.id, content.name, price.value as downloadPrice, content.description, download_counter as downloadCounter, display_position as displayPosition,
+			content_services.charged, content_services.renewable, content_services.day_lifecycle AS dayLifecycle
+		FROM content
+		LEFT JOIN content_services ON content_services.content_id = content.id AND content_services.service_id = #{serviceId}
+		LEFT JOIN price ON price.id = content_services.download_price_id
+        WHERE
+        	approval_status IN (-1,0,1,2,3,6) AND 
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+        ORDER BY version DESC
+        LIMIT 1
+    </select>
+    
+    <select id="getApprovedOnlyById" parameterType="map" resultMap="contentResultMapForPlayback" useCache="true">
+        SELECT
+        <include refid="contentColumnsForPlayback" />
+        FROM content
+        WHERE
+        	approval_status = 1 AND `id` = #{id}
+    </select>
+    
+     <select id="getByIdAndVersion" parameterType="map" resultMap="contentResultMap" useCache="false">
+        SELECT
+        <include refid="contentColumns" />
+        FROM
+        <include refid="contentTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+        <choose>
+            <when test="version != null">
+               AND version = #{version}
+            </when>
+            <otherwise>
+                AND version = 0
+            </otherwise>
+        </choose>
+    </select>
+    
+    <select id="getEditedContentVersion" parameterType="map" resultType="java.lang.String">
+        SELECT 
+        version
+        FROM
+        <include refid="contentTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+        <if test="approvalStatus != null">
+        	AND `approval_status` = #{approvalStatus}
+        </if>
+        ORDER BY
+        `version` DESC
+        LIMIT 1
+    </select>
+    
+    <select id="getLatestVersion" parameterType="java.lang.Long" resultType="java.lang.String" useCache="false">
+    	SELECT
+    	version
+    	FROM
+    	<include refid="contentTableName" />
+    	WHERE
+    	<include refid="contentId">
+    		<property name="id" value="#{id}" />
+    	</include>
+    	ORDER BY
+    	`version` DESC
+    	LIMIT 1
+    </select>
+
+    <select id="getByName" parameterType="map" resultMap="contentResultMap">
+        SELECT
+        <include refid="contentColumns" />
+        FROM
+        <include refid="contentTableName" />
+        WHERE
+        <include refid="contentName">
+            <property name="name" value="#{name}" />
+        </include>
+        AND approval_status IN (0,1) 
+        ORDER BY version DESC
+        LIMIT 1
+    </select>
+    
+    <select id="getContentEarliestCreatedDate" parameterType="java.lang.Long" resultType="java.lang.String">
+	    SELECT
+		record_create_date
+		FROM
+		content
+		WHERE
+		content.id = #{id}
+		ORDER BY 
+		`version` ASC
+		LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.content.Content">
+        <selectKey keyProperty="id" resultType="long" order="AFTER">
+            SELECT @newId
+		</selectKey>
+        INSERT INTO
+        <include refid="contentTableName" />
+        (
+        <trim suffixOverrides=",">
+            `id`,
+            `name`,
+            `prompt_file`,
+            `version`,
+            `approval_status`,
+            `comment`,
+            `content_provider_id`,
+            `description`,
+            `recommended`,
+            `release_date`,
+            `deactivation_date`,
+            `display_position`,
+            `show`,
+            `record_label_id`,
+            `isrc_code`,
+            `download_counter`,
+            `language_id`,
+            `approved_by`,
+            `last_modified_by`,
+            `created_by`,
+            <if test="submittedBy != null">
+                `submitted_by`,
+            </if>
+            `edited_content`,
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <choose>
+                <when test="id != null">
+                	(SELECT @newId := #{id}),
+                </when>
+                <otherwise>
+                    (SELECT @newId := (<include refid="nextId"/>)),
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="prompt.promptFile != null">
+                    #{prompt.promptFile},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="version != null">
+                    #{version},
+                </when>
+                <otherwise>
+                    0,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="approvalStatus.value != null">
+                    #{approvalStatus.value},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="comment != null">
+                    #{comment},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="contentProvider != null">
+                    #{contentProvider.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="description != null">
+                    #{description},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recommended != null">
+                    #{recommended},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="releaseDate != null">
+                    #{releaseDate},
+                </when>
+                <otherwise>
+                    NOW(),
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="deactivationDate != null">
+                    #{deactivationDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="displayPosition != null">
+                    #{displayPosition},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="show != null">
+                    #{show},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+             <choose>
+                <when test="recordLabel != null">
+                    #{recordLabel.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="isrcCode != null">
+                    #{isrcCode},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadCounter != null">
+                    #{downloadCounter},
+                </when>
+                <otherwise>
+                    0,
+                </otherwise>
+            </choose>
+             <choose>
+                <when test="language != null">
+                    #{language.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="approvedBy != null">
+                    #{approvedBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="lastModifiedBy != null">
+                    #{lastModifiedBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="createdBy != null">
+                    #{createdBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <if test="submittedBy != null">
+                #{submittedBy},
+            </if>
+             <choose>
+                <when test="editedContent != null">
+                    #{editedContent},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+    
+    <insert id="insertEditedContent" parameterType="com.unified.music.entities.content.Content"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="contentTableName" />
+        (
+        <trim suffixOverrides=",">
+            `id`,
+            `name`,
+            `prompt_file`,
+            `version`,
+            `approval_status`,
+            `approved_date`,
+            `comment`,
+            `content_provider_id`,
+            `description`,
+            `recommended`,
+            `release_date`,
+            `deactivation_date`,
+            `display_position`,
+            `show`,
+            `record_label_id`,
+            `isrc_code`,
+            `download_counter`,
+            `language_id`,
+            `approved_by`,
+            `last_modified_by`,
+            `created_by`,
+            <if test="submittedBy != null">
+                `submitted_by`,
+            </if>
+            `edited_content`,
+            `record_last_update`,
+            `record_create_date`
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+           #{id},
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="prompt.promptFile != null">
+                    #{prompt.promptFile},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="version != null">
+                    #{version},
+                </when>
+                <otherwise>
+                    0,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="approvalStatus.value != null">
+                    #{approvalStatus.value},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="approvedDate != null">
+                    #{approvedDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="comment != null">
+                    #{comment},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="contentProvider != null">
+                    #{contentProvider.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="description != null">
+                    #{description},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recommended != null">
+                    #{recommended},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="releaseDate != null">
+                    #{releaseDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="deactivationDate != null">
+                    #{deactivationDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="displayPosition != null">
+                    #{displayPosition},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="show != null">
+                    #{show},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+             <choose>
+                <when test="recordLabel != null">
+                    #{recordLabel.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="isrcCode != null">
+                    #{isrcCode},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="downloadCounter != null">
+                    #{downloadCounter},
+                </when>
+                <otherwise>
+                    0,
+                </otherwise>
+            </choose>
+             <choose>
+                <when test="language != null">
+                    #{language.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="approvedBy != null">
+                    #{approvedBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="lastModifiedBy != null">
+                    #{lastModifiedBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="createdBy != null">
+                    #{createdBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <if test="submittedBy != null">
+                #{submittedBy},
+            </if>
+             <choose>
+                <when test="editedContent != null">
+                    #{editedContent},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            NOW(),
+            #{recordCreateDate}
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.content.Content">
+        UPDATE
+        <include refid="contentTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+            <if test="version != null">
+                `version` = #{version},
+            </if>
+            <choose>
+                <when test="contentProvider != null">
+                    `content_provider_id` = #{contentProvider.id},
+                </when>
+            </choose>
+            <if test="description != null">
+                `description` = #{description},
+            </if>
+            
+            <if test="recommended != null">
+                `recommended` = #{recommended},
+            </if>
+            <if test="releaseDate != null">
+                `release_date` = #{releaseDate},
+            </if>
+            `deactivation_date` = #{deactivationDate},
+            <if test="show != null">
+                `show` = #{show},
+            </if>
+            
+            `record_label_id` = #{recordLabel.id},
+            
+            <if test="isrcCode != null">
+                `isrc_code` = #{isrcCode},
+            </if>
+            <if test="downloadCounter != null">
+                `download_counter` = #{downloadCounter},
+            </if>
+            <if test="comment != null">
+                `comment` = #{comment},
+            </if>
+            <choose>
+                <when test="approvalStatus != null">
+                    `approval_status` = #{approvalStatus.value},
+                </when>
+                <otherwise>
+                	`approval_status` = 0,
+                </otherwise>
+            </choose>
+            `approved_date` = NULL,
+            
+			<if test="approvalStatus.value != 3">
+           		`rejected_date` = NULL,
+           	</if>
+            
+            `record_last_update` = NOW(),
+            <if test="language != null">
+                `language_id` = #{language.id},
+            </if>
+             <if test="approvedBy != null">
+                `approved_by` = #{approvedBy},
+            </if>
+            <if test="lastModifiedBy != null">
+                `last_modified_by` = #{lastModifiedBy},
+            </if>
+            <if test="editedContent != null">
+                `edited_content` = #{editedContent}
+            </if>
+        </trim>
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+        
+        <if test="approvalStatus.value != 3">
+        	AND `approval_status` = #{approvalStatus.value}
+        </if>
+        AND `version` = #{version}
+    </update>
+    
+    <update id="updateToPending" parameterType="com.unified.music.entities.content.Content">
+        UPDATE
+        <include refid="contentTableName" />
+        SET
+        <trim suffixOverrides=",">
+            `approval_status` = 0,
+            `record_last_update` = NOW(),
+            <if test="lastModifiedBy != null">
+                `last_modified_by` = #{lastModifiedBy},
+            </if>
+        </trim>
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+        AND `version` = #{version}
+    </update>
+
+    <update id="reorder" parameterType="com.unified.music.entities.content.Content">
+        UPDATE
+        <include refid="contentTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="displayPosition != null">
+                `display_position` = #{displayPosition},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+    
+    <update id="unassignRecordLabel" parameterType="com.unified.music.entities.recordlabel.RecordLabel">
+        UPDATE
+        <include refid="contentTableName" />
+        SET
+        `record_label_id` = null,
+        `record_last_update` = NOW()
+        WHERE `record_label_id` = #{id}
+    </update>
+
+    <update id="approve" parameterType="com.unified.music.entities.content.Content">
+        UPDATE
+        <include refid="contentTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="reviewedBy != null">
+                `reviewed_by` = #{reviewedBy},
+            </if>
+            <if test="approvedBy != null">
+                `approved_by` = #{approvedBy},
+            </if>
+            <if test="comment != null">
+                `comment` = #{comment},
+            </if>
+            `approval_status` = 1,
+            `approved_date` = NOW(),
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="reject" parameterType="com.unified.music.entities.content.Content">
+        UPDATE
+        <include refid="contentTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="reviewedBy != null">
+                `reviewed_by` = #{reviewedBy},
+            </if>
+            <if test="comment != null">
+                `comment` = #{comment},
+            </if>
+            <if test="lastModifiedBy != null">
+                `last_modified_by` = #{lastModifiedBy},
+            </if>
+            <if test="rejectedReason != null">
+            	`rejected_reason` = #{rejectedReason},
+            </if>
+            `approval_status` = 2,
+            `rejected_date` = NOW(),
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+    
+    <update id="rejectCopy" parameterType="com.unified.music.entities.content.Content">
+    	UPDATE
+    	<include refid="contentTableName" />
+    	SET
+    	<trim suffixOverrides=",">
+           <if test="reviewedBy != null">
+               `reviewed_by` = #{reviewedBy},
+           </if>
+           <if test="comment != null">
+               `comment` = #{comment},
+           </if>
+           <if test="lastModifiedBy != null">
+               `last_modified_by` = #{lastModifiedBy},
+           </if>
+           <if test="rejectedReason != null">
+           		`rejected_reason` = #{rejectedReason},
+           </if>
+           `approval_status` = 6,
+           `rejected_date` = NOW(),
+           `record_last_update` = NOW()
+    	</trim>
+    	<where>
+       		<include refid="contentId">
+	            <property name="id" value="#{id}" />
+	        </include>
+	        AND
+	        <include refid="contentVersion">
+	        	<property name="version" value="#{version}" />
+	        </include>
+    	</where>
+    </update>
+    
+    <update id="approvedAndEdited" parameterType="com.unified.music.entities.content.Content">
+        UPDATE
+        <include refid="contentTableName" />
+        SET
+            `approval_status` = 4
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+        AND `version` = #{version}
+    </update>
+    
+    <update id="approvedAndArchive" parameterType="com.unified.music.entities.content.Content">
+        UPDATE
+        <include refid="contentTableName" />
+        SET
+            `approval_status` = 7
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+        AND `approval_status` = 1
+    </update>
+    
+    <update id="approvedAfterEdited" parameterType="com.unified.music.entities.content.Content">
+        UPDATE
+        <include refid="contentTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="reviewedBy != null">
+                `reviewed_by` = #{reviewedBy},
+            </if>
+            <if test="approvedBy != null">
+                `approved_by` = #{approvedBy},
+            </if>
+            <if test="comment != null">
+                `comment` = #{comment},
+            </if>
+            `approval_status` = 1,
+            `approved_date` = NOW(),
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+         AND `approval_status` = '4'
+    </update>
+    
+    <update id="archive" parameterType="com.unified.music.entities.content.Content">
+        UPDATE
+        <include refid="contentTableName" />
+        SET
+        <trim suffixOverrides=",">
+            `approval_status` = 5,
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+        AND `version` != #{version}
+        AND `approval_status` = 4
+    </update>
+
+    <update id="resetDisplayPositionAll">
+        UPDATE
+        <include refid="contentTableName" />
+        SET
+        `display_position` = null,
+        `record_last_update` = NOW()
+    </update>
+
+    <update id="offShelf">
+    	UPDATE
+    	<include refid="contentTableName"/>
+    	SET
+    	<trim>
+	    	<if test="username != null">
+	    		`reviewed_by` = #{username},
+		    	`approved_by` = #{username},
+		    	`last_modified_by` = #{username},
+	    	</if>
+    	</trim>
+    	`display_position` = null,
+    	`show` = 0,
+    	`deactivation_date` = NOW(),
+    	`record_last_update` = NOW()
+    	WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+    
+        <update id="onShelf">
+    	UPDATE
+    	<include refid="contentTableName"/>
+    	SET
+    	<trim>
+	    	<if test="username != null">
+	    		`reviewed_by` = #{username},
+		    	`approved_by` = #{username},
+		    	`last_modified_by` = #{username},
+	    	</if>
+    	</trim>
+    	`display_position` = null,
+    	`show` = 1,
+    	`deactivation_date` = null,
+    	`release_date` = NOW(),
+    	`record_last_update` = NOW()
+    	WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+    
+    <update id="transferMusicLabel">
+    	UPDATE
+    	<include refid="contentTableName"/>
+    	SET
+    	<trim>
+	    	<if test="username != null">
+	    		`reviewed_by` = #{username},
+		    	`approved_by` = #{username},
+		    	`last_modified_by` = #{username},
+	    	</if>
+    	</trim>
+    	`record_last_update` = NOW(),
+	    `record_label_id` = #{newRecordLabelId}
+    	WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+    
+    <update id="updateDownloadCounter">
+    	UPDATE
+    	<include refid="contentTableName"/>
+    	SET
+    	<trim>
+	    	`download_counter` = (`download_counter` + 1)
+    	</trim>
+    	WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="contentTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+    
+    <delete id="deleteByIdAndApprovalStatus" parameterType="map">
+        DELETE FROM
+        <include refid="contentTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="id" value="#{id}" />
+        </include>
+         AND `approval_status` = #{approvalStatus}
+    </delete>
+
+    <delete id="deleteByContentProviderId" parameterType="map">
+        DELETE FROM
+        <include refid="contentTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>
+    </delete>
+    
+    <select id="isRangeIdAvailable" parameterType="map" resultType="int" useCache="false">
+        SELECT CASE WHEN #{contentIdMax}-#{contentIdMin} + 1 = COUNT(DISTINCT id) THEN 0 ELSE 1 END AS isIdRangeAvailable FROM
+        <include refid="contentTableName" />
+        WHERE `id` BETWEEN #{contentIdMin} AND #{contentIdMax}
+    </select>
+    
+    <select id="getIdListByContentProviderIdAndIdRange" parameterType="map" resultType="long" useCache="false">
+        SELECT
+        `id`
+        FROM
+        <include refid="contentTableName" />
+        WHERE       
+        	`content`.`id` BETWEEN #{contentIdMin} AND #{contentIdMax}
+        	AND `content_provider_id` = #{contentProviderId}
+    </select>
+
+</mapper>

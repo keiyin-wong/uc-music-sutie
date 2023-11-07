@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+	                    http://www.springframework.org/schema/beans/spring-beans.xsd
+		                http://www.springframework.org/schema/context
+		                http://www.springframework.org/schema/context/spring-context.xsd">
+		
+	<context:annotation-config/>
+
+  	<beans:bean class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+        <beans:property name="ignoreUnresolvablePlaceholders" value="true"/>
+        <beans:property name="ignoreResourceNotFound" value="true"/>
+        <beans:property name="searchSystemEnvironment" value="true"/>
+        <beans:property name="locations">
+        	<beans:list>
+        		<beans:value>classpath:core-test.properties</beans:value>
+        	</beans:list>
+        </beans:property>
+    </beans:bean>
+
+    <beans:import resource="persistence/dbPersistentContext-test.xml"/>
+
+    <!-- for testing purposes -->
+    <beans:bean id="logTestRule" class="com.unified.music.profile.dao.test.rules.LogTestRule" />
+	
+</beans:beans>

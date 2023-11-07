@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ArtistChartItemMapper">
+
+    <resultMap id="artistChartItemResultMap" type="com.unified.music.entities.ChartItem">
+        <id property="id" column="id" />
+        <result property="rankNumber" column="rankNumber" />
+        <result property="relatedDate" column="relatedDate" />
+        <result property="relatedTotal" column="relatedTotal" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <association property="chartItem" column="artistId" select="com.unified.music.core.dao.mapper.ArtistMapper.getById" />
+    </resultMap>
+
+    <sql id="artistChartItemTableName">
+        `artist_chart_item`
+    </sql>
+
+    <sql id="artistChartItemOrderByRankNumber">
+        ORDER BY <include refid="artistChartItemTableName" />.`rank_number` DESC
+    </sql>
+
+    <sql id="artistChartItemColumns">
+        <include refid="artistChartItemTableName" />.`id` AS `id`,
+        <include refid="artistChartItemTableName" />.`rank_number` AS `rankNumber`,
+        <include refid="artistChartItemTableName" />.`related_date` AS `relatedDate`,
+        <include refid="artistChartItemTableName" />.`related_total` AS `relatedTotal`,
+        <include refid="artistChartItemTableName" />.`artist_id` AS `artistId`,
+        <include refid="artistChartItemTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="artistChartItemTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="artistChartId">
+        <include refid="artistChartItemTableName" />.`artist_chart_id` = #{artistChartId}
+    </sql>
+
+    <select id="getByArtistChartId" parameterType="map" resultMap="artistChartItemResultMap">
+        SELECT
+        <include refid="artistChartItemColumns" />
+        FROM
+        <include refid="artistChartItemTableName" />
+        WHERE
+        <include refid="artistChartId">
+            <property name="artistChartId" value="#{id}" />
+        </include>
+        <include refid="artistChartItemOrderByRankNumber" />
+    </select>
+
+    <insert id="insertByArtistChart" parameterType="com.unified.music.entities.Chart">
+        INSERT INTO
+        <include refid="artistChartItemTableName" />
+        (
+        <trim suffixOverrides=",">
+            `artist_chart_id`,
+            `artist_id`,
+            `rank_number`,
+            `related_date`,
+            `related_total`,
+        </trim>
+        )
+        <foreach collection="chartItemList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.chartItem != null">
+                        #{item.chartItem.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.rankNumber != null">
+                        #{item.rankNumber},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.relatedDate != null">
+                        #{item.relatedDate},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.relatedTotal != null">
+                        #{item.relatedTotal},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <delete id="deleteByArtistChartId" parameterType="map">
+        DELETE FROM
+        <include refid="artistChartItemTableName" />
+        WHERE
+        <include refid="artistChartId">
+            <property name="artistChartId" value="#{artistChartId}" />
+        </include>
+    </delete>
+
+</mapper>

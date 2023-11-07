@@ -1,0 +1,816 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ArtistMapper">
+
+    <resultMap id="artistResultMap" type="com.unified.music.entities.artist.Artist">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="prompt.promptFile" column="promptFile" />
+        <result property="approvalStatus" column="approvalStatus" typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler" />
+        <result property="submittedBy" column="submittedBy" />
+        <result property="approvedDate" column="approvedDate" />
+        <result property="rejectedDate" column="rejectedDate" />
+        <result property="reviewedBy" column="reviewedBy" />
+        <result property="comment" column="comment" />
+        <result property="description" column="description" />
+        <result property="recommended" column="recommended" />
+        <result property="displayPosition" column="displayPosition" />
+        <result property="show" column="show" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <result property="approvedBy" column="approvedBy" />
+        <result property="lastModifiedBy" column="lastModifiedBy" />
+        <result property="createdBy" column="createdBy" />
+        <association property="contentProvider" column="contentProviderId" select="com.unified.music.core.dao.mapper.ContentProviderMapper.getById" />
+        <collection property="artistGenreList" column="id" select="com.unified.music.core.dao.mapper.ArtistGenreMapper.getByArtistId" />
+        <collection property="artistTagList" column="id" select="com.unified.music.core.dao.mapper.ArtistTagMapper.getByArtistId" />
+        <collection property="translationList" column="id" select="com.unified.music.core.dao.mapper.ArtistTranslationMapper.getByArtistId" />
+        <collection property="pictureList" column="id" select="com.unified.music.core.dao.mapper.ArtistPictureMapper.getByArtistId" />
+    </resultMap>
+    
+    <resultMap id="flatArtistResultMap" type="com.unified.music.entities.artist.FlatArtist">
+    	<result property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="artistImageUrl" column="artistImageUrl" />
+        <collection property="artistTranslation" column="id" select="com.unified.music.core.dao.mapper.ArtistTranslationMapper.getAvailableArtistNameByArtistId" />
+    </resultMap>
+
+    <sql id="artistTableName">
+        `artist`
+    </sql>
+    
+    <sql id="artistTranslationsTableName">
+    	`artist_translations`
+    </sql>
+
+    <sql id="contentProviderId">
+        <include refid="artistTableName" />.`content_provider_id` = #{contentProviderId}
+    </sql>
+
+    <sql id="artistOrderByDisplayPosition">
+        ORDER BY -<include refid="artistTableName" />.`display_position` DESC
+    </sql>
+
+    <sql id="artistColumns">
+        <include refid="artistTableName" />.`id` AS `id`,
+        <include refid="artistTableName" />.`name` AS `name`,
+        <include refid="artistTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="artistTableName" />.`approval_status` AS `approvalStatusValue`,
+        <include refid="artistTableName" />.`submitted_by` AS `submittedBy`,
+        <include refid="artistTableName" />.`approved_date` AS `approvedDate`,
+        <include refid="artistTableName" />.`rejected_date` AS `rejectedDate`,
+        <include refid="artistTableName" />.`reviewed_by` AS `reviewedBy`,
+        <include refid="artistTableName" />.`comment` AS `comment`,
+        <include refid="artistTableName" />.`content_provider_id` AS `contentProviderId`,
+        <include refid="artistTableName" />.`description` AS `description`,
+        <include refid="artistTableName" />.`recommended` AS `recommended`,
+        <include refid="artistTableName" />.`display_position` AS `displayPosition`,
+        <include refid="artistTableName" />.`show` AS `show`,
+        <include refid="artistTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="artistTableName" />.`record_last_update` AS `recordLastUpdate`,
+        <include refid="artistTableName" />.`approved_by` AS `approvedBy`,
+        <include refid="artistTableName" />.`last_modified_by` AS `lastModifiedBy`,
+        <include refid="artistTableName" />.`created_by` AS `createdBy`
+    </sql>
+    
+    <sql id="artistColumnsFiltered">
+        DISTINCT(<include refid="artistTableName" />.`id`) AS `id`,
+        <include refid="artistTableName" />.`name` AS `name`,
+        <include refid="artistTableName" />.`prompt_file` AS `promptFile`,
+        <include refid="artistTableName" />.`approval_status` AS `approvalStatusValue`,
+        <include refid="artistTableName" />.`submitted_by` AS `submittedBy`,
+        <include refid="artistTableName" />.`approved_date` AS `approvedDate`,
+        <include refid="artistTableName" />.`rejected_date` AS `rejectedDate`,
+        <include refid="artistTableName" />.`reviewed_by` AS `reviewedBy`,
+        <include refid="artistTableName" />.`comment` AS `comment`,
+        <include refid="artistTableName" />.`content_provider_id` AS `contentProviderId`,
+        <include refid="artistTableName" />.`description` AS `description`,
+        <include refid="artistTableName" />.`recommended` AS `recommended`,
+        <include refid="artistTableName" />.`display_position` AS `displayPosition`,
+        <include refid="artistTableName" />.`show` AS `show`,
+        <include refid="artistTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="artistTableName" />.`record_last_update` AS `recordLastUpdate`,
+        <include refid="artistTableName" />.`approved_by` AS `approvedBy`,
+        <include refid="artistTableName" />.`last_modified_by` AS `lastModifiedBy`,
+        <include refid="artistTableName" />.`created_by` AS `createdBy`
+    </sql>
+
+    <sql id="artistId">
+        <include refid="artistTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="artistName">
+        <include refid="artistTableName" />.`name` = #{name}
+    </sql>
+
+    <sql id="nextId">
+        SELECT COALESCE(MAX(`id`) + 1, 1)
+        FROM
+        <include refid="artistTableName" />
+    </sql>
+
+    <sql id="artistLimitAndOffset">
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+        <if test="offset != null">
+            OFFSET #{offset}
+        </if>
+    </sql>
+
+    <select id="getNextId" resultType="long">
+        <include refid="nextId" />
+    </select>
+
+    <select id="getAll" parameterType="map" resultMap="artistResultMap">
+        SELECT
+        <include refid="artistColumns" />
+        FROM
+        <include refid="artistTableName" />
+        <if test="keyword != null">
+        	LEFT JOIN artist_translations at ON at.artist_id = artist.id
+        </if>
+        <where>
+        	<trim suffixOverrides="AND">
+        		<if test="publishedOnly == true">
+	   				artist.`approval_status` = 1 AND artist.show = 1 AND
+	    		</if>
+	        	<if test="filterByDisplayPosition == true">
+	        		<include refid="artistTableName" />.`display_position` IS
+	        		<if test="displayPositionIsNotNull == true">
+	        			NOT
+	        		</if>
+	        		NULL AND
+	        	</if>
+	        	<if test="artistIdsToExclude != null">
+	    			artist.`id` NOT IN
+	    			<foreach collection="artistIdsToExclude" item="item" index="index" open="(" separator="," close=")">
+	    				#{item}
+	    			</foreach>
+	    			AND
+	    		</if>
+	        	<if test="keyword != null">
+	        		(artist.`name` LIKE CONCAT('%',#{keyword},'%') OR
+	        		at.name_hex LIKE CONCAT('%',HEX(#{keyword}),'%')) AND
+	        	</if>
+        		<if test="contentProviderId != null">
+        			artist.content_provider_id = #{contentProviderId} AND
+        		</if>	        	
+        	</trim>
+        </where>
+        ORDER BY 
+        <include refid="artistTableName" />.`display_position` DESC,
+        <include refid="artistTableName" />.`record_last_update` DESC 
+        <include refid="artistLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getAllByLanguageId" parameterType="map" resultMap="artistResultMap">
+        SELECT
+        <include refid="artistColumnsFiltered" />
+        FROM
+        <include refid="artistTableName" />
+        LEFT JOIN <include refid="artistTranslationsTableName" /> 
+        ON (<include refid="artistTableName" />.`id` = <include refid="artistTranslationsTableName" />.`artist_id`)
+        <where>
+        	<trim suffixOverrides="AND">
+        		<if test="publishedOnly == true">
+    				artist.`approval_status` = 1 AND artist.show = 1 AND
+    		   </if> 
+        		<if test="languageId != null">
+	        		<include refid="artistTranslationsTableName" />.`language_id` = #{languageId} AND
+	        	</if>
+	        	<if test="artistIdsToExclude != null">
+	    			<include refid="artistTableName" />.`id` NOT IN
+	    			<foreach collection="artistIdsToExclude" item="item" index="index" open="(" separator="," close=")">
+	    				#{item}
+	    			</foreach>
+	    			AND
+	    		</if>
+	        	<if test="filterByDisplayPosition == true">
+					<include refid="artistTranslationsTableName" />.`display_order` IS
+					<if test="displayPositionIsNotNull == true">
+						NOT
+					</if>
+					 NULL AND
+				</if>
+				<if test="keyword != null">
+					(<include refid="artistTableName" />.`name` LIKE CONCAT('%',#{keyword},'%') OR
+					<include refid="artistTranslationsTableName" />.`name_hex` LIKE CONCAT('%',HEX(#{keyword}),'%')) AND
+				</if>
+        	</trim>
+        </where>
+        ORDER BY 
+        -<include refid="artistTranslationsTableName" />.`display_order` DESC, 
+        <include refid="artistTranslationsTableName" />.`record_last_update` DESC
+        <include refid="artistLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByContentProviderId" parameterType="map" resultMap="artistResultMap">
+        SELECT
+        <include refid="artistColumns" />
+        FROM
+        <include refid="artistTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>       
+        <include refid="artistOrderByDisplayPosition" />
+        <include refid="artistLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getFiltered" parameterType="map" resultMap="artistResultMap">
+        SELECT
+        	<include refid="artistColumnsFiltered" />
+        	<if test="realTimeSearch == true and keyword != null">
+        		,
+        		MATCH(artist.name) AGAINST (#{keyword} IN NATURAL LANGUAGE MODE) as artistScore
+        	</if>
+        FROM
+        <if test="keyword != null and realTimeSearch != true">
+        	(SELECT id FROM sphinx_artist WHERE `query`=CONCAT("*", #{keyword}, "*;mode=any;limit=20000000") ) AS sa 
+        	LEFT JOIN artist ON (artist.id = sa.id) 
+        </if>
+        <if test="keyword == null or realTimeSearch == true">
+        	artist
+        </if>
+        <if test="realTimeSearch == true and keyword != null">
+        	LEFT JOIN <include refid="artistTranslationsTableName" /> ON <include refid="artistTranslationsTableName" />.`artist_id` = <include refid="artistTableName" />.`id`
+        </if>
+        <where>
+        	<trim suffixOverrides="AND">
+	            <if test="approvalStatus != null">
+	                <include refid="artistTableName" />.`approval_status` = #{approvalStatus.value} AND
+	            </if>
+	            <if test="orderedOnly != null and orderedOnly == true">
+	                <include refid="artistTableName" />.`display_position` IS NOT NULL AND
+	            </if>
+	            <if test="publishedOnly == true">
+    				artist.`approval_status` = 1 AND artist.show = 1 AND
+    		   </if>
+	            <if test="realTimeSearch == true and keyword != null">
+               		( artist.id = #{keyword, jdbcType=INTEGER} OR
+               		  MATCH(artist.name) AGAINST (#{keyword} IN NATURAL LANGUAGE MODE) OR
+               		  artist_translations.name_hex LIKE CONCAT("%", #{keyword}, "%") OR
+               		  artist.`last_modified_by` LIKE CONCAT("%", #{keyword}, "%") OR
+               		  artist.`created_by` LIKE CONCAT("%", #{keyword}, "%") OR
+               		  <include refid="artistTranslationsTableName" />.`name_hex` LIKE CONCAT('%',HEX(#{keyword}),'%')
+               		) AND
+               </if>
+            	<if test="contentProviderId != null">
+            		artist.content_provider_id = #{contentProviderId} AND
+            	</if>
+            </trim>
+        </where>
+        <if test="realTimeSearch == true and keyword != null">
+        	ORDER BY artistScore DESC
+        </if>
+       	<if test="orderByDisplayPosition != null and orderByDisplayPosition == true and keyword == null"><!-- when search, relevance override display position -->
+       		<include refid="artistOrderByDisplayPosition" />
+       	</if>
+        <include refid="artistLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByGenreId" parameterType="map" resultMap="artistResultMap">
+        SELECT
+        <include refid="artistColumns" />
+        FROM
+        <include refid="artistTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.ArtistGenreMapper.artistGenreTableName" />
+        ON
+        <include refid="artistTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.ArtistGenreMapper.artistGenreTableName" />.`artist_id`
+        WHERE
+        <include refid="com.unified.music.core.dao.mapper.ArtistGenreMapper.artistGenreTableName" />.`genre_id` = #{genreId}
+        <include refid="artistOrderByDisplayPosition" />
+        <include refid="artistLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+
+    <select id="getByTagId" parameterType="map" resultMap="artistResultMap">
+        SELECT
+        <include refid="artistColumns" />
+        FROM
+        <include refid="artistTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.ArtistTagMapper.artistTagTableName" />
+        ON
+        <include refid="artistTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.ArtistTagMapper.artistTagTableName" />.`artist_id`
+        WHERE
+        <include refid="com.unified.music.core.dao.mapper.ArtistTagMapper.artistTagTableName" />.`tag_id` = #{tagId}
+        <include refid="artistOrderByDisplayPosition" />
+        <include refid="artistLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="getArtistsByKeyword" parameterType="map" resultMap="artistResultMap">
+    	SELECT
+    	<include refid="artistColumnsFiltered" />
+    	FROM
+    	<include refid="artistTableName" />
+    	LEFT JOIN <include refid="artistTranslationsTableName" /> ON <include refid="artistTranslationsTableName" />.`artist_id` = <include refid="artistTableName" />.`id`
+    	<where>
+    		<trim suffixOverrides="AND">
+    			<if test="keyword != null">
+    				(
+    				<include refid="artistTableName" />.`name` LIKE CONCAT('%',#{keyword},'%') OR
+    				UNHEX(<include refid="artistTranslationsTableName" />.`name_hex`) LIKE CONCAT('%',#{keyword},'%')
+    				)
+    				AND
+    			</if>
+    			<if test="publishedOnly == true">
+    				artist.`approval_status` = 1 AND artist.show = 1 AND
+    			</if>
+    			<if test="languageId != null">
+	    			artist_translations.`language_id` = #{languageId} AND
+	    		</if>
+    		</trim>
+    	</where>
+    	<include refid="artistLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+    <select id="countArtistsByKeyword" parameterType="map" resultType="int">
+    	SELECT
+    	COUNT(<include refid="artistColumnsFiltered" />)
+    	FROM
+    	<include refid="artistTableName" />
+    	LEFT JOIN <include refid="artistTranslationsTableName" /> ON <include refid="artistTranslationsTableName" />.`artist_id` = <include refid="artistTableName" />.`id`
+    	<where>
+    		<trim suffixOverrides="AND">
+    			<include refid="artistTableName" />.`show` = 1 AND
+    			<if test="keyword != null">
+    				(
+    				<include refid="artistTableName" />.`name` LIKE CONCAT('%',#{keyword},'%') OR
+    				UNHEX(<include refid="artistTranslationsTableName" />.`name_hex`) LIKE CONCAT('%',#{keyword},'%')
+    				)
+    				AND
+    			</if>
+    			<if test="publishedOnly == true">
+    				artist.`approval_status` = 1 AND artist.show = 1 AND
+    			</if>
+    		</trim>
+    	</where>
+    </select>
+
+    <select id="countAll" parameterType="map" resultType="int">
+        SELECT COUNT(<include refid="artistTableName" />.`id`)
+        FROM 
+        <include refid="artistTableName" />
+        <if test="keyword != null">
+        	LEFT JOIN artist_translations at ON at.artist_id = artist.id
+        </if>
+        <where>
+        <trim suffixOverrides="AND">
+            <if test="publishedOnly == true">
+   				artist.`approval_status` = 1 AND artist.show = 1 AND
+   			</if>
+        	<if test="filterByDisplayPosition == true">
+        		<include refid="artistTableName" />.`display_position` IS
+        		<if test="displayPositionIsNotNull == true">
+        			NOT
+        		</if>
+        		NULL AND
+        	</if>
+        	<if test="artistIdsToExclude != null">
+    			artist.`id` NOT IN
+    			<foreach collection="artistIdsToExclude" item="item" index="index" open="(" separator="," close=")">
+    				#{item}
+    			</foreach>
+    			AND
+    		</if>
+        	<if test="keyword != null">
+	        	(<include refid="artistTableName" />.`name` LIKE CONCAT('%',#{keyword},'%') OR
+	        	at.name_hex LIKE CONCAT('%',HEX(#{keyword}),'%')) AND
+        	</if>
+        	<if test="contentProviderId != null">
+        		artist.content_provider_id = #{contentProviderId} AND
+        	</if>
+        </trim>
+        </where>
+    </select>
+    
+    <select id="countAllByLanguageId" parameterType="map" resultType="int">
+    	SELECT 
+    	COUNT(DISTINCT(<include refid="artistTableName" />.`id`)) 
+    	FROM
+    	<include refid="artistTableName" /> 
+    	LEFT JOIN <include refid="artistTranslationsTableName" /> 
+    	ON (<include refid="artistTranslationsTableName" />.`artist_id` = <include refid="artistTableName" /> .`id`)
+        <where>
+        	<trim suffixOverrides="AND">
+        		<if test="publishedOnly == true">
+    				artist.`approval_status` = 1 AND artist.show = 1 AND
+    			</if>
+	        	<if test="languageId != null">
+	        		<include refid="artistTranslationsTableName" />.`language_id` = #{languageId} AND
+	        	</if>
+	        	<if test="artistIdsToExclude != null">
+	    			<include refid="artistTableName" />.`id` NOT IN
+	    			<foreach collection="artistIdsToExclude" item="item" index="index" open="(" separator="," close=")">
+	    				#{item}
+	    			</foreach>
+	    			AND
+	    		</if>
+	        	<if test="filterByDisplayPosition == true">
+	        		<include refid="artistTranslationsTableName" />.`display_order` IS
+	        		<if test="displayPositionIsNotNull == true">
+	        			NOT
+	        		</if>
+	        		NULL AND
+	        	</if>
+	        	<if test="keyword != null">
+	        		(<include refid="artistTableName" />.`name` LIKE CONCAT('%',#{keyword},'%') OR
+	        		<include refid="artistTranslationsTableName" />.`name_hex` LIKE CONCAT('%',HEX(#{keyword}),'%')) AND
+	        	</if>
+        	</trim>
+        </where>
+    </select>
+
+	<select id="countFiltered" parameterType="map" resultType="int">
+        SELECT 
+        COUNT(DISTINCT(artist.`id`)) 
+        FROM
+        <if test="keyword != null and realTimeSearch != true">
+        	(SELECT id FROM sphinx_artist WHERE `query`=CONCAT("*", #{keyword}, "*;mode=any;limit=20000000") ) AS sa 
+        	LEFT JOIN artist ON (artist.id = sa.id) 
+        </if>
+        <if test="keyword == null or realTimeSearch == true">
+        	artist
+        </if>
+        <if test="realTimeSearch == true and keyword != null">
+        	LEFT JOIN <include refid="artistTranslationsTableName" /> ON <include refid="artistTranslationsTableName" />.`artist_id` = <include refid="artistTableName" />.`id`
+        </if>
+        <where>
+            <trim suffixOverrides="AND">
+                <if test="approvalStatus != null">
+                    <include refid="artistTableName" />.`approval_status` = #{approvalStatus.value} AND
+                </if>
+				<if test="orderedOnly != null and orderedOnly == true">
+                    <include refid="artistTableName" />.`display_position` IS NOT NULL AND
+                </if>
+                <if test="realTimeSearch == true and keyword != null">
+               		( artist.id = #{keyword, jdbcType=INTEGER} OR
+               		  MATCH(artist.name) AGAINST (#{keyword} IN NATURAL LANGUAGE MODE) OR
+               		  artist_translations.name_hex LIKE CONCAT("%", #{keyword}, "%") OR
+               		  artist.`last_modified_by` LIKE CONCAT("%", #{keyword}, "%") OR
+               		  artist.`created_by` LIKE CONCAT("%", #{keyword}, "%") OR
+               		  <include refid="artistTranslationsTableName" />.`name_hex` LIKE CONCAT('%',HEX(#{keyword}),'%')
+               		) AND
+               </if>
+               <if test="publishedOnly == true">
+    				artist.`approval_status` = 1 AND artist.show = 1 AND
+    		   </if> 
+   			   <if test="contentProviderId != null">
+				   artist.content_provider_id = #{contentProviderId} AND
+			   </if>               
+			</trim>
+        </where>
+    </select>
+    
+    <select id="countByName" parameterType="map" resultType="int">
+        SELECT COUNT(DISTINCT(a.id))
+        FROM artist a      
+        WHERE a.name = #{name}
+    </select>
+
+    <select id="countByContentProviderId" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="artistTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>
+    </select>
+
+    <select id="countByGenreId" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="artistTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.ArtistGenreMapper.artistGenreTableName" />
+        ON
+        <include refid="artistTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.ArtistGenreMapper.artistGenreTableName" />.`artist_id`
+        WHERE
+        <include refid="com.unified.music.core.dao.mapper.ArtistGenreMapper.artistGenreTableName" />.`genre_id` = #{genreId}
+    </select>
+
+    <select id="countByTagId" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM
+        <include refid="artistTableName" />
+        INNER JOIN
+        <include refid="com.unified.music.core.dao.mapper.ArtistTagMapper.artistTagTableName" />
+        ON
+        <include refid="artistTableName" />.`id`
+        = <include refid="com.unified.music.core.dao.mapper.ArtistTagMapper.artistTagTableName" />.`artist_id`
+        WHERE
+        <include refid="com.unified.music.core.dao.mapper.ArtistTagMapper.artistTagTableName" />.`tag_id` = #{tagId}
+    </select>
+
+    <select id="getById" parameterType="map" resultMap="artistResultMap">
+        SELECT
+        <include refid="artistColumns" />
+        FROM
+        <include refid="artistTableName" />
+        <where>
+	        <include refid="artistId">
+	            <property name="id" value="#{id}" />
+	        </include>
+        </where>
+    </select>
+
+    <select id="getByName" parameterType="map" resultMap="artistResultMap">
+        SELECT
+        <include refid="artistColumns" />
+        FROM
+        <include refid="artistTableName" />
+        WHERE
+        <include refid="artistName">
+            <property name="name" value="#{name}" />
+        </include>
+        <include refid="artistLimitAndOffset">
+            <property name="limit" value="#{limit}" />
+            <property name="offset" value="#{offset}" />
+        </include>
+    </select>
+    
+	<select id="getByNameAndContentProviderId" parameterType="map" resultMap="artistResultMap">
+        SELECT
+        <include refid="artistColumns" />
+        FROM
+        <include refid="artistTableName" />
+        WHERE
+        <include refid="artistName">
+            <property name="name" value="#{name}" />
+        </include>
+        AND
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include> 
+    </select>
+
+    <insert id="insert" parameterType="com.unified.music.entities.artist.Artist"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        <include refid="artistTableName" />
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            `name`,
+            `prompt_file`,
+            `content_provider_id`,
+            `description`,
+            `recommended`,
+            `display_position`,
+            `show`,
+            `created_by`,
+            `last_modified_by`,
+            <if test="submittedBy != null">
+                `submitted_by`,
+            </if>
+        </trim>
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <choose>
+                <when test="name != null">
+                    #{name},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="prompt.promptFile != null">
+                    #{prompt.promptFile},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="contentProvider != null">
+                    #{contentProvider.id},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="description != null">
+                    #{description},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recommended != null">
+                    #{recommended},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="displayPosition != null">
+                    #{displayPosition},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="show != null">
+                    #{show},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+             <choose>
+                <when test="createdBy != null">
+                    #{createdBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+             <choose>
+                <when test="lastModifiedBy != null">
+                    #{lastModifiedBy},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <if test="submittedBy != null">
+                #{submittedBy},
+            </if>
+        </trim>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.unified.music.entities.artist.Artist">
+        UPDATE
+        <include refid="artistTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            <if test="prompt.promptFile != null">
+                `prompt_file` = #{prompt.promptFile},
+            </if>
+            <if test="description != null">
+                `description` = #{description},
+            </if>
+            <if test="recommended != null">
+                `recommended` = #{recommended},
+            </if>
+            <if test="show != null">
+                `show` = #{show},
+            </if>
+            `record_last_update` = NOW(),
+            <if test="lastModifiedBy != null">
+                `last_modified_by` = #{lastModifiedBy},
+            </if>
+             <if test="createdBy != null">
+                `created_by` = #{createdBy}
+            </if>
+        </trim>
+        WHERE
+        <include refid="artistId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="reorder" parameterType="com.unified.music.entities.artist.Artist">
+        UPDATE
+        <include refid="artistTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="displayPosition != null">
+                `display_position` = #{displayPosition},
+            </if>
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="artistId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="approve" parameterType="com.unified.music.entities.artist.Artist">
+        UPDATE
+        <include refid="artistTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="reviewedBy != null">
+                `reviewed_by` = #{reviewedBy},
+            </if>
+            <if test="comment != null">
+                `comment` = #{comment},
+            </if>
+            <if test="approvedBy != null">
+                `approved_by` = #{approvedBy},
+            </if>
+            `approval_status` = 1,
+            `approved_date` = NOW(),
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="artistId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="reject" parameterType="com.unified.music.entities.artist.Artist">
+        UPDATE
+        <include refid="artistTableName" />
+        SET
+        <trim suffixOverrides=",">
+            <if test="reviewedBy != null">
+                `reviewed_by` = #{reviewedBy},
+            </if>
+            <if test="comment != null">
+                `comment` = #{comment},
+            </if>
+             <if test="lastModifiedBy != null">
+                `last_modified_by` = #{lastModifiedBy},
+            </if>
+            `approval_status` = 2,
+            `rejected_date` = NOW(),
+            `record_last_update` = NOW()
+        </trim>
+        WHERE
+        <include refid="artistId">
+            <property name="id" value="#{id}" />
+        </include>
+    </update>
+
+    <update id="resetDisplayPositionAll">
+        UPDATE
+        <include refid="artistTableName" />
+        SET
+        `display_position` = null,
+        `record_last_update` = NOW()
+    </update>
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="artistTableName" />
+        WHERE
+        <include refid="artistId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+    <delete id="deleteByContentProviderId" parameterType="map">
+        DELETE FROM
+        <include refid="artistTableName" />
+        WHERE
+        <include refid="contentProviderId">
+            <property name="contentProviderId" value="#{contentProviderId}" />
+        </include>
+    </delete>
+    
+    <select id="getFlattenArtistByContentId" parameterType="map" resultMap="flatArtistResultMap">
+        SELECT artist.id, artist.name, artist_pictures.picture_file AS artistImageUrl FROM artist
+		LEFT JOIN content_artists ON content_artists.artist_id = artist.id
+		LEFT JOIN (
+		WITH artist_pictures AS (
+		  SELECT artist_pictures.*, ROW_NUMBER() OVER (PARTITION BY artist_id ORDER BY picture_type ASC) AS rn
+		  FROM artist_pictures artist_pictures
+		)
+		SELECT artist_id, picture_file FROM artist_pictures artist_pictures
+		WHERE artist_pictures.rn = 1) artist_pictures ON artist_pictures.artist_id = artist.id
+		WHERE content_artists.content_id = #{id}
+    </select>
+
+</mapper>

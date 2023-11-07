@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.core.dao.mapper.ContentPreviewMapper">
+
+    <resultMap id="contentPreviewResultMap" type="com.unified.music.entities.content.ContentPreview">
+        <id property="id" column="id" />
+        <result property="file" column="file" />
+        <result property="recordCreateDate" column="recordCreateDate" />
+        <result property="recordLastUpdate" column="recordLastUpdate" />
+        <association property="channel" column="channelId" select="com.unified.music.core.dao.mapper.ChannelMapper.getById" />
+    </resultMap>
+
+    <sql id="contentPreviewTableName">
+        `content_previews`
+    </sql>
+
+    <sql id="contentPreviewColumns">
+        <include refid="contentPreviewTableName" />.`id` AS `id`,
+        <include refid="contentPreviewTableName" />.`file` AS `file`,
+        <include refid="contentPreviewTableName" />.`channel_id` AS `channelId`,
+        <include refid="contentPreviewTableName" />.`record_create_date` AS `recordCreateDate`,
+        <include refid="contentPreviewTableName" />.`record_last_update` AS `recordLastUpdate`
+    </sql>
+
+    <sql id="contentPreviewId">
+        <include refid="contentPreviewTableName" />.`id` = #{id}
+    </sql>
+
+    <sql id="contentId">
+        <include refid="contentPreviewTableName" />.`content_id` = #{contentId}
+    </sql>
+    
+    <select id="getById" parameterType="map" resultMap="contentPreviewResultMap">
+    	SELECT
+    	<include refid="contentPreviewColumns" />
+    	FROM
+    	<include refid="contentPreviewTableName" />
+    	WHERE
+    	`id` = #{id}
+    </select>
+    
+	<select id="getByContentIdAndChannelId" parameterType="map" resultMap="contentPreviewResultMap">
+        SELECT
+        <include refid="contentPreviewColumns" />
+        FROM
+        <include refid="contentPreviewTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{id}" />
+        </include>
+        AND
+			`channel_id` = #{channelId}
+    </select>
+
+    <select id="getByContentId" parameterType="map" resultMap="contentPreviewResultMap">
+        SELECT
+        <include refid="contentPreviewColumns" />
+        FROM
+        <include refid="contentPreviewTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{id}" />
+        </include>
+        ORDER BY
+        `channel_id`
+    </select>
+    
+    <insert id="insert" parameterType="com.unified.music.entities.content.ContentPreview">
+    	INSERT INTO
+    	<include refid="contentPreviewTableName" />
+    	(
+    	<trim suffixOverrides=",">
+    		`content_id`,
+    		`file`,
+    		`channel_id`,
+    		`record_create_date`
+    	</trim>
+    	)
+    	VALUES
+    	(
+    		<trim suffixOverrides=",">
+	    		#{contentId},
+	    		#{file},
+	    		#{channelId},
+	    		NOW()
+    		</trim>
+    	)
+    </insert>
+
+    <insert id="insertByContent" parameterType="com.unified.music.entities.content.Content">
+        INSERT INTO
+        <include refid="contentPreviewTableName" />
+        (
+        <trim suffixOverrides=",">
+            `content_id`,
+            `file`,
+            `channel_id`,
+        </trim>
+        )
+        <foreach collection="contentPreviewList" item="item" index="index" open="VALUES (" separator="),(" close=")">
+            <trim suffixOverrides=",">
+                <choose>
+                    <when test="id != null">
+                        #{id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.file != null">
+                        #{item.file},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="item.channel != null">
+                        #{item.channel.id},
+                    </when>
+                    <otherwise>
+                        null,
+                    </otherwise>
+                </choose>
+            </trim>
+        </foreach>
+    </insert>
+
+    <delete id="deleteByContentId" parameterType="map">
+        DELETE FROM
+        <include refid="contentPreviewTableName" />
+        WHERE
+        <include refid="contentId">
+            <property name="contentId" value="#{contentId}" />
+        </include>
+    </delete>
+
+
+    <delete id="deleteById" parameterType="map">
+        DELETE FROM
+        <include refid="contentPreviewTableName" />
+        WHERE
+        <include refid="contentPreviewId">
+            <property name="id" value="#{id}" />
+        </include>
+    </delete>
+
+</mapper>
