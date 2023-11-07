@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="60 seconds" debug="true">
+	<property name="LOG_DIR" value="/unified/music-suite/logs/music-suite-ups-mediator" />
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>web - %date [%thread] %-5level %logger - [%X{msisdn}] [%X{referenceId}] %message%n
+            </pattern>
+        </encoder>
+    </appender>
+    
+    <appender name="FILE_APP" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/music-suite-ups-mediator.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/music-suite-ups-mediator.%d{yyyy-MM-dd}.log</fileNamePattern>
+        </rollingPolicy>
+        <encoder>
+            <pattern>[%-7p] [%d] [%-30t] [%-25logger{0}] - [%X{msisdn}] [%X{referenceId}] %m%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="io.swagger" level="INFO" />
+    <logger name="springfox.documentation" level="INFO" />
+
+    <logger name="org.springframework" level="WARN" />
+    <logger name="org.apache.activemq" level="WARN" />
+
+    <root level="DEBUG">
+        <appender-ref ref="STDOUT" />
+        <appender-ref ref="FILE_APP"/>
+    </root>
+
+</configuration>

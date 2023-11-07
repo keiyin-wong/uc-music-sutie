@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <statusListener class="ch.qos.logback.core.status.NopStatusListener" />
+
+	<if condition='property("MS_LOG_HOME").length() > 0'><!-- check for undefined and empty string -->
+		<then>
+			<property name="LOG_HOME" value="${MS_LOG_HOME}" />
+		</then>
+		<else>
+			<property name="LOG_HOME" value="/unified/music-suite/logs" />
+		</else>
+	</if>
+	
+    <property name="CONSOLE_LOG_PATTERN" value="%-5level %date [%logger] [%thread] - [%X{refId}][%X{transId}] %message%n"/>
+    <property name="FILE_LOG_PATTERN" value="%-5level %date [%logger] [%thread] - [%X{refId}][%X{transId}] %message%n"/>
+
+    <!-- log path and name -->
+    <property name="LOG_DIR" value="ms-converter-api" />
+    <property name="LOG_NAME" value="ms-converter-api"/>
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <layout class="ch.qos.logback.classic.PatternLayout">
+            <Pattern>${CONSOLE_LOG_PATTERN}</Pattern>
+        </layout>
+    </appender>
+
+    <appender name="R" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_HOME}/${LOG_DIR}/${LOG_NAME}.log</file>
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <Pattern>
+                <Pattern>${FILE_LOG_PATTERN}</Pattern>
+            </Pattern>
+        </encoder>
+
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- rollover daily -->
+            <fileNamePattern>
+                ${LOG_HOME}/${LOG_DIR}/${LOG_NAME}.%d{yyyy-MM-dd}.log
+            </fileNamePattern>
+        </rollingPolicy>
+    </appender>
+    
+    <appender name="R_WITH_MONTH_FOLDER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_HOME}/%d{MMM}/${LOG_DIR}/ms-converter-api.%d{yyyyMMdd}.log</fileNamePattern>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%-5level %date{yyyyMMdd HHmmssSSS} [%logger{15}] [%thread] - [%X{refId}][%X{transId}] %m%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="ACCESS" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_HOME}/${LOG_DIR}/${LOG_NAME}-access.log</file>
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <Pattern>
+                <Pattern>${FILE_LOG_PATTERN}</Pattern>
+            </Pattern>
+        </encoder>
+
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- rollover daily -->
+            <fileNamePattern>
+                ${LOG_HOME}/${LOG_DIR}/${LOG_NAME}-access.%d{yyyy-MM-dd}.log
+            </fileNamePattern>
+        </rollingPolicy>
+    </appender>
+
+    <logger name="com.unified" level="debug" additivity="false">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="R"/>
+    </logger>
+
+    <logger name="access" level="info" additivity="false">
+        <appender-ref ref="STDOUT" />
+        <appender-ref ref="ACCESS"/>
+    </logger>
+
+    <logger name="org.springframework" level="info" additivity="false">
+        <appender-ref ref="R"/>
+        <appender-ref ref="STDOUT"/>
+    </logger>
+
+    <root level="info">
+        <appender-ref ref="STDOUT"/>
+        
+        <!-- engineer to decide which appender to use at production -->
+        <appender-ref ref="R" />
+        <appender-ref ref="R_WITH_MONTH_FOLDER"/>
+    </root>
+
+</configuration>

@@ -12,3 +12,6 @@ The original SVN repository is available at https://uckltrac.unifiedcomms.com.my
 - music-suite-profile-dao: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/lib_src/music-suite-profile-dao, rev 7084
 - music-suite-security-dao: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/lib_src/music-suite-security-dao, rev 7087
 - music-suite-api-client: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/lib_src/music-suite-api-client, rev 7126
+- music-suite-ups-mediator: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-ups-mediator, rev 7122
+- music-suite-ups-adapter: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-ups-adapter, rev 7171
+- 
