@@ -1,0 +1,460 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+
+	<groupId>com.unified.music</groupId>
+	<artifactId>music-suite-api</artifactId>
+	<version>1.4.1</version>
+	<name>Music Suite API</name>
+
+	<packaging>jar</packaging>
+
+	<parent>
+		<groupId>uc</groupId>
+		<artifactId>default-standalone</artifactId>
+		<version>2.1.1</version>
+	</parent>
+
+	<properties>
+
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+		<java.version>1.8</java.version>
+
+        <junit.version>4.12</junit.version>
+
+        <swagger.codegen.version>2.3.1</swagger.codegen.version>
+        
+        <!-- 
+        Compare with previous version using japicmp to check if break compatibility, if put same version, skips check.
+        Requires previous mvn install / previous mvn deploy to have snapshot of jar file to compare
+        
+        NOTE: Take care when deploy. Release artifacts of same version (not ending with SNAPSHOT)  can only be deployed to nexus once.
+        -->
+		<previousVersionToCompare>1.3.0</previousVersionToCompare>
+
+		<spring.boot.version>2.7.13</spring.boot.version>
+		<mybatis-spring-boot-starter.version>2.3.1</mybatis-spring-boot-starter.version>
+		<mariadb.version>3.1.4</mariadb.version>
+		
+		<springfox.version>2.9.2</springfox.version>
+		<swagger.version>1.6.11</swagger.version>
+		
+		<commons-io.version>2.13.0</commons-io.version>
+        
+        <nimbus-jose-jwt.version>9.25.6</nimbus-jose-jwt.version>        
+        <json-smart.version>2.4.8</json-smart.version>
+        
+        <aspectj.version>1.8.2</aspectj.version>
+
+
+		<music-suite-entities.version>1.3.2-SNAPSHOT</music-suite-entities.version>
+		<music-suite-core-dao.version>1.3.1-SNAPSHOT</music-suite-core-dao.version>
+		<music-suite-profile-dao.version>1.3.1-SNAPSHOT</music-suite-profile-dao.version>
+		<music-suite-security-dao.version>1.1.0-SNAPSHOT</music-suite-security-dao.version>
+		
+		<common-api-lib.version>0.0.1-SNAPSHOT</common-api-lib.version>
+		
+		<ups-common.version>1.3.1-SNAPSHOT</ups-common.version>
+		<ups-rest-api-spec.version>1.2.0-SNAPSHOT</ups-rest-api-spec.version>
+
+		<cms.api.common.version>1.1.2-SNAPSHOT</cms.api.common.version>
+		<template.version>0.0.1-SNAPSHOT</template.version>
+	</properties>
+
+	<dependencies>
+
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-tomcat</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-jersey</artifactId>
+		</dependency>
+		<!-- 
+        <dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-activemq</artifactId>
+		</dependency>
+		
+		<dependency>
+		    <groupId>org.messaginghub</groupId>
+		    <artifactId>pooled-jms</artifactId>
+		</dependency>
+
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter</artifactId>
+            <version>${mybatis-spring-boot-starter.version}</version>
+        </dependency>
+
+		<!-- https://mvnrepository.com/artifact/org.glassfish.jersey.ext/jersey-proxy-client -->
+		<dependency>
+		    <groupId>org.glassfish.jersey.ext</groupId>
+		    <artifactId>jersey-proxy-client</artifactId>		    
+		</dependency>
+		
+		<dependency>
+			<groupId>io.swagger</groupId>
+			<artifactId>swagger-annotations</artifactId>
+			<version>${swagger.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>io.swagger</groupId>
+			<artifactId>swagger-models</artifactId>
+			<version>${swagger.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>io.swagger</groupId>
+			<artifactId>swagger-jersey2-jaxrs</artifactId>
+			<version>${swagger.version}</version>
+		</dependency>
+
+        <dependency>
+			<groupId>io.springfox</groupId>
+			<artifactId>springfox-swagger2</artifactId>
+			<version>${springfox.version}</version>
+		</dependency>
+        <dependency>
+			<groupId>io.springfox</groupId>
+			<artifactId>springfox-swagger-ui</artifactId>
+			<version>${springfox.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>commons-io</groupId>
+			<artifactId>commons-io</artifactId>
+			<version>${commons-io.version}</version>
+		</dependency>
+		
+		<dependency>
+				<groupId>org.apache.commons</groupId>
+				<artifactId>commons-dbcp2</artifactId>
+				<exclusions>
+					<exclusion>
+						<groupId>commons-logging</groupId>
+						<artifactId>commons-logging</artifactId>
+					</exclusion>
+				</exclusions>
+		</dependency>
+
+		<dependency>
+			<groupId>org.mariadb.jdbc</groupId>
+			<artifactId>mariadb-java-client</artifactId>
+			<scope>runtime</scope>
+			<version>${mariadb.version}</version>
+		</dependency>
+
+        <dependency>
+            <groupId>commons-codec</groupId>
+            <artifactId>commons-codec</artifactId>
+        </dependency>
+
+		<dependency>
+			<groupId>at.favre.lib</groupId>
+			<artifactId>bcrypt</artifactId>
+			<version>0.10.2</version>
+		</dependency>
+
+
+		<dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>jcl-over-slf4j</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        
+		<dependency>
+		    <groupId>ch.qos.logback</groupId>
+		    <artifactId>logback-classic</artifactId>
+		</dependency>
+        
+        <dependency>
+	        <groupId>org.codehaus.janino</groupId>
+	        <artifactId>janino</artifactId>
+	        <scope>runtime</scope>
+	    </dependency>
+
+		<dependency>
+			<groupId>com.unified.music</groupId>
+			<artifactId>music-suite-entities</artifactId>
+			<version>${music-suite-entities.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.unified.music</groupId>
+			<artifactId>music-suite-core-dao</artifactId>
+			<version>${music-suite-core-dao.version}</version>
+		</dependency>
+
+        <dependency>
+            <groupId>com.unified.music</groupId>
+            <artifactId>music-suite-profile-dao</artifactId>
+            <version>${music-suite-profile-dao.version}</version>            
+        </dependency>
+
+		<dependency>
+			<groupId>com.unified.music</groupId>
+			<artifactId>music-suite-security-dao</artifactId>
+			<version>${music-suite-security-dao.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.unified</groupId>
+			<artifactId>common-api-lib</artifactId>
+			<version>${common-api-lib.version}</version>
+			<exclusions>
+				<exclusion>
+					<groupId>org.springframework.boot</groupId>
+					<artifactId>*</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		
+		<dependency>
+			<groupId>uc</groupId>
+			<artifactId>ups-common</artifactId>
+			<version>${ups-common.version}</version>
+			<exclusions>
+				<exclusion>
+					<groupId>commons-logging</groupId>
+					<artifactId>commons-logging</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		
+		<dependency>
+			<groupId>uc</groupId>
+			<artifactId>ups-rest-api-spec</artifactId>
+			<version>${ups-rest-api-spec.version}</version>
+			<exclusions>
+				<exclusion>
+					<groupId>javax.ws.rs</groupId>
+					<artifactId>javax.ws.rs-api</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<dependency>
+            <groupId>com.unified.template</groupId>
+            <artifactId>template-common</artifactId>
+            <version>${template.version}</version>
+        </dependency>		
+
+		<dependency>
+			<groupId>com.nimbusds</groupId>
+			<artifactId>nimbus-jose-jwt</artifactId>
+			<version>${nimbus-jose-jwt.version}</version>
+		</dependency>
+		<dependency>
+            <groupId>net.minidev</groupId>
+            <artifactId>json-smart</artifactId>
+        </dependency>
+        
+        <dependency>
+			<groupId>uc</groupId>
+			<artifactId>cms-api-common</artifactId>
+			<version>${cms.api.common.version}</version>
+			<exclusions>
+				<exclusion>
+					<groupId>javax.ws.rs</groupId>
+					<artifactId>javax.ws.rs-api</artifactId>
+				</exclusion>
+			</exclusions>
+        </dependency>
+        
+		<dependency>
+		    <groupId>org.aspectj</groupId>
+		    <artifactId>aspectjweaver</artifactId>
+		</dependency>
+		
+		<dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjrt</artifactId>
+        </dependency>
+
+		<dependency>
+		    <groupId>com.googlecode.soundlibs</groupId>
+		    <artifactId>mp3spi</artifactId>
+		    <version>1.9.5-1</version>
+		</dependency>
+	</dependencies>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<!-- Import dependency management from Spring Boot -->
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-dependencies</artifactId>
+				<version>${spring.boot.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<build>
+
+        <plugins>
+
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<version>${spring.boot.version}</version>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<source>${java.version}</source>
+					<target>${java.version}</target>
+				</configuration>
+			</plugin>
+			
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+
+				<configuration>
+					<!-- Exclude the following config files from jar -->
+					<excludes>
+						<exclude>mybatis/**</exclude>
+						<exclude>ups-mapping/**</exclude>
+						<exclude>*.properties</exclude>
+						<exclude>*.xml</exclude>
+					</excludes>
+				</configuration>								
+			</plugin>
+			<!-- 
+			<plugin>
+				<groupId>com.github.siom79.japicmp</groupId>
+				<artifactId>japicmp-maven-plugin</artifactId>
+				<version>0.14.3</version>
+				<configuration>
+					<skip>false</skip>
+					<skipXmlReport>true</skipXmlReport>
+					<oldVersion>
+						<dependency> 
+			                <groupId>${project.groupId}</groupId>
+			                <artifactId>${project.artifactId}</artifactId>
+			                <version>${previousVersionToCompare}</version>
+			                <type>jar</type>
+			            </dependency>
+					</oldVersion>
+					<newVersion>
+						<file>
+							<path>${project.build.directory}/${project.artifactId}-${project.version}.${project.packaging}</path>
+						</file>
+					</newVersion>
+					<parameter>
+						<onlyModified>true</onlyModified>            
+           				<breakBuildOnBinaryIncompatibleModifications>true</breakBuildOnBinaryIncompatibleModifications>
+           				<breakBuildBasedOnSemanticVersioning>true</breakBuildBasedOnSemanticVersioning>
+           				
+           				<overrideCompatibilityChangeParameters>
+							<overrideCompatibilityChangeParameter>
+								<compatibilityChange>METHOD_ADDED_TO_INTERFACE</compatibilityChange>
+								<binaryCompatible>true</binaryCompatible>
+								<sourceCompatible>true</sourceCompatible>
+								<semanticVersionLevel>PATCH</semanticVersionLevel>
+							</overrideCompatibilityChangeParameter>
+						</overrideCompatibilityChangeParameters>
+					</parameter>
+				</configuration>
+				<executions>
+					<execution>
+						<phase>package</phase>
+						<goals>
+							<goal>cmp</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			-->
+			<!-- 
+				Lombok will continue to work with this customized aspectj maven plugin. 
+				Currently project depends lombok mainly on toString overrides
+				
+				To skip aspectJ weaving, use this:
+				mvn clean package assembly:single -Daspectj.skip=true
+				
+				AspectJ compiler not compatible with ECJ compiler issue not yet closed:
+				https://github.com/rzwitserloot/lombok/issues/995
+			 
+			-->
+			<plugin>
+                <groupId>com.github.m50d</groupId>
+                <artifactId>aspectj-maven-plugin</artifactId>
+                <version>1.11.1</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.aspectj</groupId>
+                        <artifactId>aspectjrt</artifactId>
+                        <version>${aspectj.version}</version><!--  shall be targeting 1.9.1 -->
+                    </dependency>
+                    <dependency>
+                        <groupId>org.aspectj</groupId>
+                        <artifactId>aspectjtools</artifactId>
+                        <version>${aspectj.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <complianceLevel>${java.version}</complianceLevel>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <showWeaveInfo>true</showWeaveInfo>
+                    <verbose>true</verbose>
+                    <Xlint>ignore</Xlint>
+                    <encoding>UTF-8</encoding>
+                    <forceAjcCompile>true</forceAjcCompile>
+                    <sources/>
+                    <weaveDirectories>
+                        <weaveDirectory>${project.build.directory}/classes</weaveDirectory>
+                    </weaveDirectories>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>process-classes</phase>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<version>3.6.0</version>
+			</plugin>
+            
+            
+		</plugins>
+
+    </build>
+    
+
+</project>

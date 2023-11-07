@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="60 seconds" debug="true">
+	<if condition='property("MS_LOG_HOME").length() > 0'><!-- check for undefined and empty string -->
+		<then>
+			<property name="LOG_HOME" value="${MS_LOG_HOME}" />
+		</then>
+		<else>
+			<property name="LOG_HOME" value="/unified/music-suite/logs" />
+		</else>
+	</if>
+	<property name="LOG_DIR" value="music-suite-api" />
+	
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%-5level %date [%logger] [%thread] - [%X{msisdn}] [%X{referenceId}] %message%n
+            </pattern>
+        </encoder>
+    </appender>
+    
+    <appender name="FILE_APP" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_HOME}/${LOG_DIR}/music-suite-api.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_HOME}/${LOG_DIR}/music-suite-api.%d{yyyyMMdd_HH}.log</fileNamePattern>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%-5level %date{yyyyMMdd HHmmss.SSS} [%logger{15}] [%thread] - [%X{msisdn}] [%X{referenceId}] %m%n</pattern>
+        </encoder>
+    </appender>
+    
+    <appender name="FILE_APP_WITH_MONTH_FOLDER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_HOME}/%d{MMM}/${LOG_DIR}/music-suite-api.%d{yyyyMMdd_HH}.log</fileNamePattern>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%-5level %date{yyyyMMdd HHmmss.SSS} [%logger{15}] [%thread] - [%X{msisdn}] [%X{referenceId}] %m%n</pattern>
+        </encoder>
+    </appender>
+    
+    <appender name="collectionMonitorAppender" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_HOME}/${LOG_DIR}/collection-monitor.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_HOME}/${LOG_DIR}//collection-monitor.%d{yyyyMMdd_HH}.log</fileNamePattern>
+        </rollingPolicy>
+        <encoder>
+            <pattern>[%d],%m%n</pattern>
+        </encoder>
+    </appender>
+    
+    <appender name="TDR" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_HOME}/${LOG_DIR}/tdr/tdr.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_HOME}/${LOG_DIR}/tdr/tdr.log.%d{yyyyMMdd_HH}.log</fileNamePattern>
+        </rollingPolicy>
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>%date{yyyyMMdd HHmmss.SSS}|%m%n</pattern>
+        </encoder>       
+    </appender>
+    
+    <appender name="TDR_WITH_MONTH_FOLDER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_HOME}/%d{MMM}/${LOG_DIR}/tdr/tdr.log.%d{yyyyMMdd_HH}.log</fileNamePattern>
+        </rollingPolicy>
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>%date{yyyyMMdd HHmmss.SSS}|%m%n</pattern>
+        </encoder>       
+    </appender>
+
+    <logger name="io.swagger" level="OFF" />
+    <logger name="springfox.documentation" level="OFF" />
+    <logger name="org.mybatis.spring" level="OFF" />
+
+    <logger name="org.springframework" level="WARN" />
+    <logger name="org.springframework.transaction" level="WARN" />
+
+    <!-- in order to debug some marshalling issues, this needs to be TRACE -->
+    <logger name="org.springframework.web.servlet.mvc" level="WARN" />
+	<logger name="org.mybatis" level="TRACE" >
+		<appender-ref ref="STDOUT" />
+	</logger>
+	
+	<logger name="com.unified.music.profile.dao.mapper" level="INFO"/>
+	<logger name="com.unified.music.core.dao.mapper" level="INFO"/>
+	
+	<logger name="COLLECTION-MONITOR" level="INFO" >
+		<appender-ref ref="collectionMonitorAppender" />
+	</logger>
+	
+	<logger name="TDR" level="info" additivity="false">
+		<!-- engineer to decide which appender to use at production -->
+        <appender-ref ref="TDR"/>
+        <appender-ref ref="TDR_WITH_MONTH_FOLDER"/>
+    </logger>
+		
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT" />
+        
+        <!-- engineer to decide which appender to use at production -->
+        <appender-ref ref="FILE_APP"/>
+        <appender-ref ref="FILE_APP_WITH_MONTH_FOLDER"/>
+    </root>
+</configuration>
