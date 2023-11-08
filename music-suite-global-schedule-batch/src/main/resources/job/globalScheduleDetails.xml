@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"    
+             xmlns:batch="http://www.springframework.org/schema/batch"
+             xmlns:util="http://www.springframework.org/schema/util"         
+	xsi:schemaLocation="http://www.springframework.org/schema/beans 
+		http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+		http://www.springframework.org/schema/batch 
+		http://www.springframework.org/schema/batch/spring-batch-3.0.xsd
+		http://www.springframework.org/schema/util 
+		http://www.springframework.org/schema/util/spring-util-3.0.xsd">
+	
+	<beans:bean id="globalScheduleDetails-new-flatFileReader" class="com.unified.batch.file.reader.CustomFlatFileItemReader">
+		<beans:property name="lineMapper">
+			<beans:bean id="globalScheduleDetails-new-lineMapper" class="org.springframework.batch.item.file.mapping.DefaultLineMapper">
+			    <beans:property name="fieldSetMapper" ref="globalScheduleDetails-new-fieldSetMapper"/>
+				<beans:property name="lineTokenizer" ref="globalScheduleDetails-new-lineTokenizer"/>
+			</beans:bean>
+		</beans:property>
+		<beans:property name="backupDirectory" value="file:${globalScheduleDetails.input.file.backup.dir}"/>
+		<beans:property name="sourceDirectory" value="${globalScheduleDetails.input.file.dir}"/>
+	</beans:bean>
+	
+	<beans:bean id="globalScheduleDetails-new-multiResourceReader" class="com.unified.batch.file.reader.CustomMultiResourceItemReader">
+		<beans:property name="delegate" ref="globalScheduleDetails-new-flatFileReader"/>
+		<beans:property name="sourceFile" ref="globalScheduleDetails-new-sourceFile"/>
+		<beans:property name="pathString" value="file:${globalScheduleDetails.input.file.dir}/${globalScheduleDetails.input.file.format}"/>
+	</beans:bean>
+		
+	<beans:bean id="globalScheduleDetails-new-lineTokenizer" class="com.unified.batch.tokenizer.CustomDelimitedLineTokenizer">
+		<beans:property name="delimiter" value="${globalScheduleDetails.line.item.delimiter}"/>
+	</beans:bean>
+	
+	<beans:bean id="globalScheduleDetails-new-fieldSetMapper" class="com.unified.batch.file.fieldsetmapper.FileFieldSet">
+		<beans:property name="beanFieldNameIndex">
+			<beans:map>
+			    <beans:entry key="countryCode" value="0"/>
+			    <beans:entry key="date" value="1"/>
+				<beans:entry key="startTime" value="2"/>
+				<beans:entry key="endTime" value="3"/>
+				<beans:entry key="toneId" value="4"/>
+     		</beans:map>
+		</beans:property>
+		<beans:property name="beanClass">
+			<beans:bean class="com.unified.music.batch.task.globalScheduleDetails.GlobalScheduleDetailsRequest"/>
+		</beans:property>
+		<beans:property name="sourceFile" ref="globalScheduleDetails-new-sourceFile"/>
+		<beans:property name="sourceFullPathField" value="originateFilePath" />
+	</beans:bean>
+	
+	<beans:bean id="globalScheduleDetails-new-sourceFile" class="com.unified.batch.file.SourceFile"/>
+
+	<beans:bean id="globalScheduleDetails-new-processor" class="com.unified.music.batch.task.globalScheduleDetails.GlobalScheduleDetailsProcessor">
+		<beans:property name="enableEncryption" value="${enable.encryption}"/>
+	</beans:bean>
+	
+	<beans:bean id="globalScheduleDetails-new-itemWriter" class="com.unified.music.batch.task.globalScheduleDetails.GlobalScheduleDetailsWriter"/>
+
+</beans:beans>

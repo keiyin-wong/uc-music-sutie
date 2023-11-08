@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:context="http://www.springframework.org/schema/context"
+             xmlns:jdbc="http://www.springframework.org/schema/jdbc"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd
+		http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc-3.0.xsd">
+     
+
+	<beans:bean id="transactionManager" class="org.springframework.batch.support.transaction.ResourcelessTransactionManager"/>
+	
+	<jdbc:embedded-database id="jobDataSource" type="HSQL"/>
+	
+	<jdbc:initialize-database data-source="jobDataSource" enabled="true" ignore-failures="NONE"> 
+		<jdbc:script location="classpath:/schema/hsql-db-schema.sql"/>
+	</jdbc:initialize-database>
+	
+	<beans:bean id="musicCoreDataSourceImpl" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
+		<beans:property name="driverClassName" value="${music.core.connection.driverClassName}" />
+		<beans:property name="url" value="${music.core.connection.connectionURL}" />
+		<beans:property name="username" value="${music.core.connection.username}" />
+		<beans:property name="password" value="${music.core.connection.password}" />
+		<beans:property name="maxTotal" value="${music.core.connection.maxTotal:1}"/>
+		<beans:property name="poolPreparedStatements" value="${music.core.connection.poolPreparedStatements:false}" />
+		<beans:property name="testOnBorrow" value="${music.core.connection.testOnBorrow:false}" />
+		<beans:property name="validationQuery" value="SELECT NOW();" />
+		<beans:property name="defaultAutoCommit" value="${music.core.connection.defaultAutoCommit:true}" />
+	</beans:bean>
+	
+	<beans:bean id="musicCoreMapperScannerConfigurer" class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+        <beans:property name="basePackage" value="com.unified.music.core.dao" />
+        <beans:property name="sqlSessionFactoryBeanName" value="musicCoreSqlSessionFactory" />
+    </beans:bean>
+    
+   	<beans:bean id="musicCoreDataSource" class="org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy">
+		<beans:property name="targetDataSource" ref="musicCoreDataSourceImpl"/>
+	</beans:bean>
+
+    <beans:bean id="musicCoreSqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <beans:property name="dataSource" ref="musicCoreDataSource" />
+		<beans:property name="mapperLocations" value="classpath*:mybatis/mapper/core/*.xml" />
+		<beans:property name="configLocation" value="classpath:mybatis/mapper/core/config/mybatis-config.xml" />
+    </beans:bean>
+</beans:beans>

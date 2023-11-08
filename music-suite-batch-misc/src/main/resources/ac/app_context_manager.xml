@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+		http://www.springframework.org/schema/beans/spring-beans-4.2.xsd">
+
+    <import resource="classpath:ac/app_context_common.xml"/>
+    <import resource="classpath:ac/db/**/*.xml"/>
+    <import resource="classpath:ac/task/**/*.xml"/>
+    
+    <bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+        <property name="triggers">
+            <list>
+                <ref bean="downloadQueueCleanUpScheduler-cronTrigger" />
+                <ref bean="contentOnShelfScheduler-cronTrigger" />
+            </list>
+        </property>
+    </bean>
+</beans>

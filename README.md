@@ -17,3 +17,14 @@ The original SVN repository is available at https://uckltrac.unifiedcomms.com.my
 - music-suite-daemon: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-daemon, rev 7108
 - music-suite-album-miner: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-album-miner, rev 5183
 - music-suite-dataminer: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-dataminer, rev 7300
+
+### older modules not modified during v1.4.0
+
+- music-suite-batch: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-batch, rev 6698
+- music-suite-batch-misc: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-batch-misc, rev 6460
+- music-suite-batch-profile: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-batch-profile, rev 6527
+- music-suite-pricing-api: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-pricing-api, rev 6608
+- music-suite-global-schedule-batch: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-global-schedule-batch, rev 6484
+
+### TODO 
+- enforcer plugin in parent pom.xml

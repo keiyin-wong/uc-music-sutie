@@ -51,6 +51,11 @@
         <module>music-suite-daemon</module>
         <module>music-suite-album-miner</module>
         <module>music-suite-dataminer</module>
+        <module>music-suite-batch</module>
+        <module>music-suite-batch-misc</module>
+        <module>music-suite-batch-profile</module>
+        <module>music-suite-pricing-api</module>
+        <module>music-suite-global-schedule-batch</module>
     </modules>
 
     <dependencyManagement>

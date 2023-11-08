@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xsi:schemaLocation="
+	http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd">
+    
+    <batch:job id="contentOnShelfJobFlow" job-repository="jobRepository">
+        <batch:step id="contentOnShelfStep">
+            <batch:tasklet>
+                <batch:chunk commit-interval="${content.onshelf.commit.interval:100}" 
+                reader="contentOnShelfJob-myBatisItemReader" 
+                writer="contentOnShelfJob-restItemWriter" />
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+    <bean id="contentOnShelfJob-myBatisItemReader" class="org.mybatis.spring.batch.MyBatisPagingItemReader">
+        <property name="sqlSessionFactory" ref="coreSqlSessionFactory" />
+        <property name="queryId" value="getContentIdToOnShelf"/>
+        <property name="pageSize" value="${content.onshelf.commit.interval:100}"/>
+        <property name="parameterValues">
+        	<map>
+        		<entry key="scanFutureReleaseDateMinutes" value-type="long" 
+        		value="${content.onshelf.scan-future-release-date.range.minutes:0}"/>
+        	</map>
+        </property>
+    </bean>
+    <bean id="contentOnShelfJob-restItemWriter" class="com.unified.music.batchmisc.task.onshelf.OnShelfWriter"/>
+    <bean id="contentOnShelfScheduler-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+    	<property name="durability" value="true"/>
+        <property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails" />
+        <property name="group" value="quartz-batch" />
+        <property name="jobDataAsMap">
+            <map>
+                <entry key="jobName" value="contentOnShelfJobFlow" />
+                <entry key="jobLocator" value-ref="jobRegistry" />
+                <entry key="jobLauncher" value-ref="jobLauncher" />
+            </map>
+        </property>
+    </bean>
+    <bean id="contentOnShelfScheduler-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="contentOnShelfScheduler-jobDetail" />
+        <property name="cronExpression" value="${contentOnShelfScheduler.cron}" />
+    </bean>
+</beans>

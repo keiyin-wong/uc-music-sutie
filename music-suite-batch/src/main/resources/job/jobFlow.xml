@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"    
+             xmlns:batch="http://www.springframework.org/schema/batch"
+             xmlns:util="http://www.springframework.org/schema/util"         
+	xsi:schemaLocation="http://www.springframework.org/schema/beans 
+		http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+		http://www.springframework.org/schema/batch 
+		http://www.springframework.org/schema/batch/spring-batch-3.0.xsd
+		http://www.springframework.org/schema/util 
+		http://www.springframework.org/schema/util/spring-util-3.0.xsd">
+	
+	<!-- Job list with steps -->
+	
+	<batch:job id="uploadcontentJob-job">		
+		<batch:step id="uploadcontentJob-uploadcontent" >
+			<batch:tasklet>
+				<batch:chunk commit-interval="${commit.interval}"
+					reader="uploadcontentJob-new-multiResourceReader" 
+					processor="uploadcontentJob-new-processor" 
+					writer="uploadcontentJob-new-itemWriter"/>
+			</batch:tasklet>
+			<batch:listeners>
+				<batch:listener ref="uploadcontentJobReadListener"/>
+			</batch:listeners>
+		</batch:step>	
+	</batch:job>
+	
+	<batch:job id="offshelfJob-job">		
+		<batch:step id="offshelfJob-offshelf" >
+			<batch:tasklet>
+				<batch:chunk commit-interval="${commit.interval}"
+					reader="offShelfJob-new-multiResourceReader" 
+					processor="offShelfJob-new-processor" 
+					writer="offShelfJob-new-itemWriter"/>
+			</batch:tasklet>
+		</batch:step>	
+	</batch:job>
+	
+	<batch:job id="replaceContentInBundleJob-job">		
+		<batch:step id="replaceContentInBundleJob-replaceContentInBundle" >
+			<batch:tasklet>
+				<batch:chunk commit-interval="${commit.interval}"
+					reader="replaceContentInBundle-new-multiResourceReader" 
+					processor="replaceContentInBundle-new-processor" 
+					writer="replaceContentInBundle-new-itemWriter"/>
+			</batch:tasklet>
+		</batch:step>	
+	</batch:job>
+	
+	<batch:job id="callHistoryJob-job">		
+		<batch:step id="callHistoryJob-callHistory" >
+			<batch:tasklet>
+				<batch:chunk commit-interval="${commit.interval}"
+					reader="callHistory-new-multiResourceReader" 
+					processor="callHistory-new-processor"
+					writer="callHistory-new-itemWriter" />
+			</batch:tasklet>
+		</batch:step>	
+	</batch:job>	
+	<!-- Job details  -->
+	
+	<beans:bean id="uploadcontentJob-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+		<beans:property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails"/>
+		<beans:property name="group" value="quartz-batch"/>
+		<beans:property name="jobDataAsMap">
+			<beans:map>
+				<beans:entry key="jobName" value="uploadcontentJob-job"/>
+				<beans:entry key="jobLocator" value-ref="jobRegistry"/>
+				<beans:entry key="jobLauncher">
+					<beans:bean class="org.springframework.batch.core.launch.support.SimpleJobLauncher">
+						<beans:property name="jobRepository" ref="jobRepository"/>
+					</beans:bean>
+				</beans:entry>
+			</beans:map>
+		</beans:property>
+	</beans:bean>
+	
+	<beans:bean id="offshelfJob-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+		<beans:property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails"/>
+		<beans:property name="group" value="quartz-batch"/>
+		<beans:property name="jobDataAsMap">
+			<beans:map>
+				<beans:entry key="jobName" value="offshelfJob-job"/>
+				<beans:entry key="jobLocator" value-ref="jobRegistry"/>
+				<beans:entry key="jobLauncher">
+					<beans:bean class="org.springframework.batch.core.launch.support.SimpleJobLauncher">
+						<beans:property name="jobRepository" ref="jobRepository"/>
+					</beans:bean>
+				</beans:entry>
+			</beans:map>
+		</beans:property>
+	</beans:bean>
+	
+	<beans:bean id="replaceContentInBundleJob-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+		<beans:property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails"/>
+		<beans:property name="group" value="quartz-batch"/>
+		<beans:property name="jobDataAsMap">
+			<beans:map>
+				<beans:entry key="jobName" value="replaceContentInBundleJob-job"/>
+				<beans:entry key="jobLocator" value-ref="jobRegistry"/>
+				<beans:entry key="jobLauncher">
+					<beans:bean class="org.springframework.batch.core.launch.support.SimpleJobLauncher">
+						<beans:property name="jobRepository" ref="jobRepository"/>
+					</beans:bean>
+				</beans:entry>
+			</beans:map>
+		</beans:property>
+	</beans:bean>
+	
+	<beans:bean id="callHistoryJob-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+		<beans:property name="jobClass" value="com.unified.batch.quartz.JobLauncherDetails"/>
+		<beans:property name="group" value="quartz-batch"/>
+		<beans:property name="jobDataAsMap">
+			<beans:map>
+				<beans:entry key="jobName" value="callHistoryJob-job"/>
+				<beans:entry key="jobLocator" value-ref="jobRegistry"/>
+				<beans:entry key="jobLauncher">
+					<beans:bean class="org.springframework.batch.core.launch.support.SimpleJobLauncher">
+						<beans:property name="jobRepository" ref="jobRepository"/>
+					</beans:bean>
+				</beans:entry>
+			</beans:map>
+		</beans:property>
+	</beans:bean>
+	
+	
+	<!-- Cron customization  -->
+	<beans:bean id="uploadcontentJob-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+		<beans:property name="jobDetail" ref="uploadcontentJob-jobDetail"/>
+		<beans:property name="cronExpression" value="${uploadcontent.cron}"/>
+	</beans:bean>
+	<beans:bean id="offshelfJob-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+		<beans:property name="jobDetail" ref="offshelfJob-jobDetail"/>
+		<beans:property name="cronExpression" value="${offshelf.cron}"/>
+	</beans:bean>
+	<beans:bean id="replaceContentInBundleJob-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+		<beans:property name="jobDetail" ref="replaceContentInBundleJob-jobDetail"/>
+		<beans:property name="cronExpression" value="${replaceContentInBundle.cron}"/>
+	</beans:bean>
+	<beans:bean id="callHistoryJob-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+		<beans:property name="jobDetail" ref="callHistoryJob-jobDetail"/>
+		<beans:property name="cronExpression" value="${callHistory.cron}"/>
+	</beans:bean>
+	
+	<!--List of cron jobs  -->
+	
+	<beans:bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+		<beans:property name="triggers">
+			<beans:list>
+				<beans:ref bean="offshelfJob-cronTrigger"/>
+				<beans:ref bean="uploadcontentJob-cronTrigger"/>
+				<beans:ref bean="replaceContentInBundleJob-cronTrigger"/>
+				<beans:ref bean="callHistoryJob-cronTrigger"/>
+			</beans:list>
+		</beans:property>
+	</beans:bean>
+	
+</beans:beans>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:jdbc="http://www.springframework.org/schema/jdbc"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="
+       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc.xsd
+       http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd">
+
+    <bean id="profileDataSource" class="org.apache.commons.dbcp2.BasicDataSource">
+        <property name="driverClassName" value="${db.driver}"/>
+		<property name="url" value="${profile.db.url}"/>
+        <property name="username" value="${profile.db.username}"/>
+        <property name="password" value="${profile.db.password}"/>
+        <property name="initialSize" value="0"/>
+        <property name="maxTotal" value="5"/>
+        <property name="validationQuery" value="select 1"/>
+        <property name="testOnBorrow" value="true"/>
+    </bean>
+    
+	<bean id="transactionManager" class="org.springframework.batch.support.transaction.ResourcelessTransactionManager"/>
+	
+	<bean id="transactionFactory" class="org.mybatis.spring.transaction.SpringManagedTransactionFactory" />
+	
+	<bean id="profileSqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+		<property name="dataSource" ref="profileDataSource" />
+		<property name="transactionFactory" ref="transactionFactory"/>
+	 	<property name="mapperLocations" value="classpath:dao/*.xml"/>
+	</bean>
+	
+	<bean id="batchProfileMapper" class="org.mybatis.spring.mapper.MapperFactoryBean">
+	  <property name="mapperInterface" value="com.unified.music.batchmisc.repository.DownloadQueueCleanUpMapper"/>
+	  <property name="sqlSessionFactory" ref="profileSqlSessionFactory" />
+	</bean> 
+
+	<jdbc:embedded-database id="jobDataSource" type="HSQL" />
+	
+	<jdbc:initialize-database data-source="jobDataSource" enabled="true" ignore-failures="NONE">
+        <jdbc:script location="org/springframework/batch/core/schema-drop-hsqldb.sql" />
+        <jdbc:script location="org/springframework/batch/core/schema-hsqldb.sql" />
+    </jdbc:initialize-database>
+    
+    <bean id="jobExplorer" class="org.springframework.batch.core.explore.support.JobExplorerFactoryBean">
+    	<property name="dataSource" ref="jobDataSource"/>
+    </bean>
+	
+	<bean id="jobRepository"
+          class="org.springframework.batch.core.repository.support.JobRepositoryFactoryBean">
+        <property name="dataSource" ref="jobDataSource" />
+        <property name="transactionManager" ref="transactionManager" />
+        <property name="databaseType" value="HSQL" />
+    </bean>
+    
+	<bean id="jobLauncher" class="org.springframework.batch.core.launch.support.SimpleJobLauncher">
+        <property name="jobRepository" ref="jobRepository" />
+    </bean>
+
+	<bean id="jobRegistry" class="org.springframework.batch.core.configuration.support.MapJobRegistry" />
+
+    <bean class="org.springframework.batch.core.configuration.support.JobRegistryBeanPostProcessor">
+        <property name="jobRegistry" ref="jobRegistry" />
+    </bean>
+    
+	<bean id="coreDataSource" class="org.apache.commons.dbcp2.BasicDataSource">
+        <property name="driverClassName" value="${db.driver}"/>
+        <property name="url" value="${core.db.url}"/>
+		<property name="username" value="${core.db.username}"/>
+        <property name="password" value="${core.db.password}"/>
+        <property name="initialSize" value="0"/>
+        <property name="maxTotal" value="5"/>
+        <property name="validationQuery" value="select 1"/>
+        <property name="testOnBorrow" value="true"/>
+    </bean>
+	
+	<bean id="coreSqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+		<property name="dataSource" ref="coreDataSource" />
+		<property name="transactionFactory" ref="transactionFactory"/>
+	 	<property name="mapperLocations" value="classpath:dao/*.xml"/>
+	</bean>
+	
+	<bean id="onShelfMapper" class="org.mybatis.spring.mapper.MapperFactoryBean">
+	  <property name="mapperInterface" value="com.unified.music.batchmisc.repository.ContentOnShelfMapper"/>
+	  <property name="sqlSessionFactory" ref="coreSqlSessionFactory" />
+	</bean>
+
+
+</beans>

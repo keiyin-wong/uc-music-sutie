@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:jdbc="http://www.springframework.org/schema/jdbc"
+	xmlns:tx="http://www.springframework.org/schema/tx"
+	xsi:schemaLocation="
+       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc.xsd
+       http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd">
+
+	<bean id="coreSqlSessionFactory"
+		class="org.mybatis.spring.SqlSessionFactoryBean">
+		<property name="dataSource">
+			<bean id="coreDataSource"
+				class="org.apache.commons.dbcp2.BasicDataSource">
+				<property name="driverClassName" value="${db.driver}" />
+				<property name="url" value="${core.db.url}" />
+				<property name="username" value="${core.db.username}" />
+				<property name="password" value="${core.db.password}" />
+				<property name="initialSize" value="0" />
+				<property name="maxTotal" value="5" />
+				<property name="validationQuery" value="select 1" />
+				<property name="testOnBorrow" value="true" />
+			</bean>
+		</property>
+		<property name="transactionFactory" ref="transactionFactory" />
+		<property name="mapperLocations" value="classpath:dao/*.xml" />
+		<!-- Use BATCH only when using MyBatisPagingItemReader, which defaults to BATCH, and unable to change -->
+		<property name="configuration">
+			<bean class="org.apache.ibatis.session.Configuration">
+				<property name="defaultExecutorType" value="BATCH" />
+			</bean>
+		</property>
+	</bean>
+
+	<bean id="onShelfMapper"
+		class="org.mybatis.spring.mapper.MapperFactoryBean">
+		<property name="mapperInterface"
+			value="com.unified.music.batchmisc.repository.ContentOnShelfMapper" />
+		<property name="sqlSessionFactory"
+			ref="coreSqlSessionFactory" />
+	</bean>
+</beans>

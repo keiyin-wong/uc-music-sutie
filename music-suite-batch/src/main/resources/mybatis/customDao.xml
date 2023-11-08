@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.batch.repository.CustomMapper">
+	
+	<!-- 
+		Replace content in bundle task
+	-->
+	<select id="getItemIdByBundleIdContentIdAndServiceId" parameterType="map" resultType="long">
+		SELECT id
+		FROM bundle_item
+		WHERE 
+			bundle_id = #{bundleId} AND
+			content_id = #{contentId} AND
+			service_id = #{serviceId}
+	</select>
+	
+	<!--  
+		Upload content task
+	-->
+	<!-- Content playback related -->
+	<select id="getLatestContentPlaybackByContentId" parameterType="map" resultType="com.unified.music.entities.content.ContentPlayback">
+		SELECT 
+        `id` AS `id`,
+        `file` AS `file`,
+        `file_format` AS `fileFormat`,
+        `frame_rate` AS `frameRate`,
+        `frame_size` AS `frameSize`,
+        `sample_rate` AS `sampleRate`,
+        `sample_size` AS `sampleSize`,
+        `audio_encoding` AS `audioEncoding`,
+        `priority_level` AS `priorityLevel`,
+        `record_create_date` AS `recordCreateDate`,
+        `record_last_update` AS `recordLastUpdate`
+		FROM content_playbacks
+		WHERE 
+			content_id = #{contentId}
+		ORDER BY `priority_level` ASC, record_create_date DESC, id DESC
+		LIMIT 1
+	</select>
+	
+	<update id="updateEditedContent" parameterType="map">
+		UPDATE content
+		SET edited_content = #{editedContent}
+		WHERE 
+			`id` = #{contentId} AND
+			`version` = (SELECT `version` FROM content WHERE id = #{contentId} ORDER BY `version` DESC LIMIT 1)
+	</update>
+	
+	<!-- Duplicate content related -->
+	<select id="getContentForDuplicateCheckByContentNameAndCpId" parameterType="map" resultType="com.unified.music.entities.content.ContentForDuplicateCheck">
+    	SELECT 
+			c.id AS contentId, 
+			c.name AS contentName, 
+			GROUP_CONCAT(DISTINCT(a.name) SEPARATOR '|' ) AS albumName,  
+			GROUP_CONCAT(DISTINCT(ar.name) SEPARATOR '|' ) AS artistName
+		FROM content c
+		LEFT JOIN content_albums ca ON (c.id = ca.content_id)
+		LEFT JOIN album a ON (ca.album_id = a.id)
+		LEFT JOIN `content_artists` car ON (c.id = car.content_id)
+		LEFT JOIN  artist ar ON (car.artist_id = ar.id)
+		WHERE c.approval_status = 1 AND c.name= #{name} AND
+		c.content_provider_id = #{cpId} AND
+		a.content_provider_id = #{cpId} AND
+		ar.content_provider_id = #{cpId}
+		GROUP BY c.id;
+    </select>
+    
+    <!-- Update content related -->
+    <select id="getLatestUpdatableContentVersion" parameterType="map" resultType="int" useCache="false" flushCache="true">
+    	SELECT 
+			`version`
+		FROM content
+		WHERE
+		`id` = #{contentId} AND
+		`approval_status` IN (-1, 0, 1, 2, 3, 4)
+		ORDER BY `version` DESC
+		LIMIT 1;
+    </select>
+</mapper>

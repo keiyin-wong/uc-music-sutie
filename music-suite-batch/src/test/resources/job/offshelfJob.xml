@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"    
+             xmlns:batch="http://www.springframework.org/schema/batch"
+             xmlns:util="http://www.springframework.org/schema/util"         
+	xsi:schemaLocation="http://www.springframework.org/schema/beans 
+		http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+		http://www.springframework.org/schema/batch 
+		http://www.springframework.org/schema/batch/spring-batch-2.1.xsd
+		http://www.springframework.org/schema/util 
+		http://www.springframework.org/schema/util/spring-util-3.0.xsd">
+	
+	<beans:bean id="offShelfJob-new-flatFileReader" class="com.unified.batch.file.reader.CustomFlatFileItemReader">
+		<beans:property name="lineMapper">
+			<beans:bean id="offShelfJob-new-lineMapper" class="org.springframework.batch.item.file.mapping.DefaultLineMapper">
+				<beans:property name="lineTokenizer" ref="offShelfJob-new-lineTokenizer"/>
+				<beans:property name="fieldSetMapper" ref="offShelfJob-new-fieldSetMapper"/>
+			</beans:bean>
+		</beans:property>
+		<beans:property name="backupDirectory" value="file:${offshelf.input.file.backup.dir}"/>
+		<beans:property name="encryptAndBackupFile" value="${encrypt.and.backup.file}"/>
+	</beans:bean>
+	
+	<beans:bean id="offShelfJob-new-multiResourceReader" class="com.unified.batch.file.reader.CustomMultiResourceItemReader">
+		<beans:property name="delegate" ref="offShelfJob-new-flatFileReader"/>
+		<beans:property name="sourceFile" ref="offShelfJob-new-sourceFile"/>
+		<beans:property name="pathString" value="file:${offshelf.input.file.dir}/${offshelf.input.file.format}"/>
+	</beans:bean>
+		
+	<beans:bean id="offShelfJob-new-lineTokenizer" class="com.unified.batch.tokenizer.CustomDelimitedLineTokenizer">
+		<beans:property name="delimiter" value="${offshelf.line.item.delimiter}"/>
+	</beans:bean>
+	
+	<beans:bean id="offShelfJob-new-fieldSetMapper" class="com.unified.batch.file.fieldsetmapper.FileFieldSet">
+		<beans:property name="beanFieldNameIndex">
+			<beans:map>
+				<beans:entry key="contentId" value="0"/>
+			</beans:map>
+		</beans:property>
+		<beans:property name="beanClass">
+			<beans:bean class="com.unified.music.batch.task.offshelf.OffshelfRequest"/>
+		</beans:property>
+	</beans:bean>
+	
+	<beans:bean id="offShelfJob-new-sourceFile" class="com.unified.batch.file.SourceFile"/>
+	
+
+	
+	<beans:bean id="offShelfJob-new-processor" class="com.unified.music.batch.task.offshelf.OffshelfProcessor">		
+		<beans:property name="enableEncryption" value="${enable.encryption}"/>
+		<beans:property name="apiService" ref="serviceApi"/>
+	</beans:bean>
+	
+	
+	<beans:bean id="offShelfJob-new-itemWriter" class="com.unified.batch.file.writer.CustomFlatFileItemWriter">
+		<beans:property name="fileNameGenerator">
+			<beans:bean class="com.unified.batch.file.FileNameGenerator">
+				<beans:property name="filenameFormat" value="${offshelf.output.file.name}"/>
+			</beans:bean>
+		</beans:property>
+		<beans:property name="deleteZeroByteFile" value="true"/>
+		<beans:property name="resource">
+			<beans:bean class="org.springframework.core.io.FileSystemResource">
+				<beans:constructor-arg value="${offshelf.output.file.dir}"/>
+			</beans:bean>
+		</beans:property>
+		<beans:property name="lineAggregator">
+			<beans:bean class="org.springframework.batch.item.file.transform.FormatterLineAggregator">
+				<beans:property name="fieldExtractor">
+					<beans:bean class="org.springframework.batch.item.file.transform.BeanWrapperFieldExtractor">
+						<beans:property name="names" value="contentId,resultCode" />
+					</beans:bean>
+				</beans:property>
+				<beans:property name="format" value="${offshelf.output.file.formatter}" />
+			</beans:bean>
+		</beans:property>
+		
+	</beans:bean>
+	<!--  New vvip Subscriber File End -->
+</beans:beans>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:jdbc="http://www.springframework.org/schema/jdbc"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="
+       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc.xsd
+       http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd">
+
+
+	<bean id="transactionFactory" class="org.mybatis.spring.transaction.SpringManagedTransactionFactory" />
+	
+	<bean id="transactionManager" class="org.springframework.batch.support.transaction.ResourcelessTransactionManager"/>
+	
+	<jdbc:embedded-database id="jobDataSource" type="HSQL" />
+	
+	<jdbc:initialize-database data-source="jobDataSource" enabled="true" ignore-failures="NONE">
+        <jdbc:script location="org/springframework/batch/core/schema-drop-hsqldb.sql" />
+        <jdbc:script location="org/springframework/batch/core/schema-hsqldb.sql" />
+    </jdbc:initialize-database>
+    
+    <bean id="jobExplorer" class="org.springframework.batch.core.explore.support.JobExplorerFactoryBean">
+    	<property name="dataSource" ref="jobDataSource"/>
+    </bean>
+	
+	<bean id="jobRepository"
+          class="org.springframework.batch.core.repository.support.JobRepositoryFactoryBean">
+        <property name="dataSource" ref="jobDataSource" />
+        <property name="transactionManager" ref="transactionManager" />
+        <property name="databaseType" value="HSQL" />
+    </bean>
+    
+	<bean id="jobLauncher" class="org.springframework.batch.core.launch.support.SimpleJobLauncher">
+        <property name="jobRepository" ref="jobRepository" />
+    </bean>
+
+	<bean id="jobRegistry" class="org.springframework.batch.core.configuration.support.MapJobRegistry" />
+
+    <bean class="org.springframework.batch.core.configuration.support.JobRegistryBeanPostProcessor">
+        <property name="jobRegistry" ref="jobRegistry" />
+    </bean>
+    
+</beans>

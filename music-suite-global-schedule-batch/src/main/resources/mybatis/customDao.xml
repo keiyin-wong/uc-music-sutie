@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.batch.repository.CustomMapper">
+	
+	
+	<insert id="insertGlobalScheduleDetails" parameterType="com.unified.music.entities.globalschedule.GlobalScheduleDetails"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        `global_schedule_details`
+        (
+        	`global_schedule_id`,
+            `enabled`,
+            `service_id`,
+            `start_schedule`,
+            `end_schedule`,
+            `content_id`,
+            `record_create_date`,
+            `record_last_update`
+        )
+        VALUES
+        (
+        <trim suffixOverrides=",">
+        	<choose>
+                <when test="globalScheduleId != null">
+                    #{globalScheduleId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="enabled != null">
+                    #{enabled},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="serviceId != null">
+                    #{serviceId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="startSchedule != null">
+                    #{startSchedule},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="endSchedule != null">
+                    #{endSchedule},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="contentId != null">
+                    #{contentId},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recordCreateDate != null">
+                    #{recordCreateDate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="recordLastUpdate != null">
+                    #{recordLastUpdate},
+                </when>
+                <otherwise>
+                    null,
+                </otherwise>
+            </choose>
+        </trim>
+        )
+    </insert>
+	
+	
+	
+</mapper>

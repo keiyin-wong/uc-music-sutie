@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.batch.profile.CustomMapper">
+
+	<select id="getMsisdnByBundleIdContentIdAndServiceId" parameterType="map" resultType="long" flushCache="true">
+		SELECT profile_msisdn
+		FROM downloaded_content 
+		WHERE
+		<choose>
+            <when test="bundleId == null">
+                bundle_id IS NULL AND
+            </when>
+            <otherwise>
+                bundle_id = #{bundleId} AND
+            </otherwise>
+        </choose>
+			content_id = #{contentId} AND
+			service_id = #{serviceId}
+	</select>
+</mapper>

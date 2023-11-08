@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xsi:schemaLocation="
+	http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd">
+    
+    <bean id="bundleReplaceContentResourceReader" class=" com.unified.batch.file.reader.CustomMultiResourceItemReader">
+        <property name="pathString" value="file:${bundleReplaceContent.input.file.dir}/${bundleReplaceContent.input.file.format}" />
+        <property name="delegate" ref="bundleReplaceContentItemReader" />
+    </bean>
+    <bean id="bundleReplaceContentItemReader" class="com.unified.batch.file.reader.CustomFlatFileItemReader">
+        <property name="lineMapper">
+            <bean class="org.springframework.batch.item.file.mapping.DefaultLineMapper">
+                <property name="lineTokenizer">
+                    <bean class="com.unified.batch.tokenizer.CustomDelimitedLineTokenizer">
+                        <property name="delimiter" value="${bundleReplaceContent.input.file.delimiter}" />
+                    </bean>
+                </property>
+                <property name="fieldSetMapper" ref="bundleReplaceContent-fieldSetMapper" />
+            </bean>
+        </property>
+        <property name="linesToSkip" value="0" />
+        <property name="strict" value="false" />
+        <property name="backupDirectory" value="file:${bundleReplaceContent.input.file.backup.dir}" />
+    </bean>
+    
+    
+
+    <bean id="bundleReplaceContent-fieldSetMapper" class="com.unified.batch.file.fieldsetmapper.FileFieldSet">
+    	<property name="beanFieldNameIndex">
+			<map>
+				<entry key="bundleId" value="0"/>
+				<entry key="existingContentId" value="1"/>
+				<entry key="newContentId" value="2"/>
+			</map>
+		</property>
+		<property name="beanClass">
+			<bean class="com.unified.music.batch.profile.task.bundleReplaceContent.BundleReplaceContentRequest"/>
+		</property>
+	</bean>
+	
+	<bean id="bundleReplaceContent-itemProcessor" class="com.unified.music.batch.profile.task.bundleReplaceContent.BundleReplaceContentProcessor" />
+	
+    <bean id="bundleReplaceContent-itemWriter" class="com.unified.batch.file.writer.CustomFlatFileItemWriter">
+    	<property name="fileNameGenerator">
+			<bean class="com.unified.batch.file.FileNameGenerator">
+				<property name="filenameFormat" value="${bundleReplaceContent.output.file.name}"/>
+			</bean>
+		</property>
+		<property name="deleteZeroByteFile" value="true"/>
+		<property name="resource">
+			<bean class="org.springframework.core.io.FileSystemResource">
+				<constructor-arg value="${bundleReplaceContent.output.file.dir}"/>
+			</bean>
+		</property>
+		<property name="lineAggregator">
+			<bean class="org.springframework.batch.item.file.transform.FormatterLineAggregator">
+				<property name="fieldExtractor">
+					<bean class="org.springframework.batch.item.file.transform.BeanWrapperFieldExtractor">
+						<property name="names" value="${bundleReplaceContent.output.file.fieldsName}" />
+					</bean>
+				</property>
+				<property name="format" value="${bundleReplaceContent.output.file.formatter}" />
+			</bean>
+		</property>
+    </bean>
+    
+    <!-- Separator -->
+
+    <batch:job id="bundleReplaceContentJobFlow" job-repository="jobRepository">
+        <batch:step id="bundleReplaceContentStep">
+            <batch:tasklet>
+                <batch:chunk commit-interval="${bundleReplaceContent.commit.interval}" 
+                	reader="bundleReplaceContentResourceReader"
+                	processor="bundleReplaceContent-itemProcessor" 
+                	writer="bundleReplaceContent-itemWriter" />
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+    <bean id="bundleReplaceContentScheduler-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="com.unified.music.batch.profile.job.JobLauncherDetails" />
+        <property name="group" value="quartz-batch" />
+        <property name="jobDataAsMap">
+            <map>
+                <entry key="jobName" value="bundleReplaceContentJobFlow" />
+                <entry key="jobLocator" value-ref="jobRegistry" />
+                <entry key="jobLauncher" value-ref="jobLauncher" />
+            </map>
+        </property>
+    </bean>
+    <bean id="bundleReplaceContentScheduler-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="bundleReplaceContentScheduler-jobDetail" />
+        <property name="cronExpression" value="${bundleReplaceContent.cron}" />
+    </bean>
+    
+    <bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+        <property name="triggers">
+            <list>
+                <ref bean="bundleReplaceContentScheduler-cronTrigger" />
+            </list>
+        </property>
+    </bean>
+    
+</beans>

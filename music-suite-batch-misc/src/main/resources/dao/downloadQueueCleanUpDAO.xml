@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.batchmisc.repository.DownloadQueueCleanUpMapper">
+
+    <resultMap id="downloadQueueResultMap" type="com.unified.music.entities.downloadqueue.DownloadQueue">
+        <id property="id" column="id" />
+        <result property="referenceId" column="reference_id" />
+        <result property="serviceCode" column="service_code" />
+        <result property="msisdn" column="msisdn" />
+        <result property="gifterMsisdn" column="gifter_msisdn" />
+        <result property="contentId" column="content_id" />
+        <result property="bundleId" column="bundle_id" />
+        <result property="downloadType" column="download_type" />
+        <result property="channelId" column="channel_id" />
+        <result property="chargable" column="chargable" />
+        <result property="servicePackageId" column="service_package_id" />
+        <result property="renewable" column="renewable" />
+        <result property="renewalDayLifecycle" column="renewal_day_lifecycle" />
+        <result property="expiryDate" column="expiry_date" />
+        <result property="errorCode" column="error_code" />
+        <result property="errorDesc" column="error_desc" />
+        <result property="campaignId" column="campaign_id" />
+        <result property="reserved1" column="reserved_1" />
+        <result property="reserved2" column="reserved_2" />
+        <result property="reserved3" column="reserved_3" />
+        <result property="reserved4" column="reserved_4" />
+        <result property="reserved5" column="reserved_5" />
+        <result property="recordStatus" column="record_status" />
+        <result property="createdDate" column="record_created_date" />
+        <result property="lastUpdate" column="record_last_update" />
+    </resultMap>
+	
+	<select id="getDownloadQueueToBePurged" parameterType="map" resultMap="downloadQueueResultMap">
+		SELECT *
+		FROM download_queue
+		WHERE
+			`record_status` IN (2, 3) AND /* 0 - initial, 1 - under process, 2 - emitted, 3 -canceled */
+			`record_created_date` &lt; NOW() - INTERVAL #{purgeRangeBeforeSeconds} SECOND
+	</select>
+	
+	<delete id="deleteDownloadQueueById" parameterType="map">
+        DELETE FROM
+        download_queue
+        WHERE
+        	`id` = #{id}
+    </delete>
+    
+	<resultMap id="chargingQueueResultMap" type="com.unified.music.entities.chargingqueue.ChargingQueue">
+        <id property="profileMsisdn" column="profile_msisdn" />
+        <id property="transactionId" column="transaction_id" />
+        <result property="externalBillId" column="external_bill_id" />
+        <result property="actionCode" column="action_code"/>
+        <result property="downloadedBundleId" column="downloaded_bundle_id" />
+        <result property="downloadedContentId" column="downloaded_content_id" />
+        <result property="greetingId" column="greeting_id" />
+        <result property="renewalId" column="renewal_id" />
+        <result property="priceId" column="price_id" />
+        <result property="priceDescription" column="price_description" />
+        <result property="priceValue" column="price_value" />
+        <result property="channel" column="channel" />
+        <result property="deliveryStatus" column="delivery_status" typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler" />
+        <result property="deliveryAttemptCounter" column="delivery_attempt_counter" />
+        <result property="campaignId" column="campaign_id" />
+        <result property="reserved1" column="reserved_1" />
+        <result property="reserved2" column="reserved_2" />
+        <result property="reserved3" column="reserved_3" />
+        <result property="reserved4" column="reserved_4" />
+        <result property="reserved5" column="reserved_5" />
+    </resultMap>
+    
+	<select id="getChargingQueueByProfileMsisdnAndContentId" parameterType="map" resultMap="chargingQueueResultMap">
+		SELECT *
+		FROM charging_queue cq
+		LEFT JOIN downloaded_content dc ON cq.downloaded_content_id = dc.id
+		LEFT JOIN download_queue dq ON dq.content_id = dc.content_id
+		WHERE 
+			dq.`service_code` = 'rbt' AND
+			cq.downloaded_content_id IS NOT NULL AND /*download content action only*/
+			dq.`msisdn` = #{profileMsisdn} AND
+			dq.`content_id` = #{contentId}
+	</select>
+	
+	
+</mapper>

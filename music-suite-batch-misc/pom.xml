@@ -1,0 +1,183 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+  <modelVersion>4.0.0</modelVersion>
+
+  <artifactId>music-suite-batch-misc</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <name>Music Suite Batch Miscellaneous</name>
+  <description>To trigger Music Suite API events not involving important events</description>
+  
+ 	<parent>
+		<groupId>com.unified.music</groupId>
+		<artifactId>music-suite</artifactId>
+		<version>1.4.0-SNAPSHOT</version>
+	</parent>
+	
+	<!-- Last update versions at 14 July 2020 -->
+	<properties>
+		<main.module.mainclass>com.unified.music.batchmisc.Main</main.module.mainclass>
+
+		
+		<spring.boot.version>2.3.7.RELEASE</spring.boot.version>
+		<spring.version>5.2.7.RELEASE</spring.version>
+		<spring-batch.version>4.2.4.RELEASE</spring-batch.version>
+		<mybatis.version>3.5.5</mybatis.version>
+		<mybatis-spring.version>2.0.5</mybatis-spring.version>
+		<mariadb.version>2.6.1</mariadb.version>
+		<quartz.version>2.3.2</quartz.version>
+		<logback.version>1.2.3</logback.version>
+		<janino.version>3.0.6</janino.version>
+		<!-- UC dependencies -->
+		<music-suite-api-client.version>1.1.0-SNAPSHOT</music-suite-api-client.version>
+		<music-suite-entities.version>1.1.1-SNAPSHOT</music-suite-entities.version>
+		<uc-spring-batch.version>2.0.0-SNAPSHOT</uc-spring-batch.version>
+		<!-- Remove if not used -->
+		<dbcp2.version>2.7.0</dbcp2.version>
+	</properties>
+	
+	<dependencies>
+        <!-- Spring dependencies -->
+        <dependency>
+            <groupId>org.springframework.batch</groupId>
+            <artifactId>spring-batch-core</artifactId>
+            <version>${spring-batch.version}</version>
+        </dependency>
+        <dependency>
+		    <groupId>org.springframework</groupId>
+		    <artifactId>spring-expression</artifactId>
+		    <version>${spring.version}</version>
+		</dependency>
+		
+		<!-- Logging -->
+		<dependency>
+		    <groupId>ch.qos.logback</groupId>
+		    <artifactId>logback-classic</artifactId>
+		    <version>${logback.version}</version>
+		</dependency>
+		<dependency>
+		    <groupId>org.codehaus.janino</groupId>
+		    <artifactId>janino</artifactId>
+		    <version>${janino.version}</version>
+		    <scope>runtime</scope>
+		</dependency>
+        
+  		
+		<!-- Mybatis -->
+		<dependency>
+		    <groupId>org.mybatis</groupId>
+		    <artifactId>mybatis</artifactId>
+		    <version>${mybatis.version}</version>
+		</dependency>
+		<dependency>
+		    <groupId>org.mybatis</groupId>
+		    <artifactId>mybatis-spring</artifactId>
+		    <version>${mybatis-spring.version}</version>
+		</dependency>
+		<dependency>
+		    <groupId>org.mariadb.jdbc</groupId>
+		    <artifactId>mariadb-java-client</artifactId>
+		    <version>${mariadb.version}</version>
+		</dependency>
+		
+  		
+		<!-- Quartz framework -->
+		<dependency>
+			<groupId>org.quartz-scheduler</groupId>
+			<artifactId>quartz</artifactId>
+			<version>${quartz.version}</version>
+			<exclusions>
+				<exclusion>
+					<artifactId>slf4j-api</artifactId>
+					<groupId>org.slf4j</groupId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		
+  		<!-- UC dependencies -->
+    	<dependency>
+            <groupId>uc</groupId>
+            <artifactId>uc-spring-batch</artifactId>
+            <version>${uc-spring-batch.version}</version>
+            <exclusions>
+                <exclusion>
+                    <artifactId>spring-asm</artifactId>
+                    <groupId>org.springframework</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>log4j</artifactId>
+                    <groupId>log4j</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>slf4j-log4j12</artifactId>
+                    <groupId>org.slf4j</groupId>
+                </exclusion>
+                <exclusion>
+                	<groupId>commons-dbcp</groupId>
+		    		<artifactId>commons-dbcp</artifactId>
+                </exclusion>
+                <exclusion>
+                	<groupId>commons-pool</groupId>
+		    		<artifactId>commons-pool</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        
+        <dependency>
+		    <groupId>org.apache.commons</groupId>
+		    <artifactId>commons-dbcp2</artifactId>
+		    <version>${dbcp2.version}</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>com.unified.music</groupId>
+			<artifactId>music-suite-api-client</artifactId>
+			<version>${music-suite-api-client.version}</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>com.unified.music</groupId>
+			<artifactId>music-suite-entities</artifactId>
+			<version>${music-suite-entities.version}</version>
+		</dependency>
+        
+        <dependency>
+		    <groupId>org.springframework.boot</groupId>
+		    <artifactId>spring-boot-starter-test</artifactId>
+		    <version>${spring.boot.version}</version>
+		    <scope>test</scope>
+		</dependency>
+		<dependency>
+	    <groupId>org.springframework.batch</groupId>
+	    <artifactId>spring-batch-test</artifactId>
+	    <version>${spring-batch.version}</version>
+	    <scope>test</scope>
+	</dependency>
+		
+  </dependencies>
+  
+  <dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-dependencies</artifactId>
+				<version>${spring.boot.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+	
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-assembly-plugin</artifactId>
+				<configuration>
+					<skipAssembly>false</skipAssembly>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+  
+</project>

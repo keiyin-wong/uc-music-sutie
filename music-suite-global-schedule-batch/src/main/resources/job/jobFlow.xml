@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"    
+             xmlns:batch="http://www.springframework.org/schema/batch"
+             xmlns:util="http://www.springframework.org/schema/util"         
+	xsi:schemaLocation="http://www.springframework.org/schema/beans 
+		http://www.springframework.org/schema/beans/spring-beans-3.1.xsd
+		http://www.springframework.org/schema/batch 
+		http://www.springframework.org/schema/batch/spring-batch-3.0.xsd
+		http://www.springframework.org/schema/util 
+		http://www.springframework.org/schema/util/spring-util-3.1.xsd">
+	
+	<!-- Job list with steps -->	
+	
+	<batch:job id="globalScheduleDetailsJob-job">		
+		<batch:step id="globalScheduleDetailsJob-globalScheduleDetails" >
+			<batch:tasklet>
+				<batch:chunk commit-interval="${commit.interval}"
+					reader="globalScheduleDetails-new-multiResourceReader" 
+					processor="globalScheduleDetails-new-processor"
+					writer="globalScheduleDetails-new-itemWriter" />
+			</batch:tasklet>
+		</batch:step>	
+	</batch:job>
+	<!-- Job details  -->
+	
+	<beans:bean id="globalScheduleDetailsJob-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+		<beans:property name="jobClass" value="com.unified.music.batch.JobLauncherDetails"/>
+		<beans:property name="group" value="quartz-batch"/>
+		<beans:property name="jobDataAsMap">
+			<beans:map>
+				<beans:entry key="jobName" value="globalScheduleDetailsJob-job"/>
+				<beans:entry key="jobLocator" value-ref="jobRegistry"/>
+				<beans:entry key="jobLauncher">
+					<beans:bean class="org.springframework.batch.core.launch.support.SimpleJobLauncher">
+						<beans:property name="jobRepository" ref="jobRepository"/>
+					</beans:bean>
+				</beans:entry>
+			</beans:map>
+		</beans:property>
+	</beans:bean>
+	
+	
+	<!-- Cron customization  -->
+	<beans:bean id="globalScheduleDetailsJob-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+		<beans:property name="jobDetail" ref="globalScheduleDetailsJob-jobDetail"/>
+		<beans:property name="cronExpression" value="${globalScheduleDetails.cron}"/>
+	</beans:bean>
+	
+	<!--List of cron jobs  -->
+	
+	<beans:bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+		<beans:property name="triggers">
+			<beans:list>
+				<beans:ref bean="globalScheduleDetailsJob-cronTrigger"/>
+			</beans:list>
+		</beans:property>
+	</beans:bean>
+	
+</beans:beans>

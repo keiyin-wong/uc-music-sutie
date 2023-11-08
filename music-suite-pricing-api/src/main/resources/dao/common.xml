@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.pricing.common.CommonMapper">
+
+	<select id="getSystemParaValue" parameterType="string" resultType="string" flushCache="true">
+		SELECT value from system_parameter WHERE name = #{name}
+	</select>
+	
+</mapper>
