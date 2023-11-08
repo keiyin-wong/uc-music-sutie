@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xsi:schemaLocation="
+	http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd">
+    
+    <bean id="batchInvitationResourceReader" class=" com.unified.batch.file.reader.CustomMultiResourceItemReader">
+        <property name="pathString" value="file:${batchInvitation.input.file.dir}/${batchInvitation.input.file.format}" />
+        <property name="delegate" ref="batchInvitationItemReader" />
+    </bean>
+    <bean id="batchInvitationItemReader" class="com.unified.batch.file.reader.CustomFlatFileItemReader">
+        <property name="lineMapper">
+            <bean class="org.springframework.batch.item.file.mapping.DefaultLineMapper">
+                <property name="lineTokenizer">
+                    <bean class="com.unified.batch.tokenizer.CustomDelimitedLineTokenizer">
+                        <property name="delimiter" value="${batchInvitation.input.file.delimiter}" />
+                    </bean>
+                </property>
+                <property name="fieldSetMapper" ref="batchInvitation-fieldSetMapper" />
+            </bean>
+        </property>
+        <property name="linesToSkip" value="0" />
+        <property name="strict" value="false" />
+        <property name="backupDirectory" value="file:${batchInvitation.input.file.backup.dir}" />
+    </bean>
+    
+    
+
+    <bean id="batchInvitation-fieldSetMapper" class="com.unified.batch.file.fieldsetmapper.FileFieldSet">
+    	<property name="beanFieldNameIndex">
+			<map>
+				<entry key="msisdn" value="0"/>
+				<entry key="contentId" value="1"/>
+				<entry key="channelId" value="2"/>
+				<entry key="servicePackageId" value="3"/>
+				<entry key="expiry" value="4"/>
+				<entry key="remark1" value="5"/>
+				<entry key="remark2" value="6"/>
+				<entry key="remark3" value="7"/>
+				<entry key="remark4" value="8"/>
+			</map>
+		</property>
+		<property name="beanClass">
+			<bean class="com.unified.music.marketing.daemon.task.downloadInvitation.DownloadInvitation"/>
+		</property>
+	</bean>
+	
+	<bean id="batchInvitation-itemProcessor" class="com.unified.music.marketing.daemon.task.downloadInvitation.DownloadInvitationProcessor" />
+	
+    <bean id="batchInvitation-itemWriter" class="com.unified.music.marketing.daemon.task.downloadInvitation.DownloadInvitationWriter" />
+
+    
+  
+    
+    
+    
+    
+    
+    
+    <batch:job id="batchInvitationJobFlow" job-repository="jobRepository">
+        <batch:step id="batchInvitationStep">
+            <batch:tasklet>
+                <batch:chunk commit-interval="${batchInvitation.commit.interval}" 
+                	reader="batchInvitationResourceReader"
+                	processor="batchInvitation-itemProcessor" 
+                	writer="batchInvitation-itemWriter" />
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+    <bean id="batchInvitationScheduler-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="com.unified.music.daemon.job.JobLauncherDetails" />
+        <property name="group" value="quartz-batch" />
+        <property name="jobDataAsMap">
+            <map>
+                <entry key="jobName" value="batchInvitationJobFlow" />
+                <entry key="jobLocator" value-ref="jobRegistry" />
+                <entry key="jobLauncher" value-ref="jobLauncher" />
+            </map>
+        </property>
+    </bean>
+    <bean id="batchInvitationScheduler-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="batchInvitationScheduler-jobDetail" />
+        <property name="cronExpression" value="${batchInvitation.cron}" />
+    </bean>
+    
+    <bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+        <property name="triggers">
+            <list>
+                <ref bean="batchInvitationScheduler-cronTrigger" />
+            </list>
+        </property>
+    </bean>
+    
+</beans>

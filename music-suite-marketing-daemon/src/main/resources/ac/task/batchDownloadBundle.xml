@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xsi:schemaLocation="
+	http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd">
+    
+    <bean id="batchDownloadBundleResourceReader" class=" com.unified.batch.file.reader.CustomMultiResourceItemReader">
+        <property name="pathString" value="file:${batchDownloadBundle.input.file.dir}/${batchDownloadBundle.input.file.format}" />
+        <property name="delegate" ref="batchDownloadBundleItemReader" />
+    </bean>
+    <bean id="batchDownloadBundleItemReader" class="com.unified.batch.file.reader.CustomFlatFileItemReader">
+        <property name="lineMapper">
+            <bean class="org.springframework.batch.item.file.mapping.DefaultLineMapper">
+                <property name="lineTokenizer">
+                    <bean class="com.unified.batch.tokenizer.CustomDelimitedLineTokenizer">
+                        <property name="delimiter" value="${batchDownloadBundle.input.file.delimiter}" />
+                    </bean>
+                </property>
+                <property name="fieldSetMapper" ref="batchDownloadBundle-fieldSetMapper" />
+            </bean>
+        </property>
+        <property name="linesToSkip" value="0" />
+        <property name="strict" value="false" />
+        <property name="backupDirectory" value="file:${batchDownloadBundle.input.file.backup.dir}" />
+    </bean>
+    
+    
+
+    <bean id="batchDownloadBundle-fieldSetMapper" class="com.unified.batch.file.fieldsetmapper.FileFieldSet">
+    	<property name="beanFieldNameIndex">
+			<map>
+				<entry key="msisdn" value="0"/>
+				<entry key="bundleId" value="1"/>
+				<entry key="channelId" value="2"/>
+				<entry key="servicePackageId" value="3"/>
+				<entry key="expiry" value="4"/>
+			</map>
+		</property>
+		<property name="beanClass">
+			<bean class="com.unified.music.marketing.daemon.task.downloadBundle.DownloadRequest"/>
+		</property>
+	</bean>
+	
+	<bean id="batchDownloadBundle-itemProcessor" class="com.unified.music.marketing.daemon.task.downloadBundle.DownloadRequestProcessor" />
+	
+    <bean id="batchDownloadBundle-itemWriter" class="com.unified.music.marketing.daemon.task.downloadBundle.DownloadRequestWriter" />
+
+    
+  
+    
+    
+    
+    
+    
+    
+    <batch:job id="batchDownloadBundleJobFlow" job-repository="jobRepository">
+        <batch:step id="batchDownloadBundleStep">
+            <batch:tasklet>
+                <batch:chunk commit-interval="${batchDownloadBundle.commit.interval}" 
+                	reader="batchDownloadBundleResourceReader"
+                	processor="batchDownloadBundle-itemProcessor" 
+                	writer="batchDownloadBundle-itemWriter" />
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+    <bean id="batchDownloadBundleScheduler-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="com.unified.music.daemon.job.JobLauncherDetails" />
+        <property name="group" value="quartz-batch" />
+        <property name="jobDataAsMap">
+            <map>
+                <entry key="jobName" value="batchDownloadBundleJobFlow" />
+                <entry key="jobLocator" value-ref="jobRegistry" />
+                <entry key="jobLauncher" value-ref="jobLauncher" />
+            </map>
+        </property>
+    </bean>
+    <bean id="batchDownloadBundleScheduler-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="batchDownloadBundleScheduler-jobDetail" />
+        <property name="cronExpression" value="${batchDownloadBundle.cron}" />
+    </bean>
+    
+    <bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+        <property name="triggers">
+            <list>
+                <ref bean="batchDownloadBundleScheduler-cronTrigger" />
+            </list>
+        </property>
+    </bean>
+    
+</beans>

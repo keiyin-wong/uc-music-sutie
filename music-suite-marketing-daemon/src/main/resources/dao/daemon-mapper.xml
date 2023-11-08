@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.marketing.daemon.DaemonMapper">
+
+	<select id="getSystemParaValue" parameterType="string" resultType="string" flushCache="true">
+		SELECT value from music_suite_core.system_parameter WHERE name = #{name}
+	</select>
+	
+	<select id="getSubscriptionCountByMsisdnAndServiceId" parameterType="map" resultType="int">
+		SELECT COUNT(profile_msisdn) FROM profile_extension 
+		WHERE profile_msisdn = #{msisdn} AND service_id = #{serviceId} AND enabled = 1 and service_package_id != -1;
+	</select>
+	
+	<select id="getLastestDownloadedArchivedDate" parameterType="long" resultType="java.util.Date">
+		SELECT MAX(record_archived_date) FROM `downloaded_content_archived` WHERE profile_msisdn = #{msisdn};
+	</select>
+	
+	
+</mapper>

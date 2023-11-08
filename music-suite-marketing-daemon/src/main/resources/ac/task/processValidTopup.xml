@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xsi:schemaLocation="
+	http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd">
+    
+    <bean id="processValidTopupResourceReader" class=" com.unified.batch.file.reader.CustomMultiResourceItemReader">
+        <property name="pathString" value="file:${processValidTopup.input.file.dir}/${processValidTopup.input.file.format}" />
+        <property name="delegate" ref="processValidTopupItemReader" />
+    </bean>
+    <bean id="processValidTopupItemReader" class="com.unified.batch.file.reader.CustomFlatFileItemReader">
+        <property name="lineMapper">
+            <bean class="org.springframework.batch.item.file.mapping.DefaultLineMapper">
+                <property name="lineTokenizer">
+                    <bean class="com.unified.batch.tokenizer.CustomDelimitedLineTokenizer">
+                        <property name="delimiter" value="${processValidTopup.input.file.delimiter}" />
+                    </bean>
+                </property>
+                <property name="fieldSetMapper" ref="processValidTopup-fieldSetMapper" />
+            </bean>
+        </property>
+        <property name="linesToSkip" value="0" />
+        <property name="strict" value="false" />
+        <property name="backupDirectory" value="file:${processValidTopup.input.file.backup.dir}" />
+    </bean>
+    
+    
+    <!--
+    	Celcom VOU Topup File:
+     
+	    billing_subscriber_id|msisdn|status|service_type|subscriber_type|pay_type|brand|product_id|product_name|customer_nationality|race|date_of_birth|gender|customer_city|customer_state|customer_postal|customer_id_type|citizenship|activation_date|activation_type|activation_mnp_operator|disconnection_date|disconnection_type|disconnection_reason|churn_mnp_operator
+		216583201025082365|0197448556|ACTIVE|PREPAID|CELCOM CUSTOMER|PREPAID|XPAX|225129|CELCOM XPAX|UNKNOWN|OTHERS|2000-08-10 00:00:00|NA|NA|UNKNOWN|83400|NEW NRIC|Citizen|2016-01-20 21:39:52|NEW|UNKNOWN|NULL|UNKNOWN|UNKNOWN|UNKNOWN
+     -->
+     
+    <!-- 
+    	Valid Topup File:
+    	1st column = msisdn
+    	2nd column = amount topup in cent
+     --> 
+    <bean id="processValidTopup-fieldSetMapper" class="com.unified.batch.file.fieldsetmapper.FileFieldSet" >
+    	<property name="beanFieldNameIndex">
+			<map>
+				<entry key="msisdn" value="0"/>
+				<entry key="topupAmount" value="1"/>
+			</map>
+		</property>
+		<property name="beanClass">
+			<bean class="com.unified.music.marketing.daemon.task.processTopup.TopupEntry"/>
+		</property>
+    </bean>
+    
+    <bean id="processValidTopup-itemWriter" class="com.unified.music.marketing.daemon.task.processTopup.TopNWriter">
+
+    	<property name="fileNameGenerator">
+			<bean class="com.unified.batch.file.FileNameGenerator">
+				<property name="filenameFormat" value="${processValidTopup.output.file.name}"/>
+			</bean>
+		</property>
+		<property name="deleteZeroByteFile" value="true"/>
+		<property name="shouldDeleteIfEmpty" value="true" />
+		<!-- 
+		<property name="headerCallback">
+			<bean class="com.unified.batch.file.writer.StringHeaderCallback">
+				<property name="header" value="${processValidTopup.output.file.header}"></property>
+			</bean>
+		</property>
+		 -->
+		<property name="resource">
+			<bean class="org.springframework.core.io.FileSystemResource">
+				<constructor-arg value="${processValidTopup.output.file.dir}"/>
+			</bean>
+		</property>
+		<property name="lineAggregator">
+			<bean class="org.springframework.batch.item.file.transform.FormatterLineAggregator">
+				<property name="fieldExtractor">
+					<bean class="com.unified.music.marketing.daemon.task.processTopup.MapWrapperFieldExtractor">
+						<property name="names" value="${processValidTopup.output.fieldsName}" />
+					</bean>
+				</property>
+				<property name="format" value="${processValidTopup.output.file.formatter}" />
+			</bean>
+		</property>
+    </bean>
+    
+  
+    
+    
+    
+    
+    
+    
+    <batch:job id="processValidTopupJobFlow" job-repository="jobRepository">
+        <batch:step id="processValidTopupStep">
+            <batch:tasklet>
+                <batch:chunk commit-interval="${processValidTopup.commit.interval}" 
+                	reader="processValidTopupResourceReader"
+                	writer="processValidTopup-itemWriter" />
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+    <bean id="processValidTopupScheduler-jobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="com.unified.music.daemon.job.JobLauncherDetails" />
+        <property name="group" value="quartz-batch" />
+        <property name="jobDataAsMap">
+            <map>
+                <entry key="jobName" value="processValidTopupJobFlow" />
+                <entry key="jobLocator" value-ref="jobRegistry" />
+                <entry key="jobLauncher" value-ref="jobLauncher" />
+            </map>
+        </property>
+    </bean>
+    <bean id="processValidTopupScheduler-cronTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="processValidTopupScheduler-jobDetail" />
+        <property name="cronExpression" value="${processValidTopup.cron}" />
+    </bean>
+    
+    <bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+        <property name="triggers">
+            <list>
+                <ref bean="processValidTopupScheduler-cronTrigger" />
+            </list>
+        </property>
+    </bean>
+    
+</beans>

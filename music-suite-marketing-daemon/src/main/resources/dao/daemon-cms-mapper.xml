@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.marketing.daemon.DaemonCmsMapper">
+
+	
+	<select id="getBlacklistCountByMsisdnAndServiceId" parameterType="map" resultType="int">
+		SELECT COUNT(b_id) AS blacklistCount FROM `blacklist_tab` 
+		WHERE b_entry_type = 0 AND b_type = 0 AND b_service_id IN (-1, #{serviceId}) AND b_entry_value = #{msisdn};
+	</select>
+	
+	
+</mapper>

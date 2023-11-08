@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration>
+
+	<property name="LOG_HOME" value="/unified/music-suite/logs/music-suite-marketing-daemon" />
+
+	<statusListener class="ch.qos.logback.core.status.NopStatusListener" />
+
+	<property name="CONSOLE_LOG_PATTERN" value="[%-20.20t] %d{yyyy-MM-dd HH:mm:ss} %-5level %36.36(%c{10} [%line]) - [%X{refId}][%X{msisdn}] %msg%n"/>
+	<property name="FILE_LOG_PATTERN" value="[%-20.20t] %d{yyyy-MM-dd HH:mm:ss} %-5level %36.36(%c{10} [%line]) - [%X{refId}][%X{msisdn}] %msg%n"/>
+	<property name="LOG_PATH" value="/unified/music-suite/logs/music-suite-marketing-daemon"/>
+	<property name="LOG_NAME" value="music-suite-marketing-daemon"/>
+
+	<appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+		<layout class="ch.qos.logback.classic.PatternLayout">
+			<Pattern>${CONSOLE_LOG_PATTERN}</Pattern>
+		</layout>
+	</appender>
+
+	<appender name="R" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_PATH}/${LOG_NAME}.log</file>
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				<Pattern>${FILE_LOG_PATTERN}</Pattern>
+			</Pattern>
+		</encoder>
+
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<!-- rollover daily -->
+			<fileNamePattern>
+				${LOG_PATH}/${LOG_NAME}.%d{yyyy-MM-dd}.log
+			</fileNamePattern>
+		</rollingPolicy>
+	</appender>
+	
+	<appender name="TASK_PROCESS_PROFILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_PATH}/profile-process/${LOG_NAME}-profile-process.log</file>
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				<Pattern>${FILE_LOG_PATTERN}</Pattern>
+			</Pattern>
+		</encoder>
+
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<!-- rollover daily -->
+			<fileNamePattern>
+				${LOG_PATH}/profile-process/${LOG_NAME}.%d{yyyy-MM-dd}-profile-process.log
+			</fileNamePattern>
+		</rollingPolicy>
+	</appender>
+	
+	<appender name="TASK_DOWNLOAD_CONTENT" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_PATH}/download-content/${LOG_NAME}-download-content.log</file>
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				<Pattern>${FILE_LOG_PATTERN}</Pattern>
+			</Pattern>
+		</encoder>
+
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<!-- rollover daily -->
+			<fileNamePattern>
+				${LOG_PATH}/download-content/${LOG_NAME}.%d{yyyy-MM-dd}-download-content.log
+			</fileNamePattern>
+		</rollingPolicy>
+	</appender>
+	
+	<appender name="TASK_DOWNLOAD_INVITATION" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_PATH}/download-invitation/${LOG_NAME}-download-invitation.log</file>
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				<Pattern>${FILE_LOG_PATTERN}</Pattern>
+			</Pattern>
+		</encoder>
+
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<!-- rollover daily -->
+			<fileNamePattern>
+				${LOG_PATH}/download-invitation/${LOG_NAME}.%d{yyyy-MM-dd}-download-invitation.log
+			</fileNamePattern>
+		</rollingPolicy>
+	</appender>
+	
+	<appender name="TASK_PROCESS_TOPUP" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_PATH}/process-topup/${LOG_NAME}-process-topup.log</file>
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				<Pattern>${FILE_LOG_PATTERN}</Pattern>
+			</Pattern>
+		</encoder>
+
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<!-- rollover daily -->
+			<fileNamePattern>
+				${LOG_PATH}/process-topup/${LOG_NAME}.%d{yyyy-MM-dd}-process-topup.log
+			</fileNamePattern>
+		</rollingPolicy>
+	</appender>
+	
+	<appender name="TASK_PROCESS_VALID_TOPUP" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_PATH}/process-valid-topup/${LOG_NAME}-process-valid-topup.log</file>
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				<Pattern>${FILE_LOG_PATTERN}</Pattern>
+			</Pattern>
+		</encoder>
+
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<!-- rollover daily -->
+			<fileNamePattern>
+				${LOG_PATH}/process-valid-topup/${LOG_NAME}.%d{yyyy-MM-dd}-process-valid-topup.log
+			</fileNamePattern>
+		</rollingPolicy>
+	</appender>
+
+	<logger name="com.unified.music.marketing.daemon.task.processProfile" level="info" additivity="false">
+		<appender-ref ref="TASK_PROCESS_PROFILE"/>
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	
+	<logger name="com.unified.music.marketing.daemon.task.downloadContent" level="info" additivity="false">
+		<appender-ref ref="TASK_DOWNLOAD_CONTENT"/>
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	
+	<logger name="com.unified.music.marketing.daemon.task.downloadInvitation" level="info" additivity="false">
+		<appender-ref ref="TASK_DOWNLOAD_INVITATION"/>
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	
+	<logger name="com.unified.music.marketing.daemon.task.processTopup" level="info" additivity="false">
+		<appender-ref ref="TASK_PROCESS_TOPUP"/>
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	
+	<logger name="com.unified.music.marketing.daemon.task.processTopup.TopNWriter" level="info" additivity="false">
+		<appender-ref ref="TASK_PROCESS_VALID_TOPUP"/>
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	
+	
+	
+
+	<logger name="com.unified" level="info" additivity="false">
+		<appender-ref ref="STDOUT"/>
+		<appender-ref ref="R"/>
+	</logger>
+
+	<logger name="org.springframework" level="info" additivity="false">
+		<appender-ref ref="STDOUT"/>
+		<appender-ref ref="R"/>
+	</logger>
+
+	<root level="info">
+		<appender-ref ref="STDOUT"/>
+		<appender-ref ref="R"/>
+	</root>
+</configuration>

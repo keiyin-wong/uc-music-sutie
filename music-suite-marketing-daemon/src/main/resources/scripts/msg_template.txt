@@ -1,0 +1,7 @@
+<% if(params.remark3 == "en") { %>
+	invite: click ${params.remark2} for ${params.remark1}, or visit ${params.remark4} 
+<% } else if (params.remark3 == "ms") { %>
+	jemput: klik 哈哈  ${params.remark2} untuk ${params.remark1}, atau \u6211\u5011 layani ${params.remark4} 
+<% } else  { %>
+	jemput: klik 哈哈  ${params.remark2} untuk ${params.remark1}, atau \u6211\u5011 layani ${params.remark4} 
+<% } %>

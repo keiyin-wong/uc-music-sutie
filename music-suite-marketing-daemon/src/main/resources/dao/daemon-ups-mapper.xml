@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unified.music.marketing.daemon.DaemonUpsMapper">
+
+	
+	<select id="getPackageByMsisdn" parameterType="string" resultType="string" >
+		SELECT tsi_value7 FROM `telco_subscriber_info_tab` WHERE tsi_msisdn = #{msisdn};
+	</select>
+	
+	<select id="getDsaaProfileByMsisdn" parameterType="string" resultType="java.util.HashMap">
+		SELECT
+			'manual-extraction' AS billing_subscriber_id,
+			TRIM(LEADING '6' FROM tsi_msisdn) AS msisdn,
+			tsi_value5 AS `status`,
+			tsi_value6 AS `service_type`,
+			IF(tsi_value2 = 'Celcom', 'CELCOM CUSTOMER', 'MVNO') AS subscriber_type,
+			tsi_value6 AS pay_type,
+			tsi_value7 AS brand,
+			tsi_value9 AS product_id,
+			tsi_value10 AS product_name,
+			tsi_value11 AS nationality,
+			tsi_value12 AS race,
+			tsi_value13 AS dob,
+			tsi_value3 AS gender,
+			tsi_value15 AS customer_city,
+			tsi_value16 AS customer_state,
+			tsi_value17 AS customer_postal,
+			tsi_value18 AS customer_id_type,
+			tsi_value19 AS citizenship,
+			tsi_value20 AS activation_date,
+			tsi_value21 AS activation_type,
+			tsi_value22 AS activation_mnp_operator,
+			IF(tsi_value23 IS NULL , 'NULL', tsi_value23) AS disconnection_date,
+			tsi_value24 AS disconnection_type,
+			tsi_value25 AS disconnection_reason,
+			'UNKNOWN' AS churn_mnp_operator
+		FROM `telco_subscriber_info_tab`
+		WHERE tsi_msisdn = #{msisdn};
+	</select>
+	
+	<select id="getLastTerminatedDateByMsisdn" parameterType="long" resultType="java.util.Date">
+		SELECT MAX(s_last_terminate_date)
+		FROM `subscription_tab` s JOIN `profile_tab` p ON (p.p_id = s.s_profile_id)
+		WHERE p.p_msisdn = #{msisdn} AND s.s_service_bundle_id IN (5,6,7) AND s_status IN (0, 4); 
+	</select>
+	
+</mapper>
