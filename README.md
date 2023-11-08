@@ -26,5 +26,12 @@ The original SVN repository is available at https://uckltrac.unifiedcomms.com.my
 - music-suite-pricing-api: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-pricing-api, rev 6608
 - music-suite-global-schedule-batch: https://uckltrac.unifiedcomms.com.my/svn/genericcomponent/music-suite/trunk/app_src/music-suite-global-schedule-batch, rev 6484
 
+### Not migrated
+- ivr-dataminer
+- music-suite-celcom-external-report
+- celcom-prbt-report-generator
+- music-suite-settlement-celcom
+- music-suite-dsaa-file-generator
+
 ### TODO 
 - enforcer plugin in parent pom.xml
