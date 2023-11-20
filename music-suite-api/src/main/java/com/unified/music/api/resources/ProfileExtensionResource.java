@@ -1400,6 +1400,27 @@ public class ProfileExtensionResource {
 
     }
 
+
+
+    @PUT
+    @Path("/{"+MusicSuiteConstants.MSISDN+"}/renewal/{servicePackageId}")
+    public ApiResponse<Boolean> renewalByServicePackageId(
+            @ApiParam(required = true)
+            @HeaderParam(MusicSuiteConstants.REFERENCE_ID) String referenceId,
+            @ApiParam(required = true)
+            @PathParam(MusicSuiteConstants.SERVICE_CODE) String serviceCode,
+            @ApiParam(required = true)
+            @PathParam(MusicSuiteConstants.MSISDN) long msisdn,
+            @ApiParam(required = true)
+            @PathParam("servicePackageId") int servicePackageId ){
+
+        // TODO log audit and perform notification
+        // TODO perform additional acction such as: reset DIY counter
+
+        return null;
+
+    }
+
     @DELETE
     @Path("/{"+MusicSuiteConstants.MSISDN+"}/channel/{channelId}/force-terminate/{reason}")
     public ApiResponse<Boolean> forceTerminate(

@@ -39,7 +39,7 @@ public class CallerGroupBeanParam {
     @FormParam("callerListIds")
     private String callerListIds;
     
-    @ApiParam(required = false)
+    @ApiParam(required = false, example = "60123333333,60124444444 or 60123333333|John,60124444444|Mary")
     @FormParam("callerListMsisdns")
     private String callerListMsisdns;
 

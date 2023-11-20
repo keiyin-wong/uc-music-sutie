@@ -2,16 +2,20 @@ package com.unified.music.api.resources;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.BeanParam;
+import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 
+import com.unified.music.entities.gift.PendingGift;
+import io.swagger.annotations.ApiOperation;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -76,6 +80,8 @@ public class GiftContentResource {
     * - mapper method, before and after
     *
     * */
+
+    // TODO hide validate method from swagger
     @POST
     @Path("/giftee/{gifteeMsisdn}/validate")
     public ApiResponse<Boolean> validateGiftContentByService(
@@ -114,6 +120,7 @@ public class GiftContentResource {
 
     @POST
     @Path("/giftee/{gifteeMsisdn}")
+    @ApiOperation(value = "Sending gift content to a giftee")
     public ApiResponse<Boolean> giftContent(
             @ApiParam(required = true)
             @HeaderParam(MusicSuiteConstants.REFERENCE_ID) String referenceId,
@@ -170,9 +177,59 @@ public class GiftContentResource {
         this.commonServices.manualInsertAuditAndSendJson(httpServletRequest);
         
         dcBeanParam.setGifterMsisdn(msisdn);
+
+        // TODO add flow for asking giftee msisdn consent of accepting gift
+
         return downloadedContentResource.insertByService(
         		referenceId, serviceCode, gifteeMsisdn, dcBeanParam,
         		renewalBeanParam, new ErrorCodeBeanParam(), new StepdownInfoBeanParam());
     }
 
+    @GET
+    @Path("/pending-send")
+    @ApiOperation(value = "List pending gift as gifter")
+    public ApiResponse<List<PendingGift>> listPendingGiftAsGifter(
+            @ApiParam(required = true)
+            @PathParam(MusicSuiteConstants.MSISDN) long msisdn) {
+        // TODO implement listPendingGiftAsGifter
+        return null;
+    }
+
+    @GET
+    @Path("/pending-receive")
+    @ApiOperation(value = "List pending gift as giftee")
+    public ApiResponse<List<PendingGift>> listPendingGiftAsGiftee(
+            @ApiParam(required = true)
+            @PathParam(MusicSuiteConstants.MSISDN) long msisdn) {
+        // TODO implement listPendingGiftAsGiftee
+        return null;
+    }
+
+    @POST
+    @Path("/accept-gift-by-gift-code/{giftCode}")
+    @ApiOperation(value = "Accept gift content by give gift code")
+    public ApiResponse<Boolean> acceptGiftContentByGiftCode(
+            @ApiParam(required = true)
+            @HeaderParam(MusicSuiteConstants.REFERENCE_ID) String referenceId,
+            @ApiParam(required = true)
+            @PathParam(MusicSuiteConstants.SERVICE_CODE) String serviceCode,
+            @ApiParam(required = true)
+            @PathParam(MusicSuiteConstants.MSISDN) long msisdn,
+            @ApiParam(required = true)
+            @PathParam("giftCode") String giftCode
+    ) throws Exception {
+
+        logger.info("Start method: {}. {}",
+                new Object(){}.getClass().getEnclosingMethod().getName(),
+                StringUtils.join(Arrays.asList(
+                        "serviceCode="+serviceCode,
+                        "msisdn="+msisdn,
+                        "giftCode="+giftCode
+                ), ',')
+        );
+
+        // TODO implements acceptGiftContent
+
+        return null;
+    }
 }

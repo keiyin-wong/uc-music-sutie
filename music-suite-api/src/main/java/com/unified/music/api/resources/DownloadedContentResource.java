@@ -2744,6 +2744,8 @@ public class DownloadedContentResource {
         
         int serviceId = MusicSuiteConstants.SERVICE_MAP.get(serviceCode).getId();
         audit.setServiceId(serviceId);
+
+        // TODO validation rules for eligibility of content replace trigger by user
         
         downloadedContentServices.replaceContent(msisdn, serviceId, existingContentId, newContentId, audit, request);
         

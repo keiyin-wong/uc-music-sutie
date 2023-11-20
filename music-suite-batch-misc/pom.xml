@@ -11,7 +11,7 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/x
  	<parent>
 		<groupId>com.unified.music</groupId>
 		<artifactId>music-suite</artifactId>
-		<version>1.4.0-SNAPSHOT</version>
+		<version>1.5.0-SNAPSHOT</version>
 	</parent>
 	
 	<!-- Last update versions at 14 July 2020 -->

@@ -1,1 +1,1 @@
-com.unified.music:music-suite:pom:1.4.0-SNAPSHOT
+com.unified.music:music-suite:pom:1.5.0-SNAPSHOT

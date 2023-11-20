@@ -423,6 +423,7 @@ public class CallerGroupResource {
 
 
     // TODO: Retrieve MSISDN based on callerListIds, write to JSON for outgoing-adapter (SMS)
+    // TODO: support for callerListMsisdns with format of <msisdn>|<nickname>,<msisdn>|<nickname>
     @POST
     @Consumes(MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public ApiResponse<Boolean> insertByService(
