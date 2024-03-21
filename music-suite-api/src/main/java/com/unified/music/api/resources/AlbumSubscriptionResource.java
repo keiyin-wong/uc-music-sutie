@@ -10,8 +10,10 @@ import com.unified.music.entities.albumsubscription.AlbumSubscription;
 import com.unified.music.entities.chargingqueue.ChargingQueue;
 import com.unified.music.entities.content.Content;
 import com.unified.music.entities.downloadedcontent.DownloadedContent;
+import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.BeanParam;
@@ -28,6 +30,7 @@ import javax.ws.rs.PathParam;
  */
 @Component
 @Path("service/{"+ MusicSuiteConstants.SERVICE_CODE+"}/album-subscription")
+@Api(value = "Album Subscription Services", produces = MediaType.APPLICATION_JSON_VALUE)
 public class AlbumSubscriptionResource {
 
 

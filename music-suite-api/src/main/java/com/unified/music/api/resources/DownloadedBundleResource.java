@@ -1582,6 +1582,7 @@ public class DownloadedBundleResource {
 
     @PUT
     @Path("/{downloadedBundleId}/deactivate")
+	@ApiOperation("Deactivate downloaded bundle, contents will not be played, renewal cycle will remain unchanged")
     public ApiResponse<Boolean> deactivate(
             @ApiParam(required = true)
             @HeaderParam(MusicSuiteConstants.REFERENCE_ID) String referenceId,
@@ -1668,6 +1669,7 @@ public class DownloadedBundleResource {
 
     @PUT
     @Path("/{downloadedBundleId}/activate")
+	@ApiOperation("Activate downloaded bundle, contents will be played, renewal cycle will remain unchanged")
     public ApiResponse<Boolean> activate(
             @ApiParam(required = true)
             @HeaderParam(MusicSuiteConstants.REFERENCE_ID) String referenceId,
