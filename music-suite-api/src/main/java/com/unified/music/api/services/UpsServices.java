@@ -1,10 +1,13 @@
 package com.unified.music.api.services;
 
+import java.io.IOException;
 import java.sql.SQLException;
 
 import javax.annotation.PostConstruct;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
+import javax.ws.rs.client.ClientRequestContext;
+import javax.ws.rs.client.ClientRequestFilter;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.Response;
 
@@ -52,13 +55,12 @@ public class UpsServices {
     
     @PostConstruct
     public void init(){
-    	this.upsBasicAuth = "Basic " + Base64.encodeBase64String(
-    			(upsUsername + ":" + upsPassword).getBytes());
-    	
     	// TODO more configuration
 		HttpAuthenticationFeature basicAuth = HttpAuthenticationFeature.basic(upsUsername, upsPassword);
+
 		Client client = ClientBuilder.newBuilder()
 				.register(basicAuth)
+				.register(new ApiKeyHeaderRequestFilter())
 				.build();
     	WebTarget target = client.target(this.upsRestUrl);
 
@@ -67,9 +69,6 @@ public class UpsServices {
     	
     	this.upsSubscriptionEndpoint = WebResourceFactory.newResource(SubscriptionEndpoint.class, target);
     	this.upsQueryEndpoint = WebResourceFactory.newResource(QueryEndpoint.class, target);
-
-
-    	
     }
     
 	public Response query(String referenceId, long msisdn) {
@@ -245,6 +244,13 @@ public class UpsServices {
 			bundleId = Integer.parseInt( upsBundleId.getValue1() );
 		}
     	return bundleId;
+	}
+
+	class ApiKeyHeaderRequestFilter implements ClientRequestFilter {
+		@Override
+		public void filter(ClientRequestContext requestContext) throws IOException {
+			requestContext.getHeaders().add("apiKey", upsApiKey);
+		}
 	}
 	
 }

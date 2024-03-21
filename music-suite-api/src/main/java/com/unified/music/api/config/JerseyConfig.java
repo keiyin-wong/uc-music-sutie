@@ -145,7 +145,7 @@ public class JerseyConfig extends ResourceConfig implements ServletConfigAware{
 		BeanConfig config = new BeanConfig();
 		config.setConfigId("music-suite-api");
 		config.setTitle("Music Suite API");
-		config.setVersion("v1.4.0");
+		config.setVersion("v1.4.1");
 		config.setContact("Unified Communication S/B");
 		config.setSchemes(new String[] { "http", "https" });
 		config.setBasePath(this.jerseyApplicationPath);
